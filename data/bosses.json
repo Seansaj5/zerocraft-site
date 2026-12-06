@@ -1,0 +1,50 @@
+[
+  {
+    "id": "krampus",
+    "name": "Krampus",
+    "home": "Krampus's Lair",
+    "drops": [
+      "Krampus's Chain",
+      "Krampus's Eye",
+      "Mrs. Claus's Pocket-Bakery"
+    ],
+    "art": "img/cut/krampus.png",
+    "tagline": "He sleeps on his treasure until someone touches the pedestal. Then he fights everyone in the cavern, in three stages, and gets angrier in each.",
+    "notes": [
+      "Krampus's Chain goes to a victor if nobody holds it.",
+      "1% of wins also drop Krampus's Eye.",
+      "Rests 30 minutes after every defeat."
+    ]
+  },
+  {
+    "id": "ice-queen",
+    "name": "The Ice Queen",
+    "home": "The Frost Queen's Palace",
+    "drops": [
+      "Ice Queen's Staff",
+      "Winter Demon's Blood"
+    ],
+    "art": "img/cut/ice-queen.png",
+    "tagline": "She waits in the great hall of her palace with her staff, her shards and, when things go badly, her guard.",
+    "notes": [
+      "Her staff goes to the first victor to reach the pedestal, if nobody holds it.",
+      "1% of wins also drop Winter Demon's Blood.",
+      "Rests 30 minutes after every defeat."
+    ]
+  },
+  {
+    "id": "abominable",
+    "name": "The Abominable",
+    "home": "The Abominable's Hollow",
+    "drops": [
+      "Yeti Hammer"
+    ],
+    "art": "img/cut/abominable.png",
+    "tagline": "The hardest of the three, and the one that wants a party. His frost armour only breaks while four braziers burn at once.",
+    "notes": [
+      "Four phases: wolves, avalanches, a blizzard, then rage.",
+      "The Yeti Hammer goes to the first victor to reach the pedestal, if nobody holds it.",
+      "The richest loot of any boss, and three times the chance of a crystal."
+    ]
+  }
+]

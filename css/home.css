@@ -1,0 +1,476 @@
+/* ZeroCraft home: the scroll story. Sections in order: arrival, about, relics, crystals, bosses, places, server, join.
+   Then the two layouts of a folding phone (html[data-duo]), the unfold between them, and the desk stand that shows it. */
+
+/* ---- arrival: the wordmark over a dark planet whose rim is the light ---- */
+/* Sideways drags on it belong to the page (js/hero.js bends the light under them); up and down still scrolls. */
+.arrival { position: relative; height: 100svh; min-height: 640px; display: grid; place-items: center; text-align: center; overflow: hidden; touch-action: pan-y pinch-zoom; }
+
+/* The planet is two plain boxes with gradients: no blur, no mask, no big shadows. --d is its width, --rim how far
+   down the arrival its top edge sits. The horizon holds it, is its own layer, and is the only thing that moves when you scroll. */
+.horizon { --d: max(190vw, 1500px); --r: calc(var(--d) / 2); --rim: .71; position: absolute; inset: 0 0 -110px 0; pointer-events: none; will-change: transform;
+  /* Clipped and contained, so the layer is the size of the screen and not of the planet (which is thousands of pixels wide).
+     Without this the browser keeps drawing more of the planet as you scroll past it; without the layer it redraws it every frame. */
+  overflow: hidden; contain: strict; }
+.planet, .halo-ring { position: absolute; left: 50%; aspect-ratio: 1; border-radius: 50%; }
+/* The glow above the rim: five soft bands, each a little higher and wider than the last, and one bright hairline. */
+.halo-ring { --e: 470px; top: calc((100% - 110px) * var(--rim) - var(--e)); width: calc(var(--d) + var(--e) * 2); translate: -50% 0; --R: calc(var(--r));
+  background:
+    radial-gradient(circle at 50% calc(50% - 1px), #ffe9fa00 calc(var(--R) - 1.4px), #ffe9fa calc(var(--R) - .3px), #ffe9fa calc(var(--R) + .5px), #ffe9fa00 calc(var(--R) + 1.7px)),
+    radial-gradient(circle at 50% calc(50% - 3px), #ff9de699 calc(var(--R) - 12px), #ff9de680 calc(var(--R) - 6px), #ff9de64d var(--R), #ff9de618 calc(var(--R) + 6px), #ff9de604 calc(var(--R) + 12px), #ff9de600 calc(var(--R) + 17px)),
+    radial-gradient(circle at 50% calc(50% - 8px), #b24bff73 calc(var(--R) - 44px), #b24bff60 calc(var(--R) - 22px), #b24bff39 var(--R), #b24bff12 calc(var(--R) + 22px), #b24bff03 calc(var(--R) + 44px), #b24bff00 calc(var(--R) + 62px)),
+    radial-gradient(circle at 50% calc(50% - 30px), #8000ff4d calc(var(--R) - 130px), #8000ff40 calc(var(--R) - 65px), #8000ff26 var(--R), #8000ff0c calc(var(--R) + 65px), #8000ff02 calc(var(--R) + 130px), #8000ff00 calc(var(--R) + 182px)),
+    radial-gradient(circle at 50% calc(50% - 90px), #8000ff1f calc(var(--R) - 260px), #8000ff1a calc(var(--R) - 130px), #8000ff0f var(--R), #8000ff05 calc(var(--R) + 130px), #8000ff01 calc(var(--R) + 260px), #8000ff00 calc(var(--R) + 364px)); }
+/* The planet: dark, a little lighter where the light catches its top, and a 3 px rim that is brightest a little
+   right of centre, where the hidden sun is about to rise. */
+.planet { top: calc((100% - 110px) * var(--rim) - 2px); width: calc(var(--d) + 4px); translate: -50% 0; border: 3px solid #0000;
+  background:
+    radial-gradient(circle at 50% 0%, #170a2b 0%, #07040f 9%, #020106 22%) padding-box,
+    conic-gradient(from -42deg, #0000 0deg, #b24bff 18deg, #ff9de6 38deg, #fff 46deg, #ff9de6 52deg, #b24bff 66deg, #0000 84deg) border-box; }
+/* The glare of the sunrise itself. */
+.planet::after { content: ""; position: absolute; left: 55.5%; top: calc(-.55% - 14px); width: calc(15% + 28px); height: calc(1.5% + 28px); translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffffe0, #ffe1f5a6 16%, #ffc4ee59 38%, #ffc4ee1f 64%, #ffc4ee00); }
+/* A glint on the rim that follows the pointer (js/hero.js sets --a, its angle round the planet). It is a small box
+   holding a true piece of the rim's arc, turned about the planet's centre: only a transform ever changes. */
+.glint { --a: 0deg; position: absolute; left: 50%; top: calc((100% - 110px) * var(--rim) - 46px); width: 460px; height: 92px; margin-left: -230px;
+  transform-origin: 50% calc(var(--r) + 46px); rotate: var(--a); opacity: 0; transition: opacity .7s ease; will-change: transform, opacity;
+  background:
+    radial-gradient(circle at 50% calc(var(--r) + 46px), #fff0 calc(var(--r) - 3px), #fffffff2 calc(var(--r) - 1px), #fffffff2 calc(var(--r) + 1px), #fff0 calc(var(--r) + 3.5px)),
+    radial-gradient(circle at 50% calc(var(--r) + 46px), #ff9de600 calc(var(--r) - 20px), #ff9de699 var(--r), #ff9de600 calc(var(--r) + 26px));
+  -webkit-mask-image: radial-gradient(closest-side, #000 15%, #0000); mask-image: radial-gradient(closest-side, #000 15%, #0000); }
+.glint.on { opacity: 1; transition-duration: .25s; }
+/* A tap sends two of them running away along the rim. */
+.glint.run { transition: none; animation: run 1.2s cubic-bezier(.2, .6, .3, 1) both; }
+@keyframes run { from { rotate: var(--from); opacity: 1; } to { rotate: var(--to); opacity: 0; } }
+
+.arrival .copy { position: relative; margin-top: -19svh; padding: 0 var(--edge); width: 100%; will-change: transform, opacity; }
+.arrival .eyebrow i { font-style: normal; }
+/* One formula from a phone to a wide desktop: about 70 px at 390 (real room either side), 232 px at most. */
+.arrival h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(54px, 16vw + 8px, 232px); line-height: .92; letter-spacing: -.035em; margin: .16em 0 .1em; padding-bottom: .06em; font-variation-settings: "opsz" 96;
+  background: linear-gradient(#fff 30%, #d9cdf3 78%, #8f7bbd); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: default; }
+/* The canvas js/hero.js lays over the letters. While it is drawing them (.inked) the real ones are not shown. */
+.arrival .ink { position: absolute; left: 0; width: 100%; pointer-events: none; }
+.arrival.inked h1 { opacity: 0; }
+/* Until js/hero.js has decided what to do, the wordmark and the tagline wait; if it never does, they show themselves. */
+.js .arrival:not(.settled):not(.inked) h1, .js .arrival:not(.settled):not(.speak) .said { animation: late .6s 3.2s both; }
+@keyframes late { from { opacity: 0; } }
+.tagline { font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.5vw, 36px); color: var(--soft); letter-spacing: .005em; }
+.tagline em { font-style: italic; }
+/* The tagline resolving: one letter after another. */
+.said.resolving .l { animation: letter .55s both; animation-delay: calc(var(--i) * 36ms); }
+@keyframes letter { from { opacity: 0; } }
+.actions { margin-top: 34px; display: flex; gap: 26px; justify-content: center; align-items: center; }
+/* The one switch on the arrival: let the phone's tilt move the light. Nothing is asked of the phone until it is pressed. */
+.tilt { position: absolute; right: calc(var(--edge) - 6px); top: max(72px, calc(env(safe-area-inset-top) + 60px)); z-index: 2; min-height: 44px; padding: 0 6px 0 24px; border: 0; background: none; cursor: pointer;
+  font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--faint); transition: color .25s; }
+.tilt::before { content: ""; position: absolute; left: 6px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border: 1px solid currentColor; border-radius: 50%; transition: background .25s, box-shadow .25s; }
+.tilt[aria-pressed="true"] { color: var(--ink); }
+.tilt[aria-pressed="true"]::before { background: var(--ink); box-shadow: 0 0 10px #ffffffb3; }
+.tilt[hidden] { display: none; }
+.opens { position: absolute; left: 0; right: 0; bottom: max(30px, env(safe-area-inset-bottom)); display: grid; gap: 8px; justify-items: center; padding: 0 var(--edge); }
+.opens .when, .opening .when { font-size: 11.5px; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); text-wrap: balance; }
+.opens .left, .opening .left { font-family: var(--serif); font-size: clamp(22px, 2vw, 28px); letter-spacing: -.01em; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; display: flex; gap: .9em; min-height: 1.5em; }
+.opens .left b, .opening .left b { font-weight: 400; display: inline-block; min-width: 1.15em; text-align: right; }
+.opens .left i, .opening .left i { font-family: var(--sans); font-style: normal; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-left: .35em; }
+.opens .left [hidden], .opening .left [hidden] { display: none; }
+@media (max-width: 700px) {
+  .horizon { --rim: .74; }
+  .arrival .copy { margin-top: -24svh; }
+  .eyebrow { letter-spacing: .26em; font-size: 11px; }
+  .opens .when, .opening .when { letter-spacing: .2em; font-size: 10.5px; }
+  .opens .left, .opening .left { gap: .7em; }
+}
+
+/* ---- every section after the arrival ---- */
+.band { position: relative; padding: clamp(70px, 9.6vw, 140px) var(--edge); text-align: center; overflow-x: clip; }
+.band > .display { font-size: clamp(42px, 7vw, 104px); margin: 22px auto 26px; max-width: 13ch; }
+.bosses > .display { max-width: 17ch; font-size: clamp(42px, 6.4vw, 96px); }
+.band > .more { margin-top: clamp(26px, 3vw, 40px); }
+.band h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; line-height: 1.05; font-variation-settings: "opsz" 48; }
+.tier { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--soft); }
+.tier::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 10px #ffffffb3; }
+.how { display: block; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+.failed { color: var(--dim); padding: 40px 0; }
+.cmd { font-weight: 600; color: var(--ink); white-space: nowrap; }
+/* A relic or crystal named in running text is a link to its Codex entry: a hairline under it, brighter when wanted. */
+.named, .rest a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .24em; text-decoration-color: #ffffff3d; transition: text-decoration-color .2s, color .2s; }
+.named:hover, .rest a:hover { text-decoration-color: currentColor; color: var(--ink); }
+/* A heading that opens a Codex entry says so with a small arrow. */
+.band h3 a::after { content: "\00a0\203A"; font-family: var(--sans); font-size: .5em; vertical-align: .28em; color: var(--faint); transition: color .2s; }   /* a no-break space: the arrow never wraps alone */
+.band h3 a:hover::after { color: var(--ink); }
+
+/* ---- about: one big statement that lights up as you read down it ---- */
+.about { background: linear-gradient(#020106, #02010600 340px); padding-top: clamp(110px, 14vw, 200px); padding-bottom: clamp(30px, 4vw, 60px); }
+.about .eyebrow { font-weight: 400; }
+.band > .statement { max-width: 19.5em; margin: 30px auto 0; font-size: clamp(29px, 4.1vw, 58px); line-height: 1.14; letter-spacing: -.025em; text-wrap: pretty; }
+.statement.dimmed span { opacity: .2; transition: opacity .25s linear; }
+
+/* ---- relics: a reel, one relic at a time ---- */
+/* The reel is a sideways scroller that snaps: a swipe is the browser's own. It runs the full width of the window,
+   and has room above and below for the art's light (a scroller cannot let it spill). */
+.showcase { margin: clamp(-40px, 1vw - 48px, -34px) calc(var(--edge) * -1) 0; }
+.reel { position: relative; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 84px 0 44px; outline-offset: -6px; border-radius: 18px; cursor: grab; }
+.reel::-webkit-scrollbar { display: none; }
+.reel.dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; padding: 0 max(var(--edge), calc((100% - 1180px) / 2)); display: grid; grid-template-columns: 1fr minmax(0, 600px) 1fr; align-items: center; gap: 12px; text-align: left; }
+.slide .art { position: relative; aspect-ratio: 1.12; }
+.slide .ring { position: absolute; left: 3%; bottom: 2%; width: 94%; height: auto; opacity: .8; }
+.slide:first-child .lit { rotate: -7deg; }
+.float { animation: float 9s ease-in-out infinite paused; }
+.live .float { animation-play-state: running; }
+@keyframes float { 50% { translate: 0 -14px; rotate: -5deg; } }
+/* The box js/model-viewer.js turns into a model you can spin. Until it does (and if it never does) the picture is the art.
+   Once it has, sideways drags that start on the model are the model's; the reel is swiped beside or below it. */
+.lit > .model { position: relative; display: block; width: 100%; height: 100%; }
+.model > .cut { display: block; width: 100%; height: 100%; }
+.model:has(canvas) { touch-action: pan-y; cursor: grab; }
+.lit:has(canvas) { rotate: none; animation: none; }
+.lit:has(canvas) > .halo { opacity: .6; }
+.note { padding: 0 6px; }
+.note h3 { font-size: clamp(30px, 3vw, 44px); margin: 12px 0 10px; }
+.note p { color: var(--dim); font-size: 16px; }
+.note p.how { margin-top: 14px; }
+.note .more { margin-top: 10px; font-size: 15px; }
+.note.right { text-align: right; }
+.reel-nav { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 2vw, 26px); padding: 0 var(--edge); }
+.arrow { flex: none; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 1px solid #ffffff3d; border-radius: 50%; background: none; cursor: pointer; transition: background .2s, color .2s, border-color .2s, opacity .3s; }
+.arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.arrow:not(:disabled):hover { background: var(--ink); border-color: var(--ink); color: #0b0714; }
+.arrow:disabled { opacity: .28; cursor: default; }
+.reel-index { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(2px, 1.4vw, 20px); }
+.reel-index button { position: relative; min-height: 44px; padding: 0 9px; border: 0; background: none; font-size: 14px; color: var(--faint); cursor: pointer; transition: color .25s; }
+.reel-index button:hover { color: var(--soft); }
+.reel-index button[aria-current] { color: var(--ink); }
+.reel-index button::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: 8px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform .45s var(--ease); }
+.reel-index button[aria-current]::after { transform: scaleX(1); }
+.rest { margin: clamp(48px, 7vw, 96px) auto 0; font-family: var(--serif); font-style: italic; font-size: clamp(19px, 2vw, 28px); color: #c9c1da; line-height: 1.6; max-width: 30em; }
+.rest span { color: var(--faint); font-style: normal; margin: 0 .3em; }
+.rest a { white-space: nowrap; text-decoration-color: #ffffff2b; }
+
+/* ---- bosses (and anything else three across) ---- */
+.trio { max-width: 1180px; margin: clamp(56px, 8vw, 120px) auto 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 5vw, 72px) clamp(24px, 4vw, 60px); }
+.trio > li { display: flex; flex-direction: column; align-items: center; }
+.trio .art { width: 100%; height: clamp(200px, 22vw, 300px); margin-bottom: 30px; }
+.trio .art.tall { height: clamp(260px, 30vw, 400px); }
+.trio h3 { font-size: clamp(28px, 2.6vw, 38px); margin: 12px 0 10px; }
+.trio p { color: var(--dim); font-size: 16px; max-width: 22em; text-wrap: pretty; }
+.boss .art { cursor: pointer; }
+.boss .told { display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1; }
+.boss .how { margin-bottom: 0; }
+/* What a boss is keeping. Sealed: dark shapes and a button. Open: the same things lit and named, each a link.
+   Both lie in the one cell, which is as tall as the taller of them, so opening moves nothing. */
+.drops { margin-top: auto; padding-top: 18px; width: 100%; }
+.drops > .how { padding-top: 18px; border-top: 1px solid var(--line); margin-bottom: 4px; }
+.vault { display: grid; place-items: center; }
+.vault > * { grid-area: 1 / 1; }
+.seal { display: grid; justify-items: center; gap: 12px; width: 100%; min-height: 110px; padding: 14px 0; border: 0; background: none; cursor: pointer; transition: opacity .35s, visibility 0s; }
+.seal .shapes { display: flex; gap: 14px; }
+.seal .shapes img { width: 42px; height: 42px; filter: brightness(.2) saturate(0); transition: filter .3s; }
+.seal:hover .shapes img { filter: brightness(.34) saturate(0); }
+.seal .label { display: inline-flex; align-items: center; min-height: 38px; padding: 0 20px; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff52; font-size: 14px; font-weight: 600; transition: background .2s, color .2s; }
+.seal:hover .label { background: var(--ink); color: #0b0714; }
+.kept { width: 100%; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.loot { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 10px; padding-top: 10px; }
+.loot li { flex: 1 1 0; min-width: 96px; max-width: 150px; opacity: 0; transform: translateY(8px); transition: opacity .5s var(--ease), transform .6s var(--ease); }
+.loot a, .loot li > span { display: grid; justify-items: center; gap: 6px; padding: 6px 2px; border-radius: 12px; }
+.loot .icon { width: 46px; height: 46px; display: block; margin-bottom: 4px; }
+.loot b { font-weight: 600; color: var(--ink); font-size: 15px; line-height: 1.25; text-wrap: balance; }
+.loot a b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .24em; text-decoration-color: #ffffff3d; transition: text-decoration-color .2s; }
+.loot a:hover b { text-decoration-color: currentColor; }
+.loot .how { font-size: 10.5px; letter-spacing: .16em; }
+.terms { margin-top: 14px; display: grid; gap: 4px; font-size: 13.5px; line-height: 1.45; color: var(--faint); text-wrap: pretty; }
+.boss.open .seal { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+.boss.open .kept { opacity: 1; visibility: visible; transition: opacity .4s, visibility 0s; }
+.boss.open .loot li { opacity: 1; transform: none; transition-delay: calc(var(--n) * 90ms + 60ms); }
+
+/* ---- crystals: a shelf of small pixel icons; choose one (or a tier) and it is named underneath ---- */
+.shelf { max-width: 1300px; margin: clamp(40px, 5vw, 70px) auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 30px clamp(18px, 2.6vw, 40px); }
+.shelf .group { display: grid; gap: 6px; justify-items: center; }
+.shelf .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; transition: opacity .35s; }
+.shelf button.tier { min-height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer; transition: color .2s; }
+.shelf button.tier:hover, .shelf button.tier[aria-pressed="true"] { color: var(--ink); }
+.shelf .row button { width: clamp(60px, 6vw, 82px); aspect-ratio: 1; padding: 0; display: grid; place-items: center; border: 1px solid #0000; border-radius: 50%; background: none; cursor: pointer; opacity: .72; transition: opacity .3s, transform .4s var(--ease), border-color .3s; }
+.shelf .row button:hover, .shelf .row button:focus-visible, .shelf .row button[aria-pressed="true"] { opacity: 1; }
+.shelf .row button[aria-pressed="true"] { border-color: #ffffff47; transform: translateY(-6px); }
+.shelf .row button .lit { width: 58%; pointer-events: none; }
+/* A tier was chosen: the other tiers step back. */
+.shelf[data-tier="common"] .group:not([data-group="common"]) .row, .shelf[data-tier="rare"] .group:not([data-group="rare"]) .row,
+.shelf[data-tier="epic"] .group:not([data-group="epic"]) .row, .shelf[data-tier="santa"] .group:not([data-group="santa"]) .row { opacity: .3; }
+.readout { max-width: 34em; margin: clamp(30px, 4vw, 50px) auto 0; }
+.readout h3 { font-size: clamp(30px, 3.4vw, 46px); margin: 12px 0 10px; text-wrap: balance; }
+.readout p { color: var(--dim); text-wrap: pretty; }
+.readout .effect { margin-top: 12px; font-size: 15px; color: var(--faint); }
+.readout .more { margin-top: 10px; font-size: 15px; }
+.crystals > .more { color: var(--dim); }
+
+/* ---- places: the builds float on the sky. One without a picture is set in type instead. ---- */
+.atlas { max-width: 1240px; margin: clamp(46px, 6vw, 90px) auto 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(50px, 6vw, 90px) clamp(24px, 3.4vw, 54px); }
+.place { display: flex; flex-direction: column; align-items: center; }
+.place .art { width: 100%; aspect-ratio: 1.75; margin-bottom: 28px; }
+.place .art.words { border: 1px solid var(--line); border-radius: 50%; }
+.place .art.words span { font-family: var(--serif); font-style: italic; font-size: clamp(34px, 4vw, 56px); letter-spacing: -.02em; line-height: 1; font-variation-settings: "opsz" 96; background: linear-gradient(#fff 20%, #cfc3ea 80%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .1em .08em; }
+.place h3 { font-size: clamp(26px, 2.4vw, 34px); margin-top: 10px; text-wrap: balance; }
+.place p { margin-top: 10px; color: var(--dim); font-size: 16px; max-width: 24em; text-wrap: pretty; }
+/* A view leans towards the pointer or the finger on it (js/home.js sets --tx and --ty, each from -1 to 1), and its
+   light slides the other way. */
+[data-lean] { perspective: 760px; touch-action: pan-y; }
+[data-lean] > * { transform: rotateY(calc(var(--tx, 0) * 9deg)) rotateX(calc(var(--ty, 0) * -8deg)) scale(calc(1 + var(--lift, 0) * .03)); transition: transform .9s var(--ease); }
+[data-lean].leaning { --lift: 1; }
+[data-lean].leaning > * { transition-duration: .2s; }
+[data-lean] .halo { translate: calc(var(--tx, 0) * -12px) calc(var(--ty, 0) * -9px); transition: translate .9s var(--ease); }
+[data-lean].leaning .halo { transition-duration: .2s; }
+.warps { max-width: 44em; margin: clamp(50px, 6.4vw, 90px) auto 0; padding-top: clamp(26px, 3vw, 38px); border-top: 1px solid var(--line); }
+.warps p { color: var(--dim); text-wrap: pretty; }
+.warps .more { margin-top: 12px; }
+
+/* ---- the server, in five figures ---- */
+.figures { max-width: 1240px; margin: clamp(40px, 5vw, 76px) auto 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 44px clamp(18px, 2.6vw, 40px); }
+.figures li { border-top: 1px solid var(--line); padding-top: 26px; text-align: left; }
+.figures .figure { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(50px, 5.6vw, 84px); line-height: .95; letter-spacing: -.03em; font-variant-numeric: lining-nums; font-variation-settings: "opsz" 96; margin-bottom: 12px; }
+.figures p { margin-top: 12px; color: var(--dim); font-size: 15px; text-wrap: pretty; }
+
+/* ---- join: the checklist the whole page leads to ---- */
+.join > .display { max-width: 11ch; }
+/* The line that fills as the steps are ticked (js/home.js sets --p, from 0 to 1): light, with a bright head. */
+.progress { max-width: 860px; margin: clamp(36px, 4.6vw, 64px) auto 0; text-align: left; }
+.track { position: relative; height: 2px; background: var(--line); }
+.track span { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform .9s var(--ease); background: linear-gradient(90deg, #8000ff, #ff5fd2 62%, #ffe3f7); }
+.track::after { content: ""; position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); width: 70px; height: 22px; margin: -11px 0 0 -35px; opacity: min(1, calc(var(--p, 0) * 12)); transition: left .9s var(--ease), opacity .4s;
+  background: radial-gradient(closest-side, #fff, #ffd9f4cc 14%, #ff9de64d 42%, #ff9de600); }
+.tally { margin-top: 14px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+.steps { max-width: 860px; margin: 22px auto 0; text-align: left; }
+.steps > li { display: grid; grid-template-columns: clamp(50px, 9vw, 110px) minmax(0, 1fr); gap: 0 clamp(8px, 2vw, 26px); padding: clamp(28px, 3.4vw, 42px) 0; border-top: 1px solid var(--line); }
+.steps > li:first-child { border-top-color: #0000; }
+.steps > li:last-child { border-bottom: 1px solid var(--line); }
+.steps .n { font-family: var(--serif); font-size: clamp(48px, 6.4vw, 80px); line-height: .82; letter-spacing: -.03em; color: var(--faint); font-variant-numeric: lining-nums; font-variation-settings: "opsz" 96; transition: color .5s, text-shadow .5s; }
+.steps .head { display: flex; align-items: flex-start; gap: 12px; }
+.steps h3 { flex: 1; font-size: clamp(27px, 3vw, 38px); text-wrap: balance; }
+/* The tick: a ring that fills. Its numeral lights up with it. */
+.tick { position: relative; flex: none; width: 44px; height: 44px; margin: -5px -8px 0 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.tick::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid #ffffff5c; transition: background .3s, border-color .3s, box-shadow .4s, transform .4s var(--ease); }
+.tick::after { content: ""; position: absolute; left: 16px; top: 16.5px; width: 12px; height: 6.5px; border: solid #0b0714; border-width: 0 0 1.8px 1.8px; rotate: -45deg; opacity: 0; transition: opacity .2s; }
+.tick:hover::before { border-color: var(--ink); }
+.tick[aria-pressed="true"]::before { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 16px #ffffff8c; }
+.tick[aria-pressed="true"]::after { opacity: 1; }
+.tick:active::before { transform: scale(.9); }
+.steps > li.done .n { color: #ffe3f7; text-shadow: 0 0 22px #ff5fd2b3, 0 0 60px #b24bff99; }
+.steps .body { transition: opacity .5s; }
+.steps > li.done .body { opacity: .56; }
+.steps > li.done:hover .body, .steps > li.done:focus-within .body { opacity: 1; }
+/* The serif's 1 is a plain stroke, and "1.21.11" set in it reads as a row of bars: the version number is set in the text face. */
+.steps h3 [data-version] { font-family: var(--sans); font-weight: 400; font-size: .86em; letter-spacing: -.01em; font-variant-numeric: lining-nums; }
+.steps p { margin-top: 12px; color: var(--dim); max-width: 36em; text-wrap: pretty; }
+.steps .links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; }
+.steps .links .more { font-size: 15px; }
+.address { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 18px; }
+.address code { font-family: var(--serif); font-size: clamp(27px, 5vw, 54px); line-height: 1.1; letter-spacing: -.02em; font-variation-settings: "opsz" 96; -webkit-user-select: all; user-select: all; cursor: text; overflow-wrap: anywhere; }
+.copy-status { min-height: 1.5em; margin-top: 10px; font-size: 15px; color: var(--soft); }
+.btn.ghost { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px #ffffff52; margin-top: 6px; }
+.btn.ghost:hover { background: var(--ink); color: #0b0714; }
+.first { margin-top: 14px; display: grid; gap: 12px; }
+.first li { color: var(--dim); max-width: 36em; padding-left: 20px; position: relative; text-wrap: pretty; }
+.first li::before { content: ""; position: absolute; left: 2px; top: .68em; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); }
+.first b { color: var(--ink); font-weight: 600; }
+/* All six ticked: the welcome. */
+.welcome { max-width: 860px; margin: clamp(56px, 8vw, 110px) auto 0; text-align: center; }
+.welcome[hidden] { display: none; }
+.welcome .display { font-size: clamp(40px, 6.6vw, 92px); margin: 22px auto 34px; outline: none; }
+.welcome .display i { display: block; }
+.welcome .address { justify-content: center; margin-top: 0; }
+.welcome .copy-status { text-align: center; }
+.opening { margin-top: 18px; display: grid; gap: 8px; justify-items: center; }
+.welcome.arriving > * { animation: rise 1.1s var(--ease) both; }
+.welcome.arriving > :nth-child(2) { animation-delay: .16s; }
+.welcome.arriving > :nth-child(n + 3) { animation-delay: .5s; }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+.modpack { max-width: 860px; margin: clamp(46px, 6vw, 80px) auto 0; padding: clamp(28px, 4vw, 46px); border: 1px solid var(--line); border-radius: 26px; text-align: left; }
+.modpack .soon { display: inline-block; font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--soft); border: 1px solid #ffffff3d; border-radius: 999px; padding: 6px 14px; }
+.modpack h3 { font-size: clamp(27px, 3vw, 38px); margin: 18px 0 10px; }
+.modpack h3 + p { color: var(--dim); max-width: 36em; }
+.modpack .more { margin-top: 10px; font-size: 15px; }
+
+/* ---- narrower windows ---- */
+@media (max-width: 1040px) {
+  .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .slide { grid-template-columns: minmax(0, 1fr); text-align: center; gap: 0; align-content: start; }
+  .slide .art { order: -1; max-width: 500px; width: 100%; margin: 0 auto; }
+  .note, .note.right { text-align: center; margin-top: 26px; }
+  .trio { grid-template-columns: minmax(0, 1fr); max-width: 440px; }
+  .trio .art { height: clamp(210px, 56vw, 300px); }
+  .trio .art.tall { height: clamp(280px, 80vw, 400px); }
+  .atlas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  /* The relics' names in the reel's index give way to four dots (the names are still what a screen reader hears). */
+  .reel-index button { width: 44px; padding: 0; font-size: 0; }
+  .reel-index button::after { left: 50%; right: auto; bottom: 50%; width: 6px; height: 6px; margin: 0 0 -3px -3px; border-radius: 50%; background: var(--faint); transform: none; transition: background .3s, box-shadow .3s; }
+  .reel-index button[aria-current]::after { background: var(--ink); box-shadow: 0 0 10px #ffffffb3; transform: none; }
+}
+@media (max-width: 560px) {
+  .atlas { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figures li:first-child { grid-column: 1 / -1; }
+}
+
+/* ==== a folding phone, closed: the outer screen (about 466 by 678). Wider than a phone and much shorter. ==== */
+html[data-duo="outer"] .arrival { min-height: 560px; }
+html[data-duo="outer"] .horizon { --rim: .77; }
+html[data-duo="outer"] .arrival .copy { margin-top: -17svh; }
+html[data-duo="outer"] .arrival h1 { font-size: 88px; margin: .12em 0 .06em; }
+html[data-duo="outer"] .actions { margin-top: 22px; }
+html[data-duo="outer"] .opens { bottom: max(18px, env(safe-area-inset-bottom)); gap: 4px; }
+html[data-duo="outer"] .band { padding-block: 66px; }
+html[data-duo="outer"] .band > .display { font-size: 50px; margin: 16px auto 20px; }
+html[data-duo="outer"] .about { padding-top: 96px; }
+html[data-duo="outer"] .band > .statement { font-size: 31px; }
+/* A relic and its name fit the short screen together: the art sits beside the words, not above them. */
+html[data-duo="outer"] .slide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 18px; text-align: left; align-items: center; }
+html[data-duo="outer"] .slide .art { order: 0; grid-row: 1 / span 2; margin: 0; }
+html[data-duo="outer"] .slide .note, html[data-duo="outer"] .slide .note.right { text-align: left; margin-top: 0; padding: 0; }
+html[data-duo="outer"] .slide .note { align-self: end; }
+html[data-duo="outer"] .slide .note.right { align-self: start; margin-top: 18px; }
+html[data-duo="outer"] .note h3 { font-size: 27px; margin: 8px 0 6px; }
+html[data-duo="outer"] .note p { font-size: 15px; }
+/* Bosses the same way: the boss on the left, what it is and what it keeps on the right. */
+html[data-duo="outer"] .trio { max-width: none; gap: 56px 0; margin-top: 44px; }
+html[data-duo="outer"] .boss { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 0 18px; align-items: center; }
+html[data-duo="outer"] .boss .art { height: 290px; margin: 0; }
+html[data-duo="outer"] .boss .told { align-items: flex-start; text-align: left; }
+html[data-duo="outer"] .boss h3 { font-size: 29px; }
+html[data-duo="outer"] .boss p { font-size: 15px; }
+html[data-duo="outer"] .loot li { min-width: 70px; }
+html[data-duo="outer"] .atlas { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; gap: 44px 20px; }
+html[data-duo="outer"] .place .art { margin-bottom: 16px; }
+html[data-duo="outer"] .place h3 { font-size: 23px; }
+html[data-duo="outer"] .place p { font-size: 14.5px; }
+html[data-duo="outer"] .figures li:first-child { grid-column: auto; }
+html[data-duo="outer"] .figures .figure { font-size: 54px; }
+html[data-duo="outer"] .steps > li { grid-template-columns: 54px minmax(0, 1fr); padding: 24px 0; }
+html[data-duo="outer"] .steps .n { font-size: 48px; }
+
+/* ==== a folding phone, open: the inner screen (about 626 by 890) with a hinge down the middle. ====
+   Every section is two panes, one each side of the hinge, like an open book. --gap is the gutter the hinge runs
+   down: nothing with words in it, and nothing to press, is ever placed there. (--seam is the width of the hinge
+   itself where the browser reports one; js/fold.js sets it.) */
+html[data-duo="inner"] { --edge: 20px; --gap: calc(44px + var(--seam, 0px)); }
+html[data-duo="inner"] .horizon { --rim: .69; }
+html[data-duo="inner"] .arrival .copy { margin-top: -20svh; }
+/* The wordmark is split by the hinge: Zero on the left of it, Craft on the right, and so is every line under it. */
+html[data-duo="inner"] .arrival .eyebrow, html[data-duo="inner"] .arrival h1, html[data-duo="inner"] .said, html[data-duo="inner"] .actions, html[data-duo="inner"] .opens { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); }
+html[data-duo="inner"] .arrival .eyebrow i { display: none; }
+html[data-duo="inner"] .arrival .eyebrow > :first-child, html[data-duo="inner"] .arrival h1 > :first-child, html[data-duo="inner"] .said > :first-child { text-align: right; }
+html[data-duo="inner"] .arrival .eyebrow > :last-child, html[data-duo="inner"] .arrival h1 > :last-child, html[data-duo="inner"] .said > :last-child { text-align: left; }
+html[data-duo="inner"] .arrival h1 { font-size: 112px; }
+html[data-duo="inner"] .tagline { font-size: 27px; }
+html[data-duo="inner"] .actions .btn { justify-self: end; }
+html[data-duo="inner"] .actions .more { justify-self: start; }
+html[data-duo="inner"] .opens { align-items: center; justify-items: stretch; }
+html[data-duo="inner"] .opens .when { text-align: right; }
+html[data-duo="inner"] .opens .left { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; gap: 0 1em; font-size: 22px; }
+
+html[data-duo="inner"] .band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); align-items: start; text-align: left; padding-block: 84px; }
+html[data-duo="inner"] .band > * { grid-column: 1 / -1; }   /* unless told otherwise a thing spans both panes, and keeps the gutter clear itself */
+html[data-duo="inner"] .band > .eyebrow { grid-column: 1; }
+html[data-duo="inner"] .band > .display { grid-column: 1; max-width: none; margin: 16px 0 0; font-size: 42px; }
+html[data-duo="inner"] .band > .lede { grid-column: 2; grid-row: 2; align-self: end; max-width: none; margin: 0; font-size: 16px; }
+html[data-duo="inner"] .band > .more { margin-top: 26px; }
+html[data-duo="inner"] .about { padding-top: 96px; }
+html[data-duo="inner"] .band > .statement { max-width: none; margin: 26px 0 0; columns: 2; column-gap: var(--gap); font-size: 27px; }
+/* relics: the model on one pane, its words on the other */
+html[data-duo="inner"] .showcase { margin: -30px calc(var(--edge) * -1) 0; }
+html[data-duo="inner"] .slide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); padding: 0 var(--edge); text-align: left; align-items: center; }
+html[data-duo="inner"] .slide .art { order: 0; grid-row: 1 / span 2; margin: 0; aspect-ratio: .96; }
+html[data-duo="inner"] .slide .note, html[data-duo="inner"] .slide .note.right { text-align: left; margin-top: 0; padding: 0; }
+html[data-duo="inner"] .slide .note { align-self: end; }
+html[data-duo="inner"] .slide .note.right { align-self: start; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+html[data-duo="inner"] .note h3 { font-size: 32px; }
+html[data-duo="inner"] .reel-nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); }
+html[data-duo="inner"] .reel-nav .arrow { grid-row: 1; grid-column: 1; justify-self: end; }
+html[data-duo="inner"] .reel-nav [data-prev] { margin-right: 58px; }
+html[data-duo="inner"] .reel-index { grid-row: 1; grid-column: 2; justify-content: flex-start; margin-left: -9px; }
+html[data-duo="inner"] .slide:first-child .lit { scale: .9; }   /* it is tilted: its corners stay off the hinge */
+html[data-duo="inner"] .rest { grid-column: 1; margin: 56px 0 0; max-width: none; font-size: 19px; }
+html[data-duo="inner"] .relics > .more { grid-column: 2; align-self: end; justify-self: start; }
+/* crystals: the shelf on the left, the one you chose on the right */
+html[data-duo="inner"] .shelf { grid-column: 1; display: grid; gap: 14px; justify-items: start; margin: 34px 0 0; }
+html[data-duo="inner"] .shelf .group { justify-items: start; }
+html[data-duo="inner"] .shelf button.tier { padding: 0; }
+html[data-duo="inner"] .shelf .row { justify-content: flex-start; margin-left: -8px; }
+html[data-duo="inner"] .shelf .row button { width: 62px; }
+html[data-duo="inner"] .readout { grid-column: 2; position: sticky; top: 96px; margin: 34px 0 0; max-width: none; }
+html[data-duo="inner"] .readout h3 { font-size: 32px; }
+html[data-duo="inner"] .crystals > .more { grid-column: 2; }
+/* bosses: the boss on the left, what it is and what it keeps on the right */
+html[data-duo="inner"] .trio { max-width: none; grid-template-columns: minmax(0, 1fr); gap: 76px 0; margin: 50px 0 0; }
+html[data-duo="inner"] .boss { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); align-items: center; }
+html[data-duo="inner"] .boss .art { height: 350px; margin: 0; }
+html[data-duo="inner"] .boss .told { align-items: flex-start; text-align: left; }
+html[data-duo="inner"] .boss h3 { font-size: 32px; }
+html[data-duo="inner"] .loot li { min-width: 78px; }
+/* places and the server's figures: one to a pane */
+html[data-duo="inner"] .atlas, html[data-duo="inner"] .figures { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px var(--gap); margin: 46px 0 0; }
+html[data-duo="inner"] .place { align-items: flex-start; text-align: left; }
+html[data-duo="inner"] .place .art { margin-bottom: 18px; }
+html[data-duo="inner"] .place h3 { font-size: 26px; }
+html[data-duo="inner"] .figures li:first-child { grid-column: auto; }
+html[data-duo="inner"] .figures .figure { font-size: 60px; }
+html[data-duo="inner"] .warps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); align-items: end; max-width: none; margin: 56px 0 0; }
+html[data-duo="inner"] .warps .more { justify-self: start; margin: 0; }
+html[data-duo="inner"] .server > .more { grid-column: 1; }
+/* join: the steps on the left, the one you are on on the right */
+html[data-duo="inner"] .join > .display { max-width: none; }
+html[data-duo="inner"] .progress { grid-column: 2; grid-row: 2; align-self: end; margin: 0; max-width: none; }
+html[data-duo="inner"] .steps { grid-column: 1; position: relative; max-width: none; margin: 34px 0 0; }
+html[data-duo="inner"] .steps > li { grid-template-columns: 38px minmax(0, 1fr); gap: 0 6px; padding: 15px 0; }
+html[data-duo="inner"] .steps > li[data-reveal] { transform: none; }   /* a moving step would carry its detail with it */
+html[data-duo="inner"] .steps .n { font-size: 34px; line-height: .95; }
+html[data-duo="inner"] .steps h3 { font-size: 21px; line-height: 1.2; padding: 5px 0; color: var(--dim); cursor: pointer; transition: color .25s; }
+html[data-duo="inner"] .steps > li.current h3 { color: var(--ink); }
+html[data-duo="inner"] .steps > li.current .n { color: var(--ink); }
+html[data-duo="inner"] .steps > li.current.done .n { color: #ffe3f7; }
+html[data-duo="inner"] .steps .tick { margin-top: -2px; }
+html[data-duo="inner"] .steps .body { display: none; }
+html[data-duo="inner"] .steps > li.current .body, html[data-duo="inner"] .steps.measuring .body { display: block; position: absolute; left: calc(100% + var(--gap)); top: 15px; width: 100%; opacity: 1; }
+html[data-duo="inner"] .steps.measuring .body { visibility: hidden; }
+html[data-duo="inner"] .steps > li.current .body > :first-child { margin-top: 0; }
+html[data-duo="inner"] .address code { font-size: 28px; }
+html[data-duo="inner"] .welcome:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); align-items: center; text-align: left; max-width: none; margin: 70px 0 0; }
+html[data-duo="inner"] .welcome > * { grid-column: 2; }
+html[data-duo="inner"] .welcome > .eyebrow { grid-column: 1; grid-row: 1; }
+html[data-duo="inner"] .welcome > .display { grid-column: 1; grid-row: 2 / span 3; align-self: start; font-size: 44px; margin: 16px 0 0; }
+html[data-duo="inner"] .welcome .address { justify-content: flex-start; grid-row: 2; }
+html[data-duo="inner"] .welcome .copy-status { text-align: left; }
+html[data-duo="inner"] .welcome .opening { margin-top: 22px; }
+html[data-duo="inner"] .opening { justify-items: start; }
+html[data-duo="inner"] .modpack { grid-column: 1; max-width: none; margin: 64px 0 0; padding: 26px; }
+/* the footer (js/nav.js): its two halves either side of the hinge */
+html[data-duo="inner"] .foot-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); align-items: start; }
+html[data-duo="inner"] .foot .fine { max-width: calc(50% - var(--gap) / 2); }
+
+/* ==== the unfold (js/fold.js): the void opens from the hinge ==== */
+/* --x is where the hinge is. Two dark halves part from it, each carrying a lit edge, and a seam of light is struck first. */
+.fold-fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; contain: strict; }
+.fold-fx .door { position: absolute; top: 0; bottom: 0; width: calc(max(var(--x), 100% - var(--x)) + 2px); background: var(--void); will-change: transform, opacity; }
+.fold-fx .door.l { right: calc(100% - var(--x)); }
+.fold-fx .door.r { left: var(--x); }
+.fold-fx .door::after { content: ""; position: absolute; top: 0; bottom: 0; width: 150px; opacity: var(--edge-light, 0); }
+.fold-fx .door.l::after { right: 0; background: linear-gradient(270deg, #fff 0, #ffe3f7 1.5px, #ff9de68c 3px, #b24bff38 26px, #8000ff14 70px, #8000ff00 150px); }
+.fold-fx .door.r::after { left: 0; background: linear-gradient(90deg, #fff 0, #ffe3f7 1.5px, #ff9de68c 3px, #b24bff38 26px, #8000ff14 70px, #8000ff00 150px); }
+.fold-fx .seam { position: absolute; left: var(--x); top: 0; bottom: 0; width: 220px; opacity: 0; will-change: transform, opacity;
+  background: linear-gradient(90deg, #8000ff00, #8000ff1f 22%, #b24bff4d 40%, #ff9de6b3 48%, #fff 49.5%, #fff 50.5%, #ff9de6b3 52%, #b24bff4d 60%, #8000ff1f 78%, #8000ff00);
+  -webkit-mask-image: linear-gradient(#0000, #000 16%, #000 84%, #0000); mask-image: linear-gradient(#0000, #000 16%, #000 84%, #0000); }
+
+/* ==== the desk stand (?duo=...): a phone-sized copy of this page in a frame, opened and closed ==== */
+html[data-duo-stage] body > :not(.duo-stand) { display: none !important; }
+.duo-stand { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; overflow: hidden; background: #000; }
+.duo-device { --w: 466px; --h: 678px; position: relative; width: var(--w); height: var(--h); overflow: hidden; border-radius: 30px; background: var(--void); box-shadow: 0 0 0 9px #0c0a12, 0 0 0 10px #ffffff2e;
+  transform: scale(var(--fit, 1)); transition: width .6s var(--ease), height .6s var(--ease); }
+.duo-device iframe { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: block; border: 0; }
+.duo-device .crease { position: absolute; left: 50%; top: 0; bottom: 0; width: 20px; margin-left: -10px; pointer-events: none; opacity: 0; transition: opacity .5s .4s; background: linear-gradient(90deg, #0000, #ffffff0d 40%, #00000066 50%, #ffffff0d 60%, #0000); }
+.duo-device[data-screen="inner"] .crease { opacity: 1; }
+.duo-bar { display: flex; align-items: center; gap: 10px; padding: 12px 16px 18px; font-size: 13px; color: var(--dim); }
+.duo-bar button { min-height: 36px; padding: 0 16px; border: 1px solid #ffffff3d; border-radius: 999px; background: none; font-size: 13px; cursor: pointer; }
+.duo-bar button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #0b0714; }
+.duo-bar span { margin-left: 8px; letter-spacing: .08em; font-variant-numeric: tabular-nums; }

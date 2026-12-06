@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lost in the void · ZeroCraft</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#020106">
+<meta name="color-scheme" content="dark">
+<!-- GitHub Pages shows this page for any address that is not there, however deep, so nothing here can be found relative
+     to the address. The site's own folder is worked out first: /<repository>/ on github.io, the top of the site anywhere
+     else. The links are written by the same script, after the base, so the browser never guesses at them too early. -->
+<script>(function (d) {
+  d.documentElement.classList.add('js');
+  var repo = /\.github\.io$/.test(location.hostname) && /^\/[^/]+\//.exec(location.pathname);
+  d.write('<base href="' + (repo ? repo[0] : '/') + '">' +
+    '<link rel="icon" href="img/icon.svg" type="image/svg+xml">' +
+    '<link rel="preload" href="fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>' +
+    '<link rel="stylesheet" href="css/base.css">');
+})(document);</script>
+<noscript><link rel="stylesheet" href="/css/base.css"></noscript>
+<style>
+  .lost { position: relative; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; text-align: center; padding: calc(var(--nav-h) + 30px) var(--edge-r) 70px var(--edge-l); overflow: hidden; }
+  .lost .eyebrow { font-variant-numeric: lining-nums; }
+  .lost h1 { font-size: clamp(50px, 11vw, 150px); margin: 22px auto 26px; max-width: 9ch; }
+  .lost .lede { max-width: 26em; }
+  .lost .actions { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 10px 30px; justify-content: center; align-items: center; }
+  .lost .more { min-height: 44px; padding: 10px 0; }
+  /* One far light, and nothing else out here. */
+  .lost .beacon { position: absolute; left: 50%; top: 50%; width: min(120vw, 1100px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, #b24bff1f, #8000ff0d 42%, #8000ff00 70%); }
+  .lost > div { position: relative; }
+  @media (max-width: 520px) { .lost .actions { flex-direction: column; gap: 8px; } }
+  /* An open foldable: the words on the left screen, the ways out on the right. */
+  @media (horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px) {
+    .lost { display: block; padding: 0; }
+    .lost > div { display: grid; grid-template-columns: calc(var(--fold-a) - var(--fold-gap) - var(--fold-edge)) minmax(0, 1fr); column-gap: calc(var(--fold-b) - var(--fold-a) + var(--fold-gap) * 2); align-items: center; min-height: 100svh; padding: calc(var(--nav-h) + 20px) var(--fold-edge) 60px; text-align: left; }
+    .lost .words { grid-column: 1; }
+    .lost h1 { font-size: 62px; margin: 18px 0 20px; }
+    .lost .lede { margin-inline: 0; }
+    .lost .actions { grid-column: 2; margin: 0; flex-direction: column; align-items: flex-start; gap: 6px; }
+  }
+</style>
+<script type="module" blocking="render">
+  import { mountNav } from './js/nav.js';
+  import { mountSpace } from './js/space.js';
+  mountNav();
+  mountSpace(document.querySelector('.sky canvas'));
+</script>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><canvas></canvas></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main id="main">
+  <section class="lost" aria-labelledby="lost-h">
+    <span class="beacon" aria-hidden="true"></span>
+    <div>
+      <div class="words">
+        <p class="eyebrow">Error 404</p>
+        <h1 class="display" id="lost-h">Lost in the void.</h1>
+        <p class="lede">There is no page at this address. It may have moved, or it may never have been here. The way back is short.</p>
+      </div>
+      <p class="actions">
+        <a class="btn" href="index.html">Back to ZeroCraft</a>
+        <a class="more" href="codex.html">The Codex</a>
+        <a class="more" href="guide.html">The Field guide</a>
+      </p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,265 @@
+[
+  {
+    "id": "krampus-chain",
+    "plugin": "krampus_chain",
+    "name": "Krampus's Chain",
+    "tier": "santa",
+    "status": "live",
+    "art": "art/codex/chain.png",
+    "render": "img/cut/krampus-chain.png",
+    "model": "krampus-chain",
+    "tagline": "Nobody is out of reach.",
+    "about": "The chain of the one who punishes the wicked. It hits like a Sharpness VI netherite sword, on a server where netherite is banned.",
+    "obtain": { "kind": "boss", "text": "Defeat Krampus and take it from his pedestal." },
+    "moves": [
+      { "name": "Chain Drag", "how": "Right-click", "what": "Drags whoever you aim at straight to you, shackled." },
+      { "name": "Chainstorm", "how": "Crouch + right-click", "what": "Lashes out and hauls in everyone within 8 blocks." }
+    ],
+    "flow": {
+      "name": "Krampus's Revenge",
+      "what": "You glow red and the chain is yours to swing. Dead Weight scoops up everyone it sweeps and slams them down. Chain of a Thousand Miles goes into a portal and comes out far longer."
+    },
+    "passives": [
+      { "name": "Bloodlust", "what": "At night: Strength II and Speed II, just for carrying it." },
+      { "name": "Restless", "what": "By day: Speed I." },
+      { "name": "Stun", "what": "Now and then a hit leaves them slowed and weakened." },
+      { "name": "The Naughty List", "what": "At night a rare hit marks your victim. They glow red, take double from the chain, and their armour cracks." }
+    ]
+  },
+  {
+    "id": "santas-workshop",
+    "plugin": "santa_workshop",
+    "name": "Santa's Workshop",
+    "tier": "santa",
+    "status": "live",
+    "art": "art/codex/workshop.png",
+    "render": "img/cut/santas-workshop.png",
+    "model": "santas-workshop",
+    "tagline": "A factory you wear on one arm.",
+    "about": "A gauntlet off a giant mech. It makes presents while you carry it, and a sleigh takes them in trade for machines.",
+    "obtain": { "kind": "recipe", "text": "Forged at a crafting table from real crystals. The shape is in /recipes." },
+    "moves": [
+      { "name": "Call the Sleigh", "how": "Hold right-click", "what": "Load your presents one at a time, then let go. The sleigh drops whatever they pay for." },
+      { "name": "Mecha-Elf", "how": "2 presents", "what": "A small, vicious wind-up fighter with quick little hits." },
+      { "name": "Jolly Bazooka", "how": "4 presents", "what": "Three explosive shots. Heavy hits, heavy craters." },
+      { "name": "Christmas Cruiser", "how": "6 presents", "what": "A rocket sleigh for one. Drive it, jump to fly it, and get clear before it blows." }
+    ],
+    "flow": {
+      "name": "Christmas Mech",
+      "what": "A giant present drops around you and bursts open. You are the mech: missiles, a scan, a jump, an army and a beam on your number keys, and its hull takes every blow meant for you."
+    },
+    "passives": [
+      { "name": "Presents", "what": "One every few seconds while it is in your pack, up to ten." },
+      { "name": "Workshop Shift", "what": "Strength I, Speed I and Haste I." }
+    ]
+  },
+  {
+    "id": "yeti-hammer",
+    "plugin": "yeti_hammer",
+    "name": "Yeti Hammer",
+    "tier": "santa",
+    "status": "live",
+    "art": "art/codex/yeti_hammer.png",
+    "render": "img/cut/yeti-hammer.png",
+    "model": "yeti-hammer",
+    "tagline": "The mountain swings it.",
+    "about": "The Abominable's own hammer: granite bound in iron, iced over. It is a mace, and it hits like one.",
+    "obtain": { "kind": "boss", "text": "Defeat the Abominable, the hardest boss on the server. Bring friends." },
+    "moves": [
+      { "name": "Roaring Jump", "how": "Right-click", "what": "A roar stuns everyone near you. Then you leap, and come down too fast to dodge." },
+      { "name": "Ice Age", "how": "Crouch + right-click", "what": "The ground around you turns to snow and everyone in it starts to freeze. While it lasts the hammer becomes the Yeti Club." },
+      { "name": "Ice Impale", "how": "Yeti Club · right-click", "what": "Everyone in your Ice Age is impaled from below." },
+      { "name": "Blizzard", "how": "Yeti Club · crouch + right-click", "what": "A whiteout. It hurts everyone inside, and nobody can see you." }
+    ],
+    "flow": {
+      "name": "True Yeti",
+      "what": "You rise out of the steam as the yeti: twice the size, ten more hearts, bare fists. Punch, slam, boulder toss, frost breath, and one frost beam that freezes all it touches."
+    },
+    "passives": [
+      { "name": "Mountain Born", "what": "Strength II, Speed II, Resistance I. No fall hurts you." },
+      { "name": "The Yeti's Blessing", "what": "Now and then a blow on you is turned back on whoever threw it." },
+      { "name": "Burnout", "what": "Fire the frost beam again before it cools and the hammer weakens. Do it three times and it is nearly useless until it has rested." }
+    ]
+  },
+  {
+    "id": "six-eyes",
+    "plugin": "six_eyes",
+    "name": "Six Eyes",
+    "tier": "santa",
+    "status": "live",
+    "art": "art/codex/six_eyes.png",
+    "render": "img/cut/six-eyes.png",
+    "model": "six-eyes",
+    "tagline": "It was in you all along.",
+    "about": "The one relic nobody can win. It picks its bearer without telling them, and wakes the first time they fall in a fight.",
+    "obtain": { "kind": "chosen", "text": "It cannot be found. It chooses one of the players who arrive, and does not say who." },
+    "moves": [
+      { "name": "Awakening", "how": "Fall in a fight", "what": "You rise where you fell, with more hearts and seven techniques on your number keys, from Maximum Blue to Infinite Void." },
+      { "name": "Lapse Pull", "how": "Right-click", "what": "Yanks whoever you aim at to you." },
+      { "name": "Cursed Energy Pummel", "how": "Crouch + right-click", "what": "A flurry of punches, then one that sends them flying. A rare one is a Black Flash." }
+    ],
+    "passives": [
+      { "name": "The Sight", "what": "You see everyone's hearts, armour, relics and effects over their heads." },
+      { "name": "The Eyes' Meter", "what": "No Flow. A meter of its own fills as you fight players, and when it is full only death opens your eyes again." },
+      { "name": "The Strongest", "what": "Once it has woken, you can carry no other relic." },
+      { "name": "Cursed Fists", "what": "Your bare hands hit harder than any sword." },
+      { "name": "Blindfold", "what": "Worn, and it does not come off. As good as a diamond helmet with Protection IV." }
+    ]
+  },
+  {
+    "id": "timeless-dagger",
+    "plugin": "the_world",
+    "name": "Timeless Dagger",
+    "tier": "mythic",
+    "status": "live",
+    "art": "art/codex/knife.png",
+    "render": "img/cut/timeless-dagger.png",
+    "model": "timeless-dagger",
+    "tagline": "Time waits for whoever holds it.",
+    "about": "A dagger that cuts the seconds apart. It hits like a Sharpness V netherite sword.",
+    "obtain": { "kind": "present", "text": "Presents land near you as you play. Once in an age, one of them is the Timeless present, and this is inside." },
+    "moves": [
+      { "name": "Time Skip", "how": "Right-click", "what": "You are suddenly ahead, and an after-image stands where you were. Aim at someone and you arrive at their back, mid-stab." },
+      { "name": "Too Slow", "how": "Crouch + right-click", "what": "A counter. Get hit while you glow and time stops: you step past them, daggers hang at their back, and time moves again." }
+    ],
+    "flow": {
+      "name": "The World",
+      "what": "Time stops for everyone around you but you. Your stand fights at your side, with Barrage, Time Skip, Impale and a second time-stop on your number keys."
+    },
+    "passives": [
+      { "name": "Stolen Seconds", "what": "Every full blow takes a second off both cooldowns." },
+      { "name": "Swift", "what": "Speed I." }
+    ]
+  },
+  {
+    "id": "stormbell",
+    "plugin": "stormbell",
+    "name": "Stormbell",
+    "tier": "mythic",
+    "status": "live",
+    "art": "art/codex/mace.png",
+    "render": "img/cut/stormbell.png",
+    "model": "stormbell",
+    "tagline": "Ring it, and the sky answers.",
+    "about": "A great frozen bell hung on a mace. It has two modes, Mace and Stormbreaker, and a different set of powers in each.",
+    "obtain": { "kind": "shop", "text": "It appears in /shop once a day, some time between 2 and 10 pm EST, for 15,000 candy canes." },
+    "moves": [
+      { "name": "Ring the Change", "how": "Drop key or swap hands", "what": "Switch between Mace and Stormbreaker." },
+      { "name": "Ice Launch", "how": "Mace · right-click", "what": "Throw ice up and grapple to it. You are launched, and everyone below is slowed." },
+      { "name": "Ice Spikes", "how": "Mace · crouch + right-click", "what": "Spikes burst through the ground in a line, piercing and freezing." },
+      { "name": "Electric Dash", "how": "Stormbreaker · right-click", "what": "Through them at lightning speed. Everyone you pass is struck and stunned." },
+      { "name": "Storm Slam", "how": "Stormbreaker · crouch + right-click", "what": "Charge, leap, and come down in shockwaves of electricity." },
+      { "name": "Electric Fence", "how": "Stormbreaker · crouch + swap hands", "what": "A square of electric ice that no enemy crosses, in or out." }
+    ],
+    "flow": {
+      "name": "Godkiller",
+      "what": "Wings of ice and lightning: you fly. Every power lands bigger, harder and longer, and the ground breaks under them."
+    },
+    "passives": [
+      { "name": "Thor's Blessing", "what": "Mace mode: each hit of a combo adds a charge, and the fifth stuns everyone near you." },
+      { "name": "Thor's Grace", "what": "Stormbreaker mode: at 3 hearts you are back to full health with Speed III, Strength III and Resistance II for a while." },
+      { "name": "Stormborne", "what": "No fall hurts you." }
+    ]
+  },
+  {
+    "id": "krampus-eye",
+    "plugin": "krampus_eye",
+    "name": "Krampus's Eye",
+    "tier": "mythic",
+    "status": "live",
+    "art": "art/codex/eye.png",
+    "render": "img/cut/krampus-eye.png",
+    "model": "krampus-eye",
+    "tagline": "It shows you everyone. It shows nobody you.",
+    "about": "The only relic whose holder is never named. If someone has it, nobody is told who.",
+    "obtain": { "kind": "rare-drop", "text": "A 1% drop when Krampus falls. There is no other way to win it." },
+    "moves": [
+      { "name": "Deception", "how": "Right-click", "what": "Wear the face of anyone: their skin, their name, their voice in chat. Strike a player and the disguise shatters like glass." },
+      { "name": "I See You", "how": "Crouch + right-click", "what": "Choose anyone online. Darkness takes them, and for the next few minutes you know where they are." }
+    ],
+    "flow": {
+      "name": "Perfect Bait",
+      "what": "You track your quarry however far they run. Get close and chains and spikes take them: slower and slower, then impaled and stunned."
+    },
+    "passives": [
+      { "name": "True Sight", "what": "Invisible players stand out in red, for you alone." },
+      { "name": "Nameless", "what": "Nobody is told who holds the Eye." },
+      { "name": "Curse", "what": "The price: everything hurts you more." }
+    ]
+  },
+  {
+    "id": "ice-queens-staff",
+    "plugin": "ice_staff",
+    "name": "Ice Queen's Staff",
+    "tier": "legendary",
+    "status": "live",
+    "art": "art/codex/star.png",
+    "render": "img/cut/ice-queens-staff.png",
+    "model": "ice-queens-staff",
+    "tagline": "Winter answers to whoever holds it.",
+    "about": "The staff the Ice Queen ruled her palace with. It hits like a Sharpness V diamond sword.",
+    "obtain": { "kind": "boss", "text": "Defeat the Ice Queen in her hall. The first victor to her pedestal takes it." },
+    "moves": [
+      { "name": "Ice Age", "how": "Hold or tap right-click", "what": "Held, it pours out ice that slows and then freezes solid; the frozen shatter when struck. Tapped, it throws a single shard." },
+      { "name": "Frozen Domain", "how": "Crouch + right-click", "what": "Freezes everyone around you to the ground. It hurts until they break free." }
+    ],
+    "flow": {
+      "name": "The Queen's Army",
+      "what": "Her army fights for you: knights, a crusader and footmen in two waves, then the Ice Behemoth. Your number keys give the orders."
+    },
+    "passives": [
+      { "name": "Ice Armour", "what": "Ice covers you wherever you wear nothing: stronger than diamond." },
+      { "name": "Swift", "what": "Speed II." }
+    ]
+  },
+  {
+    "id": "steel-balls",
+    "plugin": "steel_balls",
+    "name": "Steel Balls",
+    "tier": "legendary",
+    "status": "live",
+    "art": "art/codex/steel_balls.png",
+    "render": "img/cut/steel-balls.png",
+    "model": "steel-balls",
+    "tagline": "They always come back.",
+    "about": "Two green steel balls, thrown and never swung.",
+    "obtain": { "kind": "recipe", "text": "Forged at a crafting table from real crystals. The shape is in /recipes." },
+    "moves": [
+      { "name": "Throw", "how": "Left-click", "what": "One ball, then the other. Each bites, grinds on its target, and flies back to your hand." },
+      { "name": "Burrow Shot", "how": "Right-click", "what": "Drive a ball into the ground. It spins up and goes like a bullet through everyone on its line, and they bleed." },
+      { "name": "Seize Up", "how": "Crouch + right-click", "what": "Both balls, thrown as one. Whoever they hit cannot move." },
+      { "name": "Spring Heels", "how": "Crouch + left-click a player", "what": "Lend a friend a ball for Speed III. Lend them the second and they leap backwards." }
+    ],
+    "flow": {
+      "name": "Steel Eye",
+      "what": "An eye opens in each ball. Strength II, Speed III, and every throw homes on the nearest enemy, with Avalanche Shot and Twin Tornado on your number keys."
+    },
+    "passives": [
+      { "name": "Steel Rider", "what": "Any horse you ride is as fast and as strong as a horse can be. Resistance I." }
+    ]
+  },
+  {
+    "id": "winter-demons-blood",
+    "plugin": "winter_blood",
+    "name": "Winter Demon's Blood",
+    "tier": "legendary",
+    "status": "live",
+    "art": "art/codex/blood.png",
+    "render": "img/cut/winter-demons-blood.png",
+    "model": "winter-demons-blood",
+    "tagline": "It chooses. You only drink.",
+    "about": "A chalice of black-blue blood that has never frozen. Drinking it is a gamble: most who try die, and lose everything they carry.",
+    "obtain": { "kind": "rare-drop", "text": "A 1% drop when the Ice Queen falls. There is no other way to win it." },
+    "moves": [
+      { "name": "Winter's Teeth", "how": "Right-click", "what": "Lances of ice form at your shoulders and fly where you look." },
+      { "name": "Glacierfall", "how": "Crouch + right-click", "what": "A glacier falls where you look, and its crown of ice walls in whoever it struck." },
+      { "name": "Demon's Winter", "how": "Swap hands", "what": "The demon rises at your back, and its blizzard goes where you go." }
+    ],
+    "passives": [
+      { "name": "Rime", "what": "Every blow rimes. Five, and they are frozen solid." },
+      { "name": "Demon's Heart", "what": "More hearts, for as long as the bond holds." },
+      { "name": "Cold Blood", "what": "Water freezes under you, and whoever strikes you is chilled." },
+      { "name": "The Price", "what": "Death ends the bond." }
+    ]
+  }
+]

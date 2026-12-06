@@ -1,0 +1,42 @@
+[
+  { "cmd": "/menu", "group": "getting-around", "what": "The in-game guide to everything on the server. Start here." },
+  { "cmd": "/spawn", "group": "getting-around", "what": "Back to spawn. Like every teleport, stand still for 5 seconds." },
+  { "cmd": "/warp", "group": "getting-around", "what": "Postcards of every place you can travel to. Hidden places appear once you have found them on foot." },
+  { "cmd": "/rt", "group": "getting-around", "what": "Drops you somewhere random in the wild, far from everyone, to start a base." },
+  { "cmd": "/sethome [name]", "group": "getting-around", "what": "Remember the spot you are standing on." },
+  { "cmd": "/home [name]", "group": "getting-around", "what": "Go to a home you have set." },
+  { "cmd": "/homes", "group": "getting-around", "what": "List every home you have." },
+  { "cmd": "/removehome [name]", "group": "getting-around", "what": "Forget a home you no longer need." },
+  { "cmd": "/tpa [player]", "group": "getting-around", "what": "Ask to teleport to someone. They have a minute to say yes." },
+  { "cmd": "/tpahere [player]", "group": "getting-around", "what": "Ask someone to come to you." },
+  { "cmd": "/tpaccept", "group": "getting-around", "what": "Say yes to a teleport request." },
+  { "cmd": "/tpdeny", "group": "getting-around", "what": "Turn a teleport request down." },
+  { "cmd": "/back", "group": "getting-around", "what": "Return to where you were before your last teleport." },
+  { "cmd": "/packs", "group": "getting-around", "what": "Switch resource pack any time: Full, Low or PvP." },
+
+  { "cmd": "/relics", "group": "relics", "what": "The relics hall: every relic, its tier, and who holds it right now." },
+  { "cmd": "/crystals", "group": "relics", "what": "The crystals hall, with the recipe for each." },
+  { "cmd": "/null", "group": "relics", "what": "Opens the whole codex, relics and crystals together." },
+  { "cmd": "/recipes", "group": "relics", "what": "How every craftable crystal is made, and the two relics forged from crystals." },
+  { "cmd": "/charge", "group": "relics", "what": "Charges the crystal in your hand back to 100% for diamonds." },
+  { "cmd": "/destroy", "group": "relics", "what": "Destroys the relic in your hand for good, so it can be won again. Type it twice to confirm." },
+
+  { "cmd": "/shop", "group": "economy", "what": "The candy-cane shop: food, items, blocks, ores, crystals, an hourly shuffle and, once a day, the Stormbell." },
+  { "cmd": "/candycanes", "group": "economy", "what": "How many candy canes you have. Add top to see the richest players." },
+  { "cmd": "/sell", "group": "economy", "what": "Sell crystals and relics from your pack for candy canes." },
+
+  { "cmd": "/msg [player] [message]", "group": "social", "what": "A private message. Only the two of you see it." },
+  { "cmd": "/reply [message]", "group": "social", "what": "Answer the last person who messaged you." },
+  { "cmd": "/mail send [player] [message]", "group": "social", "what": "Leave a note for someone who is offline. Read yours with /mail read." },
+  { "cmd": "/ignore [player]", "group": "social", "what": "Stop seeing someone's messages." },
+  { "cmd": "/list", "group": "social", "what": "Who is online right now." },
+  { "cmd": "/afk", "group": "social", "what": "Let everyone know you have stepped away." },
+  { "cmd": "/discord", "group": "social", "what": "The link to the ZeroCraft Discord." },
+
+  { "cmd": "/leaderboard", "group": "fun", "what": "Who leads in playtime, kills, blocks mined and more." },
+  { "cmd": "/tiers", "group": "fun", "what": "The PvP tier list, S tier down to F tier." },
+  { "cmd": "/advent", "group": "fun", "what": "The advent calendar: a door to open every day." },
+  { "cmd": "/playtime", "group": "fun", "what": "How long you have played, and the day you first joined." },
+  { "cmd": "/ping", "group": "fun", "what": "How fast your connection is." },
+  { "cmd": "/fun", "group": "fun", "what": "Tells the whole server exactly where you are, loudly. Five minutes between uses. You were warned." }
+]

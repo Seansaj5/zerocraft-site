@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Codex · ZeroCraft</title>
+<meta name="description" content="Every relic and crystal on ZeroCraft: what each one does, how it is won, and a model of it to turn over in your hands.">
+<meta name="theme-color" content="#020106">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bodoni-moda-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/codex.css">
+<script>document.documentElement.classList.add('js');</script>
+<script type="module" src="js/codex.js" blocking="render"></script>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><canvas></canvas></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main id="main" class="codex">
+  <header class="top">
+    <p class="eyebrow">Codex</p>
+    <h1 class="display">Everything worth <i>holding.</i></h1>
+    <p class="lede"><span data-count="relics" data-cap>Ten</span> relics, and only one of each in the world. <span data-count="crystals" data-cap>Thirteen</span> crystals that anyone can make. Choose one to see what it does, and turn it over in your hands.</p>
+  </header>
+
+  <div class="filters" data-filters>
+    <div class="set" role="group" aria-label="Show">
+      <button type="button" data-kind="all" aria-pressed="true">Everything</button>
+      <button type="button" data-kind="relic" aria-pressed="false">Relics</button>
+      <button type="button" data-kind="crystal" aria-pressed="false">Crystals</button>
+    </div>
+    <div class="set tiers" role="group" aria-label="Tier" data-tiers>
+      <button type="button" data-tier="all" aria-pressed="true">Any tier</button>
+    </div>
+    <p class="count" data-shown role="status"></p>
+  </div>
+
+  <section class="shelf" data-shelf="relic" aria-labelledby="relics-h">
+    <div class="shelf-head">
+      <h2 id="relics-h">Relics</h2>
+      <p>Won, never made. Whoever holds one is known to everyone.</p>
+    </div>
+    <ul class="cards" data-cards="relic"></ul>
+  </section>
+
+  <section class="shelf" data-shelf="crystal" aria-labelledby="crystals-h">
+    <div class="shelf-head">
+      <h2 id="crystals-h">Crystals</h2>
+      <p>One ability each, crafted at a table or bought in the shop.</p>
+    </div>
+    <ul class="cards small" data-cards="crystal"></ul>
+  </section>
+
+  <p class="nothing" data-nothing hidden>Nothing matches that. <button type="button" data-reset>Show everything</button></p>
+  <noscript><p class="nothing">The Codex is drawn by a script, and scripts are turned off in this browser.</p></noscript>
+</main>
+
+<!-- One entry, opened. A full page on a desktop, a sheet on a phone, the right-hand pane on an open foldable. -->
+<aside class="detail" id="detail" data-detail hidden tabindex="-1" aria-labelledby="detail-name">
+  <div class="sheet" data-sheet>
+    <div class="bar" data-bar>
+      <button class="back" type="button" data-close aria-label="Close, and go back to the Codex"><span aria-hidden="true"></span><b>Codex</b></button>
+      <span class="grab" aria-hidden="true"></span>
+      <div class="pager">
+        <p class="where" data-where></p>
+        <button type="button" data-step="-1" aria-label="Previous"><span aria-hidden="true"></span></button>
+        <button type="button" data-step="1" aria-label="Next"><span aria-hidden="true"></span></button>
+      </div>
+    </div>
+    <div class="scroller" data-scroller>
+      <div class="plate">
+        <div class="stage">
+          <div class="model" data-stage></div>
+          <p class="hint" data-hint>Drag to turn it. Tap for a closer look.</p>
+        </div>
+        <div class="words" data-words></div>
+      </div>
+    </div>
+  </div>
+  <div class="empty" data-empty>
+    <div class="ring" aria-hidden="true"></div>
+    <p>Choose a relic or a crystal.</p>
+  </div>
+</aside>
+</body>
+</html>

@@ -1,0 +1,9 @@
+[
+  { "title": "Be decent to each other", "text": "Banter is fine. Harassment, slurs and going after someone outside the game are not.", "placeholder": true },
+  { "title": "No cheats", "text": "No hacked clients, x-ray, auto-clickers or anything else that plays the game for you. The anticheat is on.", "placeholder": true },
+  { "title": "No combat logging", "text": "Hit a player, or get hit, and you are in combat for 20 seconds. Log out in that time and you lose the fight.", "placeholder": true },
+  { "title": "Netherite is banned", "text": "It cannot be used here. Relics are the top of the ladder instead.", "placeholder": true },
+  { "title": "Leave spawn and the arena as you found them", "text": "No griefing, trapping or building at spawn, the arena or the other server-built places.", "placeholder": true },
+  { "title": "Relics change hands by the rules of the game", "text": "One of each exists. Win it, lose it on death, or trade it fairly. No duping, hiding one with an exploit, or logging out to keep one safe in a fight.", "placeholder": true },
+  { "title": "Report bugs, do not farm them", "text": "Found something broken? Tell staff on Discord. Using it for profit gets it taken back.", "placeholder": true }
+]

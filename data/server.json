@@ -1,0 +1,27 @@
+[
+    {
+        "figure": "8,000",
+        "unit": "blocks across",
+        "text": "The world is 8,000 by 8,000 blocks, border to border. Big enough to disappear in. Small enough to be found."
+    },
+    {
+        "figure": "One",
+        "unit": "of each relic",
+        "text": "A relic that someone holds cannot be won again until they lose it."
+    },
+    {
+        "figure": "Zero",
+        "unit": "netherite",
+        "text": "It is banned. Relics are the top of the ladder instead."
+    },
+    {
+        "figure": "20",
+        "unit": "seconds in combat",
+        "text": "Hit or be hit and the clock starts. Log out before it ends and you lose the fight."
+    },
+    {
+        "figure": "On",
+        "unit": "anticheat, always",
+        "text": "No hacked clients, no x-ray, nothing that plays the game for you."
+    }
+]

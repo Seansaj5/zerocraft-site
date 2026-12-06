@@ -1,0 +1,119 @@
+[
+  {
+    "id": "swift-crystal", "plugin": "swift_crystal", "name": "Swift Crystal", "tier": "common", "status": "live",
+    "art": "art/codex/swift_crystal.png",
+    "model": "swift-crystal",
+    "tagline": "Gone before anyone looks up.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Launch: throws you forward the way you are looking.",
+    "passive": "Speed I while it is in your hand."
+  },
+  {
+    "id": "luck-crystal", "plugin": "luck_crystal", "name": "Luck Crystal", "tier": "common", "status": "live",
+    "art": "art/codex/luck_crystal.png",
+    "model": "luck-crystal",
+    "tagline": "Some are born lucky. The rest carry one of these.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Lucky Duck: a short burst of Luck V and Hero of the Village V.",
+    "passive": "Luck II and Hero of the Village I while it is in your hand."
+  },
+  {
+    "id": "coin-flip", "plugin": "coin_flip", "name": "Coin Flip", "tier": "common", "status": "live",
+    "art": "art/codex/coin_flip.png",
+    "model": "coin-flip",
+    "tagline": "Heads, you win. Tails, well.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Flip It: flips right now for a new random effect, good or bad, anywhere from Strength V to Weakness V.",
+    "passive": "Held out, it flips by itself once a minute."
+  },
+  {
+    "id": "iron-crystal", "plugin": "iron_crystal", "name": "Iron Crystal", "tier": "common", "status": "live",
+    "art": "art/codex/iron_crystal.png",
+    "model": "iron-crystal",
+    "tagline": "Heavier than it looks. Harder, too.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Brace: Resistance I for a while, or Resistance II if you are lucky. Luck on you raises the odds.",
+    "passive": "Absorption III while it is in your hand."
+  },
+  {
+    "id": "pocket-cane", "plugin": "pocket_cane", "name": "Pocket-Cane", "tier": "rare", "status": "live",
+    "art": "art/codex/pocket_cane.png",
+    "model": "pocket-cane",
+    "tagline": "Small enough for a pocket. Sweet enough for a fight.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Take a Bite: heals hearts and hunger on the spot, and leaves you well fed.",
+    "passive": "Speed I while it is in your hand."
+  },
+  {
+    "id": "tinsel-snare", "plugin": "tinsel_snare", "name": "Tinsel Snare", "tier": "rare", "status": "live",
+    "art": "art/codex/tinsel_snare.png",
+    "model": "tinsel-snare",
+    "tagline": "It snaps out like a whip, and it does not let go.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Garland Lash: catches the first enemy it touches, pulls them to you and leaves them Tangled: slowed, and unable to jump. A miss costs nothing.",
+    "passive": "Invisible players near you shed a faint glitter that only you can see."
+  },
+  {
+    "id": "present", "plugin": "present", "name": "Present", "tier": "rare", "status": "live",
+    "art": "art/codex/present.png",
+    "model": "present",
+    "tagline": "Nobody knows what is inside until it is open.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Unwrap: one of three gifts. Two are good. The third, at 1%, is Strength III, Speed III and Resistance I.",
+    "passive": "Strength I and Speed I while it is in your hand."
+  },
+  {
+    "id": "elf-troops", "plugin": "elf_troops", "name": "Elf Troops", "tier": "rare", "status": "live",
+    "art": "art/codex/elf_troops.png",
+    "model": "elf-troops",
+    "tagline": "Small, loud, and very well armed.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Call the Troops: two armoured elves with enchanted swords appear beside you and go for whoever you hit.",
+    "passive": "Monsters leave you alone until you hit them first. Bosses do not."
+  },
+  {
+    "id": "elf-reconstructioners", "plugin": "elf_reconstructioners", "name": "Elf-Reconstructioners", "tier": "epic", "status": "live",
+    "art": "art/codex/elf_reconstructioners.png",
+    "model": "elf-reconstructioners",
+    "tagline": "Hold still. This will only take a second.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Reconstruct: only when you are badly hurt. Very small medics rebuild your arm on the spot: hearts back, and Strength II until the wrapping falls away.",
+    "passive": "A little hunger back every so often while it is in your hand."
+  },
+  {
+    "id": "krampus-blessing", "plugin": "krampus_blessing", "name": "Krampus's Blessing", "tier": "epic", "status": "live",
+    "art": "art/codex/krampus_blessing.png",
+    "model": "krampus-blessing",
+    "tagline": "Everyone kneels. Some just do not know it yet.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Krampus's Dread: everyone near you is pressed down with Slowness and Weakness, worse the closer they stand. If two dreads meet, the faster keys win and the loser is stunned.",
+    "passive": "You see the hearts, armour, relics and effects of everyone near you."
+  },
+  {
+    "id": "christmas-kamehameha", "plugin": "christmas_kamehameha", "name": "Christmas Kamehameha", "tier": "epic", "status": "live",
+    "art": "art/codex/christmas_kamehameha.png",
+    "model": "christmas-kamehameha",
+    "tagline": "It wants out, all at once, in one direction.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Kamehameha: charge, then fire a long beam that burns everyone in it. The most damage any crystal does. Two beams meeting head-on start a beam clash, and the faster keys win it.",
+    "passive": "Strength II and Speed I while it is in your hand."
+  },
+  {
+    "id": "aurora-veil", "plugin": "aurora_veil", "name": "Aurora Veil", "tier": "epic", "status": "live",
+    "art": "art/codex/aurora_veil.png",
+    "model": "aurora-veil",
+    "tagline": "Some nights the sky itself takes your side.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
+    "effect": "Northern Lights: hangs a curtain of aurora in front of you. It stops whatever enemies shoot, throw or beam through it. Your side gets Speed II and a heart; theirs is dazzled and slowed.",
+    "passive": "You heal slowly under the night sky, or standing on snow or ice."
+  },
+  {
+    "id": "pocket-bakery", "plugin": "pocket_bakery", "name": "Mrs. Claus's Pocket-Bakery", "tier": "santa", "status": "live",
+    "art": "art/codex/pocket_bakery.png",
+    "model": "pocket-bakery",
+    "tagline": "The only Santa-tier crystal. It is always warm.",
+    "obtain": { "kind": "boss", "text": "Found in Krampus's sack now and then when he falls, or bought in /shop for a fortune. It cannot be crafted." },
+    "effect": "Bake: open the oven and choose a batch: golden apples, golden carrots, or enchanted golden apples.",
+    "passive": "The Last Batch: its final use bakes all three at once, and a reindeer comes down from the sky with something extra in its saddlebag."
+  }
+]

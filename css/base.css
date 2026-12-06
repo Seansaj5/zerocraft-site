@@ -1,0 +1,217 @@
+/* ZeroCraft: what every page shares. The look is "Event Horizon": near-black space, a high-contrast serif,
+   and colour only as light. Nothing here uses a blur filter, a backdrop filter or a blend mode: the soft
+   things are gradients and small pictures, so the page stays cheap to draw on a phone. */
+
+@font-face { font-family: "Bodoni Moda"; src: url("../fonts/bodoni-moda.woff2") format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bodoni Moda"; src: url("../fonts/bodoni-moda-italic.woff2") format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("../fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+
+:root {
+  --void: #020106;
+  --ink: #f4f1fa;
+  --soft: #dcd5ea;
+  --dim: #a59fb6;
+  --faint: #7d7790;
+  --line: #ffffff24;
+  /* The brand colours. They are only ever light: the planet's rim, two glowing words, the rim light on art. */
+  --violet: #8000ff;
+  --orchid: #b24bff;
+  --pink: #ff5fd2;
+  --blush: #ff9de6;
+  --serif: "Bodoni Moda", "Didot", "Bodoni 72", serif;
+  --sans: "Hanken Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+  --edge: clamp(22px, 5vw, 64px);          /* the least room between content and the side of the screen */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  /* The same room, but never under a notch or a rounded corner (a phone on its side, or a page saved to the home screen). */
+  --edge-l: max(var(--edge), env(safe-area-inset-left, 0px));
+  --edge-r: max(var(--edge), env(safe-area-inset-right, 0px));
+  /* The top bar: where its row starts and how tall the whole bar is. Anything that sticks under it uses --nav-h. */
+  --nav-top: max(12.5px, env(safe-area-inset-top, 0px));
+  --nav-h: calc(var(--nav-top) + 56.5px);
+  /* An open foldable (iPhone Duo): where the left screen ends and the right one starts, and the room kept clear
+     either side of the hinge. The hinge is taken to be the middle, unless the browser says where the two screens are. */
+  --fold-a: 50vw;
+  --fold-b: 50vw;
+  --fold-gap: 14px;
+  --fold-edge: 20px;
+}
+@media (horizontal-viewport-segments: 2) {
+  :root { --fold-a: env(viewport-segment-right 0 0, 50vw); --fold-b: env(viewport-segment-left 1 0, 50vw); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { background: var(--void); color: var(--ink); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 84px; }
+body { font-family: var(--sans); font-size: 17px; line-height: 1.5; overflow-x: hidden; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+img { max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+ul, ol { list-style: none; padding: 0; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+::selection { background: #f4f1fa; color: #0b0714; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---- the sky: one canvas (js/space.js), or the still picture when there is no WebGL or motion is reduced ---- */
+.sky { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; background: var(--void); }
+.sky canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
+.sky canvas[data-ready] { opacity: 1; }
+.no-webgl .sky { background: var(--void) url("../img/space-still.jpg") center top / cover no-repeat; }
+.no-webgl .sky canvas { display: none; }
+/* Film grain: a small still tile laid over everything. No blend mode, no animation. */
+.grain { position: fixed; inset: 0; z-index: 5; pointer-events: none; background: url("../img/grain.png") 0 0 / 128px 128px; }
+@media (min-resolution: 2dppx) { .grain { background-size: 64px 64px; } }
+
+main { position: relative; z-index: 1; }
+
+/* ---- top bar ---- */
+.skip { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); top: -80px; z-index: 20; background: var(--ink); color: #0b0714; padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+.skip:focus { top: max(12px, env(safe-area-inset-top, 0px)); }
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12.5px var(--edge-r) 12.5px var(--edge-l); padding-top: var(--nav-top); }
+.nav::before { content: ""; position: absolute; inset: 0 0 -34px 0; z-index: -1; background: linear-gradient(#020106f5 26%, #020106b8 62%, #02010600); pointer-events: none; }
+/* Every link in the bar is at least 44 px tall to the finger, whatever it looks like. */
+.mark { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--serif); font-size: 22px; font-weight: 500; letter-spacing: -.01em; font-variation-settings: "opsz" 28; white-space: nowrap; }
+.nav ul { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 34px); font-size: 14px; color: var(--dim); white-space: nowrap; }
+.nav ul a { display: inline-block; padding: 11.5px 0; transition: color .2s; }
+.nav ul a[aria-current="page"] { color: var(--ink); }
+.nav ul a.join { position: relative; color: var(--ink); border: 1px solid #ffffff3d; padding: 7px 18px; border-radius: 999px; transition: background .2s, color .2s, border-color .2s; }
+.nav ul a.join::after { content: ""; position: absolute; inset: -5px -4px; }
+@media (hover: hover) {
+  .nav ul a:hover { color: var(--ink); }
+  .nav ul a.join:hover { background: var(--ink); color: #0b0714; border-color: var(--ink); }
+}
+/* The menu button: two lines that cross when the menu is open. Only on a phone, where the page links do not fit. */
+.nav li.nav-menu { display: none; margin-left: -6px; margin-right: -10px; }
+.menu-toggle { position: relative; display: block; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.menu-toggle i { position: absolute; left: 11px; top: 21.25px; width: 22px; height: 1.5px; border-radius: 1px; background: var(--ink); transition: transform .42s var(--ease); }
+.menu-toggle i:first-of-type { transform: translateY(-4px); }
+.menu-toggle i:last-of-type { transform: translateY(4px); }
+.menu-toggle[aria-expanded="true"] i:first-of-type { transform: rotate(45deg); }
+.menu-toggle[aria-expanded="true"] i:last-of-type { transform: rotate(-45deg); }
+@media (max-width: 720px) {
+  .nav .wide, .nav .nav-pages { display: none; }
+  .nav li.nav-menu { display: block; }
+  .nav ul { gap: 14px; }
+}
+@media (max-width: 380px) { .mark { font-size: 20px; } .nav ul { gap: 13px; font-size: 13px; } .nav ul a.join { padding: 6px 14px; } }
+
+/* ---- the phone menu: the whole screen, opening out from the button ---- */
+.menu-sheet { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; gap: 26px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: calc(var(--nav-h) + clamp(8px, 3svh, 30px)) var(--edge-r) max(22px, env(safe-area-inset-bottom, 0px)) var(--edge-l);
+  background: var(--void);
+  visibility: hidden; clip-path: circle(0 at var(--menu-x, calc(100% - 44px)) var(--menu-y, 34px));
+  transition: clip-path .32s cubic-bezier(.5, 0, .9, .45), visibility 0s .32s; }
+/* The same sky as the still picture, so the menu is the void with the page taken away. Asked for the first time the menu opens. */
+.menu-seen .menu-sheet { background: var(--void) url("../img/space-still.jpg") center top / cover no-repeat; }
+.menu-sheet.open { visibility: visible; clip-path: circle(142vmax at var(--menu-x, calc(100% - 44px)) var(--menu-y, 34px)); transition: clip-path .7s var(--ease), visibility 0s; }
+.menu-sheet.instant, .menu-sheet.instant * { transition: none !important; }
+html.menu-open { overflow: hidden; }
+.menu-pages { flex: none; }
+.menu-pages li { border-top: 1px solid #ffffff1a; opacity: 0; transform: translateY(16px); transition: opacity .2s, transform 0s .3s; }
+.menu-pages li:last-child { border-bottom: 1px solid #ffffff1a; }
+.menu-sheet.open .menu-pages li { opacity: 1; transform: none; transition: opacity .6s var(--ease), transform .7s var(--ease); transition-delay: calc(110ms + var(--i, 0) * 55ms); }
+.menu-pages a { position: relative; display: block; padding: 15px 34px 17px 0; }
+.menu-pages a::after { content: "\203A"; position: absolute; right: 4px; top: 50%; translate: 0 -54%; font-size: 24px; color: var(--faint); }
+.menu-pages .menu-name { display: block; font-family: var(--serif); font-size: clamp(32px, 9.6vw, 44px); line-height: 1.08; letter-spacing: -.025em; font-variation-settings: "opsz" 48; }
+.menu-pages .menu-about { display: block; margin-top: 5px; font-size: 14.5px; line-height: 1.4; color: var(--dim); text-wrap: pretty; }
+.menu-pages a[aria-current="page"]::after { content: ""; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 12px #ffffffb3; translate: 0 -50%; }
+.menu-end { margin-top: auto; display: grid; gap: 10px; opacity: 0; transition: opacity .2s; }
+.menu-sheet.open .menu-end { opacity: 1; transition: opacity .7s var(--ease) .38s; }
+.menu-end .eyebrow { font-size: 11px; }
+.menu-address { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.menu-address code { font-family: var(--serif); font-size: clamp(25px, 7.4vw, 32px); letter-spacing: -.02em; line-height: 1.1; color: var(--ink); font-variation-settings: "opsz" 48; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+.menu-address .btn { min-height: 44px; padding: 0 22px; font-size: 15px; }
+.copy-note { min-height: 1.5em; font-size: 14px; color: var(--dim); }
+.menu-end .fine { font-size: 12.5px; color: var(--faint); }
+/* An open foldable: the pages on the left screen, the address on the right, nothing on the hinge. */
+@media (horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px) {
+  .nav { padding-left: max(var(--fold-edge), env(safe-area-inset-left, 0px)); padding-right: max(var(--fold-edge), env(safe-area-inset-right, 0px)); }
+  .menu-sheet { display: block; padding-left: 0; padding-right: 0; }
+  .menu-pages { width: calc(var(--fold-a) - var(--fold-gap)); padding-left: max(var(--fold-edge), env(safe-area-inset-left, 0px)); }
+  .menu-pages .menu-name { font-size: 36px; }
+  .menu-end { position: absolute; top: calc(var(--nav-h) + clamp(8px, 3svh, 30px)); left: calc(var(--fold-b) + var(--fold-gap)); right: max(var(--fold-edge), env(safe-area-inset-right, 0px)); margin: 0; padding-top: 16px; border-top: 1px solid #ffffff1a; }
+  .menu-address code { font-size: 27px; }
+}
+
+/* ---- words ---- */
+.eyebrow { font-size: 12px; letter-spacing: .34em; text-transform: uppercase; color: var(--dim); }
+.display { font-family: var(--serif); font-weight: 400; line-height: 1; letter-spacing: -.03em; font-variation-settings: "opsz" 96; text-wrap: balance; }
+.display i, .display em { font-style: italic; }
+.lede { max-width: 33em; margin-inline: auto; color: var(--dim); font-size: clamp(17px, 1.4vw, 21px); line-height: 1.55; text-wrap: pretty; }
+/* A word made of light. Used twice on the whole site: "deciding" and "one". */
+.lit-word { color: #ffe3f7; text-shadow: 0 0 22px #ff5fd2b3, 0 0 60px #b24bff99; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--ink); color: #0b0714; font-weight: 600; font-size: 16px; letter-spacing: .01em; cursor: pointer; transition: transform .25s var(--ease), background .2s; }
+.btn:active { transform: scale(.98); }
+@media (hover: hover) { .btn:hover { background: #fff; transform: scale(1.03); } .btn:hover:active { transform: scale(.98); } }
+/* The quiet button: an outline, for the second thing you could do. */
+.btn.quiet { background: none; color: var(--ink); border: 1px solid #ffffff3d; }
+@media (hover: hover) { .btn.quiet:hover { background: var(--ink); color: #0b0714; border-color: var(--ink); } }
+.more { font-size: 16px; color: var(--ink); display: inline-block; padding: 8px 0; }
+.more::after { content: "\203A"; display: inline-block; margin-left: .35em; color: var(--dim); transition: transform .25s var(--ease); }
+@media (hover: hover) { .more:hover::after { transform: translateX(4px); } }
+
+/* ---- art: a cut-out, and behind it a small soft picture of its own rim light (made by tools/halo.mjs) ---- */
+/* --ar is the picture's width over its height; --mx and --my how far its light reaches past it (from img/art.json).
+   An .art box is a frame of any shape: the picture inside is as big as fits, never stretched. */
+.art { container-type: size; display: grid; place-items: center; }
+.lit { position: relative; display: block; width: 100%; aspect-ratio: var(--ar, 1); }
+.art > .lit { width: min(100cqw, 100cqh * var(--ar, 1)); }
+.lit > .cut { position: relative; display: block; width: 100%; height: 100%; }
+.lit > .halo { position: absolute; left: calc(var(--mx, .18) * -100%); top: calc(var(--my, .18) * -100%); width: calc(100% + var(--mx, .18) * 200%); height: calc(100% + var(--my, .18) * 200%); max-width: none; pointer-events: none; }
+.pixel { image-rendering: crisp-edges; image-rendering: pixelated; }
+
+/* ---- arriving on scroll (js/reveal.js). Only when scripts run, and never with reduced motion. ---- */
+.js [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity 1s var(--ease), transform 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+.js [data-reveal].in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---- footer (js/nav.js adds it to every page) ---- */
+.foot { position: relative; z-index: 1; padding: 44px var(--edge-r) max(40px, calc(env(safe-area-inset-bottom, 0px) + 18px)) var(--edge-l); border-top: 1px solid #ffffff14; background: #020106d9; color: var(--dim); font-size: 14px; }
+.foot-top { display: flex; align-items: center; justify-content: space-between; gap: 10px 30px; flex-wrap: wrap; }
+.foot .mark { color: var(--ink); }
+.foot ul { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.foot ul a { display: inline-block; min-width: 44px; padding: 11.5px 0; transition: color .2s; }
+.foot ul a[aria-current="page"] { color: var(--ink); }
+@media (hover: hover) { .foot ul a:hover { color: var(--ink); } }
+.foot-address { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.foot-address .eyebrow { font-size: 11px; color: var(--faint); }
+.foot-address code { font-family: var(--sans); font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--ink); -webkit-user-select: all; user-select: all; }
+.foot-copy { min-width: 44px; min-height: 44px; padding: 0 2px; text-align: left; border: 0; background: none; color: var(--soft); font-size: 14px; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 4px; cursor: pointer; }
+@media (hover: hover) { .foot-copy:hover { color: var(--ink); text-decoration-color: currentColor; } }
+.foot-address .copy-note { min-height: 0; flex: 1 1 14em; font-size: 13.5px; }
+.foot .fine { margin-top: 14px; max-width: 62em; font-size: 12.5px; line-height: 1.6; color: var(--faint); }
+@media (horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px) {
+  /* An open foldable: the name, the address and the small print on the left screen, the links on the right. */
+  .foot { display: grid; grid-template-columns: calc(var(--fold-a) - var(--fold-gap) - max(var(--fold-edge), env(safe-area-inset-left, 0px))) 1fr; column-gap: calc(var(--fold-b) - var(--fold-a) + var(--fold-gap) * 2); padding-left: max(var(--fold-edge), env(safe-area-inset-left, 0px)); padding-right: max(var(--fold-edge), env(safe-area-inset-right, 0px)); }
+  .foot-top { display: contents; }
+  .foot .mark { grid-column: 1; grid-row: 1; justify-self: start; }
+  .foot-top nav { grid-column: 2; grid-row: 1 / span 3; }
+  .foot ul { display: grid; }
+  .foot-address, .foot .fine { grid-column: 1; }
+}
+
+/* ---- going from page to page ----
+   Where the browser can (Chrome, Edge, Safari 18.2 and later) a link to another page of the site is a short flight:
+   the page you are leaving rushes past and fades, the next one arrives from a little way off, and the top bar holds
+   still above both. The sky is the same sky on every page (js/space.js hands its clock on), so the stars you arrive
+   under are the ones you left. Everywhere else it is an ordinary page load. Off with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; types: zc-page; }
+}
+.nav { view-transition-name: zc-nav; }
+.nav .mark { view-transition-name: zc-mark; }
+/* Only for a flight between pages: a page's own transitions (document.startViewTransition) keep the browser's plain fade. */
+html:active-view-transition-type(zc-page)::view-transition-old(root) { animation: zc-leave .3s cubic-bezier(.5, 0, .85, .45) both; }
+html:active-view-transition-type(zc-page)::view-transition-new(root) { animation: zc-arrive .58s cubic-bezier(.2, .7, .2, 1) .09s both; }
+html:active-view-transition-type(zc-page)::view-transition-group(zc-nav),
+html:active-view-transition-type(zc-page)::view-transition-group(zc-mark) { animation-duration: .4s; }
+@keyframes zc-leave { to { opacity: 0; transform: scale(1.06); } }
+@keyframes zc-arrive { from { opacity: 0; transform: scale(.97); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-sheet, .menu-sheet *, .menu-toggle i { transition: none !important; }
+}

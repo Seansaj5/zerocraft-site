@@ -1,0 +1,43 @@
+[
+  {
+    "id": "spawn",
+    "name": "Spawn",
+    "hidden": false,
+    "art": "img/cut/place-spawn.png",
+    "tagline": "Where everyone arrives: a sixty-block tree, a toy train, a sleigh ride, an ice rink, a hedge maze, a daily gift, and presents hidden all over it."
+  },
+  {
+    "id": "frostfire-arena",
+    "name": "Frostfire Arena",
+    "hidden": false,
+    "art": "img/cut/place-arena.png",
+    "tagline": "A coliseum built for PvP. Fighting is on down in the pit and off on the ring around it, so you can watch in peace."
+  },
+  {
+    "id": "ski-resort",
+    "name": "Ski Resort",
+    "hidden": false,
+    "tagline": "A mountain with three runs, green, blue and black, a chairlift, and free skis and snowboards at the lodge."
+  },
+  {
+    "id": "frost-queens-palace",
+    "name": "The Frost Queen's Palace",
+    "hidden": true,
+    "art": "img/cut/place-palace.png",
+    "tagline": "A castle of ice with a cathedral hall, a tower, and treasure in both. The Ice Queen is at home."
+  },
+  {
+    "id": "krampus-lair",
+    "name": "Krampus's Lair",
+    "hidden": true,
+    "art": "img/cut/place-lair.png",
+    "tagline": "A black mountain shaped like a horned skull. Krampus sleeps inside, on his treasure."
+  },
+  {
+    "id": "abominables-hollow",
+    "name": "The Abominable's Hollow",
+    "hidden": true,
+    "art": "img/cut/place-hollow.png",
+    "tagline": "A frozen cavern, and the hardest fight on the server. Bring friends."
+  }
+]

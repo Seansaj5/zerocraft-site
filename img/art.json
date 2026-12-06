@@ -1,0 +1,415 @@
+{
+ "img/cut/abominable.png": {
+  "w": 516,
+  "h": 882,
+  "halo": "img/halo/abominable.webp",
+  "mx": 0.3077,
+  "my": 0.18
+ },
+ "img/cut/chain-hook.png": {
+  "w": 441,
+  "h": 608,
+  "halo": "img/halo/chain-hook.webp",
+  "mx": 0.2482,
+  "my": 0.18
+ },
+ "img/cut/chain-link.png": {
+  "w": 148,
+  "h": 508,
+  "halo": "img/halo/chain-link.webp",
+  "mx": 0.6178,
+  "my": 0.18
+ },
+ "img/cut/ice-queen.png": {
+  "w": 631,
+  "h": 1008,
+  "halo": "img/halo/ice-queen.webp",
+  "mx": 0.2875,
+  "my": 0.18
+ },
+ "img/cut/ice-queens-staff.png": {
+  "w": 1108,
+  "h": 913,
+  "halo": "img/halo/ice-queens-staff.webp",
+  "mx": 0.18,
+  "my": 0.2184
+ },
+ "img/cut/krampus-chain.png": {
+  "w": 1108,
+  "h": 1104,
+  "halo": "img/halo/krampus-chain.webp",
+  "mx": 0.18,
+  "my": 0.1807
+ },
+ "img/cut/krampus-eye.png": {
+  "w": 860,
+  "h": 1008,
+  "halo": "img/halo/krampus-eye.webp",
+  "mx": 0.211,
+  "my": 0.18
+ },
+ "img/cut/krampus.png": {
+  "w": 683,
+  "h": 1008,
+  "halo": "img/halo/krampus.webp",
+  "mx": 0.2657,
+  "my": 0.18
+ },
+ "img/cut/place-arena.png": {
+  "w": 1308,
+  "h": 760,
+  "halo": "img/halo/place-arena.webp",
+  "mx": 0.18,
+  "my": 0.3098
+ },
+ "img/cut/place-hollow.png": {
+  "w": 950,
+  "h": 548,
+  "halo": "img/halo/place-hollow.webp",
+  "mx": 0.18,
+  "my": 0.312
+ },
+ "img/cut/place-lair.png": {
+  "w": 1000,
+  "h": 535,
+  "halo": "img/halo/place-lair.webp",
+  "mx": 0.18,
+  "my": 0.3364
+ },
+ "img/cut/place-palace.png": {
+  "w": 1032,
+  "h": 699,
+  "halo": "img/halo/place-palace.webp",
+  "mx": 0.18,
+  "my": 0.2658
+ },
+ "img/cut/place-spawn.png": {
+  "w": 602,
+  "h": 354,
+  "halo": "img/halo/place-spawn.webp",
+  "mx": 0.18,
+  "my": 0.3061
+ },
+ "img/cut/santas-workshop.png": {
+  "w": 1008,
+  "h": 992,
+  "halo": "img/halo/santas-workshop.webp",
+  "mx": 0.18,
+  "my": 0.1829
+ },
+ "img/cut/six-eyes.png": {
+  "w": 908,
+  "h": 793,
+  "halo": "img/halo/six-eyes.webp",
+  "mx": 0.18,
+  "my": 0.2061
+ },
+ "img/cut/steel-balls.png": {
+  "w": 1008,
+  "h": 991,
+  "halo": "img/halo/steel-balls.webp",
+  "mx": 0.18,
+  "my": 0.1831
+ },
+ "img/cut/stormbell.png": {
+  "w": 1108,
+  "h": 1039,
+  "halo": "img/halo/stormbell.webp",
+  "mx": 0.18,
+  "my": 0.192
+ },
+ "img/cut/stormbreaker.png": {
+  "w": 1071,
+  "h": 1108,
+  "halo": "img/halo/stormbreaker.webp",
+  "mx": 0.1862,
+  "my": 0.18
+ },
+ "img/cut/timeless-clock.png": {
+  "w": 1008,
+  "h": 525,
+  "halo": "img/halo/timeless-clock.webp",
+  "mx": 0.18,
+  "my": 0.3456
+ },
+ "img/cut/timeless-dagger.png": {
+  "w": 1108,
+  "h": 940,
+  "halo": "img/halo/timeless-dagger.webp",
+  "mx": 0.18,
+  "my": 0.2122
+ },
+ "img/cut/timeless-gear.png": {
+  "w": 708,
+  "h": 399,
+  "halo": "img/halo/timeless-gear.webp",
+  "mx": 0.18,
+  "my": 0.3194
+ },
+ "img/cut/timeless-halo.png": {
+  "w": 908,
+  "h": 497,
+  "halo": "img/halo/timeless-halo.webp",
+  "mx": 0.18,
+  "my": 0.3289
+ },
+ "img/cut/winter-demons-blood.png": {
+  "w": 549,
+  "h": 908,
+  "halo": "img/halo/winter-demons-blood.webp",
+  "mx": 0.2977,
+  "my": 0.18
+ },
+ "img/cut/yeti-hammer.png": {
+  "w": 1108,
+  "h": 1017,
+  "halo": "img/halo/yeti-hammer.webp",
+  "mx": 0.18,
+  "my": 0.1961
+ },
+ "art/codex/aurora_veil.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-aurora-veil.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/bell.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-bell.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/blood.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-blood.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/chain.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-chain.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/christmas_kamehameha.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-christmas-kamehameha.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/cluster_common.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-cluster-common.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/cluster_epic.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-cluster-epic.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/cluster_rare.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-cluster-rare.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/coin_flip.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-coin-flip.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/elf_reconstructioners.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-elf-reconstructioners.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/elf_troops.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-elf-troops.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/eye.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-eye.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/iron_crystal.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-iron-crystal.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/key.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-key.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/knife.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-knife.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/krampus_blessing.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-krampus-blessing.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/luck_crystal.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-luck-crystal.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/mace.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-mace.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/pocket_bakery.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-pocket-bakery.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/pocket_cane.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-pocket-cane.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/present.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-present.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/prism_common.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-prism-common.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/prism_epic.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-prism-epic.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/prism_rare.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-prism-rare.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/scroll.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-scroll.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/shard_common.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-shard-common.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/shard_epic.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-shard-epic.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/shard_rare.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-shard-rare.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/six_eyes.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-six-eyes.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/star.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-star.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/steel_balls.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-steel-balls.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/swift_crystal.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-swift-crystal.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/tinsel_snare.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-tinsel-snare.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/workshop.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-workshop.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/yeti_hammer.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-yeti-hammer.webp",
+  "mx": 0.18,
+  "my": 0.18
+ }
+}
