@@ -26,7 +26,7 @@ const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const out3 = (p) => 1 - (1 - clamp(p)) ** 3;
 const inOut = (p) => { const t = clamp(p); return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2; };
 const profile = () => (typeof window.zcDuo === 'function' ? window.zcDuo() : '');
-const SCREENS = { outer: { w: 466, h: 678 }, inner: { w: 626, h: 890 } };
+const SCREENS = { outer: { w: 466, h: 678 }, inner: { w: 669, h: 951 } };
 const READ = 0.3;   // the line, as a part of the window's height, that says which section is being read
 
 /** Starts the folding-phone behaviour. Returns { settle() }: call it once the page's sections have been drawn. */
