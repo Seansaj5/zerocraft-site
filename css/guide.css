@@ -2,21 +2,28 @@
      desktop        the search and the section index in a rail on the left that stays put, the guide on the right;
      phone          the index as a bar of chips stuck under the top bar, with the search folding out of it in Commands;
      open foldable  (html.duo, set in guide.html before the first frame) the title, search and index on the left
-                    screen and the guide on the right, with nothing on the hinge. */
+                    screen and the guide on the right, with nothing on the hinge.
+   Type: headings and big figures are set heavy in the display face (--display from css/base.css; the text face where
+   that is not defined), so they read over the sky. Commands are set in a monospace, as chat is in game. The small
+   capital labels are weight 500 and never dimmer than --dim. */
+@font-face { font-family: "Martian Mono"; src: url("../fonts/martian-mono.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: swap; }
+.guide { --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.guide .display { font-family: var(--display, var(--sans)); font-weight: 600; letter-spacing: -.035em; line-height: 1.06; font-variation-settings: normal; }
 
 html { scroll-padding-top: calc(var(--nav-h) + 22px); }
 
 .guide { padding: 0 var(--edge-r) clamp(70px, 9vw, 130px) var(--edge-l); }
 .guide-head { padding: calc(var(--nav-h) + clamp(40px, 8svh, 96px)) 0 clamp(44px, 6.4vw, 90px); text-align: center; }
-.guide-head h1 { font-size: clamp(46px, 8.4vw, 118px); margin: 20px auto 26px; max-width: 11ch; }
+.guide-head h1 { font-size: clamp(42px, 7vw, 100px); margin: 20px auto 26px; max-width: 6.4em; }
 .guide-body { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: clamp(40px, 6vw, 84px); align-items: start; }
 .guide-side { position: sticky; top: calc(var(--nav-h) + 22px); display: grid; gap: 22px; }
 .guide-main { container: guide / inline-size; min-width: 0; }
 
-.how { display: block; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+.how { display: block; font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
 .cmd { font-weight: 600; color: var(--ink); white-space: nowrap; }
 .failed { color: var(--dim); padding: 30px 0; }
-.tag { display: inline-block; font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--soft); border: 1px solid #ffffff38; border-radius: 999px; padding: 5px 11px 4px; white-space: nowrap; }
+.guide .eyebrow { font-weight: 500; }
+.tag { display: inline-block; font-size: 10.5px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--soft); border: 1px solid #ffffff38; border-radius: 999px; padding: 5px 11px 4px; white-space: nowrap; }
 kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid #ffffff38; border-radius: 7px; font: 500 12.5px/1 var(--sans); color: var(--soft); vertical-align: 2px; }
 
 /* ---- the search box ---- */
@@ -74,13 +81,16 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 
 /* ---- a part of the guide ---- */
 .part { padding-bottom: clamp(84px, 10vw, 150px); }
-.part > .display { font-size: clamp(36px, 4.6vw, 64px); line-height: 1.02; margin: 16px 0 20px; max-width: 14ch; }
+.part > .display { font-size: clamp(31px, 3.9vw, 54px); line-height: 1.08; margin: 16px 0 20px; max-width: 9.5em; }
 .part > .lede { margin-inline: 0; max-width: 34em; font-size: clamp(17px, 1.35vw, 20px); }
 .lede .tag { position: relative; top: -2px; margin-right: 8px; }
 
 /* ---- commands ---- */
 .still { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 clamp(16px, 2.4vw, 30px); align-items: center; margin-top: clamp(30px, 4vw, 46px); padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.still .figure { font-family: var(--serif); font-weight: 400; font-size: clamp(64px, 7vw, 92px); line-height: .8; letter-spacing: -.03em; font-variant-numeric: lining-nums; font-variation-settings: "opsz" 96; }
+.still .figure { font-family: var(--display, var(--sans)); font-weight: 600; font-size: clamp(60px, 6.4vw, 84px); line-height: .85; letter-spacing: -.04em; font-variant-numeric: lining-nums tabular-nums; }
+/* As it comes into view, the five lights up once. */
+.still.in .figure { animation: figure 2.2s var(--ease) .25s both; }
+@keyframes figure { 0% { text-shadow: 0 0 0 #fff0; } 30% { text-shadow: 0 0 34px #ff5fd2cc, 0 0 70px #8000ffb3; } 100% { text-shadow: 0 0 0 #fff0; } }
 .still p { color: var(--dim); font-size: 16px; max-width: 35em; text-wrap: pretty; }
 .still .how { margin-bottom: 6px; }
 .found { margin-top: 16px; font-size: 14px; color: var(--dim); }
@@ -88,8 +98,16 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 .group { margin-top: clamp(30px, 4vw, 48px); }
 .group[hidden] { display: none; }
 .finding .group { margin-top: 26px; }
-.group h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); letter-spacing: -.02em; line-height: 1.1; font-variation-settings: "opsz" 48; }
-.group-n { font-family: var(--sans); font-size: 12px; letter-spacing: .16em; color: var(--faint); font-variant-numeric: tabular-nums; }
+.group h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-family: var(--display, var(--sans)); font-weight: 600; font-size: clamp(21px, 2vw, 26px); letter-spacing: -.02em; line-height: 1.15; }
+.group-n { font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: .16em; color: var(--dim); font-variant-numeric: tabular-nums; }
+/* A group arrives with its rows a beat apart (--r from js/guide.js). Searching, everything is simply there. */
+.js.setting [data-reveal], .js.setting [data-reveal] .cmd-row { transition: none !important; }
+/* Safari holds a page to what it shows, and counts the slide of a part arriving as that part moving: left alone,
+   the page creeps up after every jump. A part that arrives is never what the page is held to. */
+.js [data-reveal] { overflow-anchor: none; }
+.js .group[data-reveal] .cmd-row { opacity: 0; transform: translateY(12px); transition: opacity .7s var(--ease), transform .8s var(--ease); transition-delay: calc(140ms + var(--r, 0) * 45ms); }
+.js .group[data-reveal].in .cmd-row { opacity: 1; transform: none; }
+.js.finding .group[data-reveal], .js.finding .group[data-reveal] .cmd-row { opacity: 1; transform: none; transition: none; }
 /* A command: the whole row is one button (a real <button> stretched over it), and the words lie on top of it. */
 .cmd-row { position: relative; display: grid; grid-template-columns: minmax(0, 13.5em) minmax(0, 1fr) 4.6em; column-gap: 22px; align-items: baseline; padding: 14px 0 15px; border-bottom: 1px solid #ffffff12; }
 .cmd-row[hidden] { display: none; }
@@ -98,11 +116,11 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 .cmd-hit:active { background: #ffffff12; }
 @media (hover: hover) { .cmd-hit:hover { background: #ffffff0a; } .cmd-row:hover .cmd-state { color: var(--ink); } }
 .cmd-text, .cmd-what, .cmd-state, .cmd-say { position: relative; pointer-events: none; }
-.cmd-text { font-family: var(--sans); font-size: 16.5px; color: var(--faint); overflow-wrap: anywhere; }
+.cmd-text { font-family: var(--sans); font-size: 16.5px; color: var(--dim); overflow-wrap: anywhere; }
 .cmd-text b { font-weight: 600; color: var(--ink); }
 .cmd-text i { font-style: normal; }
 .cmd-what { color: var(--dim); font-size: 16px; line-height: 1.45; text-wrap: pretty; }
-.cmd-state { justify-self: end; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); transition: color .2s; }
+.cmd-state { justify-self: end; font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); transition: color .2s; }
 .cmd-say { grid-column: 1 / -1; margin-top: 4px; font-size: 14px; color: var(--soft); }
 .cmd-say:empty { display: none; }
 .cmd-row[data-state] .cmd-state { color: var(--ink); }
@@ -113,7 +131,7 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 .cmd-row mark { background: none; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: #ffffff8c; }
 .none { margin-top: 26px; padding: 40px 0 6px; border-top: 1px solid var(--line); }
 .none[hidden] { display: none; }
-.none h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3vw, 38px); letter-spacing: -.02em; line-height: 1.1; font-variation-settings: "opsz" 48; overflow-wrap: anywhere; }
+.none h3 { font-family: var(--display, var(--sans)); font-weight: 600; font-size: clamp(23px, 2.6vw, 32px); letter-spacing: -.025em; line-height: 1.15; overflow-wrap: anywhere; }
 .none q { quotes: "\201C" "\201D"; }
 .none p { margin: 12px 0 24px; color: var(--dim); }
 .none p b { color: var(--ink); font-weight: 600; }
@@ -124,6 +142,85 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
   .cmd-what { grid-column: 1 / -1; grid-row: 2; font-size: 15.5px; }
 }
 
+/* ---- the practice chat: a box that never changes height. Replies scroll inside it; suggestions are one row. ---- */
+html:not(.js) .chat, html:not(.js) .pick { display: none; }
+.chat { margin-top: clamp(26px, 3.4vw, 40px); border: 1px solid #ffffff2b; border-radius: 22px; overflow: hidden; transition: border-color .3s, box-shadow .5s; }
+/* In use, it is lit from below: the one place on the page where the void answers back. */
+.js .chat[data-reveal] { transition: opacity 1s var(--ease), transform 1.1s var(--ease), border-color .3s, box-shadow .5s; }
+.chat:focus-within { border-color: #ffffff66; box-shadow: 0 22px 70px -34px #b24bff, 0 6px 30px -18px #ff5fd2; }
+/* Typing in it, the whole box is the focus ring. */
+.chat:has(.chat-bar input:focus-visible) { border-color: var(--ink); }
+.chat-cap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 14px 18px 0; font-size: 13.5px; color: var(--dim); }
+.chat-log { height: 190px; overflow: hidden auto; overscroll-behavior: contain; padding: 22px 18px 14px; -webkit-mask-image: linear-gradient(#0000, #000 26px); mask-image: linear-gradient(#0000, #000 26px); display: flex; flex-direction: column; gap: 14px; outline-offset: -4px; scrollbar-width: thin; scrollbar-color: #ffffff33 #0000; }
+/* (The first reply sits at the bottom, by the bar, as chat does in game.) */
+.chat-log > :first-child { margin-top: auto; }
+.chat-empty { color: var(--dim); font-size: 15px; text-wrap: balance; }
+.chat-turn { animation: said .45s var(--ease) both; }
+@keyframes said { from { opacity: 0; transform: translateY(10px); } }
+.chat code, .chat-list li, .chat-bar input, .chat-try { font-family: var(--mono); font-stretch: 87.5%; font-weight: 600; letter-spacing: -.01em; }
+.chat-you { font-size: 14.5px; color: var(--ink); overflow-wrap: anywhere; }
+.chat-you::before { content: ">"; margin-right: 9px; font-family: var(--mono); font-weight: 600; color: var(--dim); }
+.chat-reply { margin: 7px 0 0 4px; padding-left: 15px; border-left: 1px solid #ffffff38; }
+.chat-what { color: var(--soft); font-size: 15.5px; line-height: 1.45; text-wrap: pretty; }
+.chat-more, .chat-near, .chat-wait { margin-top: 5px; color: var(--dim); font-size: 14.5px; }
+.chat-more code { font-size: 13.5px; color: var(--ink); white-space: nowrap; }
+.chat-more code i { font-style: normal; font-weight: 400; color: var(--dim); }
+[data-kind="unknown"] .chat-what { color: var(--ink); font-weight: 600; }
+/* Standing still: the count is the one bright thing, then the line settles. */
+.chat-wait b { display: inline-block; min-width: 1ch; font-family: var(--mono); font-weight: 700; color: var(--ink); text-shadow: 0 0 16px #ff5fd2, 0 0 30px #8000ff; font-variant-numeric: tabular-nums; }
+.chat-wait.there { color: var(--ink); animation: there 1.4s var(--ease) both; }
+@keyframes there { from { text-shadow: 0 0 22px #ff5fd2; } to { text-shadow: 0 0 0 #fff0; } }
+.chat-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin: 0 0 -8px; }
+.chat-copy { min-width: 44px; min-height: 44px; margin-left: -2px; padding: 0 2px; border: 0; background: none; color: var(--soft); font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; text-align: left; cursor: pointer; }
+.chat-note { font-size: 13.5px; color: var(--dim); }
+.chat-try { min-height: 44px; margin: -8px 0; padding: 0 3px; border: 0; background: none; color: var(--ink); font-size: 14px; text-decoration: underline; text-decoration-color: #ffffff59; text-underline-offset: 4px; cursor: pointer; }
+@media (hover: hover) { .chat-copy:hover, .chat-try:hover { color: #fff; text-decoration-color: currentColor; } }
+/* The suggestions: one row, always there, scrolling sideways. */
+.chat-list { display: flex; align-items: center; gap: 6px; height: 58px; padding: 0 12px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; border-top: 1px solid #ffffff17; }
+.chat-list::-webkit-scrollbar { display: none; }
+.chat-list li { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; border: 1px solid #ffffff29; border-radius: 999px; font-size: 13px; color: var(--ink); white-space: nowrap; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: border-color .2s, background .2s, box-shadow .3s; }
+.chat-list li i { margin-left: .6em; font-style: normal; font-weight: 400; color: var(--dim); }
+.chat-list li[aria-selected="true"] { border-color: var(--ink); box-shadow: 0 0 18px -6px #ff5fd2, inset 0 0 14px -8px #b24bff; }
+.chat-list li:active { background: #ffffff1f; }
+@media (hover: hover) { .chat-list li:hover { border-color: #ffffff80; } }
+.chat-list .chat-none { border: 0; padding: 0 6px; font-family: var(--sans); font-stretch: normal; font-weight: 400; font-size: 14.5px; letter-spacing: 0; color: var(--dim); cursor: default; }
+.chat-bar { display: grid; grid-template-columns: minmax(0, 1fr) 56px; border-top: 1px solid #ffffff17; background: #ffffff08; }
+/* 16px, so a phone does not zoom in on it. */
+.chat-bar input { display: block; width: 100%; height: 56px; margin: 0; padding: 0 6px 0 18px; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: 16px; caret-color: var(--pink); -webkit-appearance: none; appearance: none; outline: 0; }
+.chat-bar:focus-within { background: #ffffff12; }
+.chat-bar input::placeholder { font-family: var(--sans); font-stretch: normal; font-weight: 400; letter-spacing: 0; color: var(--dim); opacity: 1; }
+.chat-send { position: relative; height: 56px; padding: 0; border: 0; background: none; color: var(--dim); cursor: pointer; outline-offset: -3px; transition: color .2s; }
+.chat-bar:focus-within .chat-send { color: var(--ink); }
+/* The arrow on it: two hairlines, not a glyph. */
+.chat-send i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -8px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; rotate: 45deg; }
+@container guide (max-width: 620px) {
+  .chat-log { height: 150px; padding: 20px 16px 12px; }
+  .chat-cap { padding: 12px 16px 0; }
+  .chat-bar input { padding-left: 16px; }
+}
+
+/* ---- which pack is for me? One question at a time, all in the same place, so the box never changes height. ---- */
+.pick { margin-top: clamp(26px, 3.4vw, 40px); padding: 20px 0 16px; border-top: 1px solid var(--line); }
+/* (The panel that is waiting sits a little to one side: less than the page's own margin, so the page is never wider for it.) */
+.pick-stack { display: grid; margin-top: 10px; }
+.pick-panel { grid-area: 1 / 1; align-self: start; visibility: hidden; opacity: 0; transform: translateX(14px); transition: opacity .3s ease, transform .5s var(--ease), visibility 0s .3s; }
+.pick-panel.past { transform: translateX(-14px); }
+.pick-panel.on { visibility: visible; opacity: 1; transform: none; transition: opacity .45s ease .12s, transform .6s var(--ease) .12s, visibility 0s; }
+.pick-panel h3 { font-family: var(--display, var(--sans)); font-weight: 600; font-size: clamp(20px, 2.1vw, 26px); line-height: 1.2; letter-spacing: -.02em; max-width: 24em; text-wrap: balance; outline: 0; }
+.pick-answers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pick-answers button { min-height: 46px; padding: 0 20px; border: 1px solid #ffffff3d; border-radius: 999px; background: none; color: var(--ink); font-size: 15px; font-weight: 500; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .25s var(--ease); -webkit-tap-highlight-color: transparent; }
+.pick-answers button:active { transform: scale(.97); background: #ffffff1f; }
+@media (hover: hover) { .pick-answers button:hover { background: var(--ink); color: #0b0714; border-color: var(--ink); } }
+.pick-back { min-height: 44px; margin-top: 4px; padding: 0 2px; border: 0; background: none; color: var(--soft); font-size: 14px; text-decoration: underline; text-decoration-color: #ffffff4d; text-underline-offset: 4px; cursor: pointer; }
+/* The answer: the pack's name, lit. */
+.pick-verdict h3 { display: grid; gap: 8px; }
+.pick-verdict h3 b { justify-self: start; font-weight: 600; font-size: clamp(38px, 4.4vw, 58px); line-height: 1; letter-spacing: -.04em; color: #ffe3f7; text-shadow: 0 0 22px #ff5fd2b3, 0 0 60px #b24bff99; }
+.pick-verdict p { margin-top: 10px; color: var(--dim); font-size: 16px; max-width: 34em; text-wrap: pretty; }
+/* ...and the tabs below take the light for a moment as the pack is chosen. */
+.packs.picked .pack-tabs { animation: picked 1.9s var(--ease) both; }
+@keyframes picked { 0% { box-shadow: 0 0 0 0 #ff5fd200; } 25% { box-shadow: 0 0 0 1px #ff9de6, 0 0 44px -6px #ff5fd2, 0 0 90px -20px #8000ff; } 100% { box-shadow: 0 0 0 0 #ff5fd200; } }
+.pick + .packs { margin-top: 6px; }
+
 /* ---- resource packs: choose one, and the picture and the list change ---- */
 .packs { margin-top: clamp(28px, 3.6vw, 44px); display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 24px clamp(24px, 4vw, 48px); align-items: start; }
 .pack-tabs { grid-column: 1 / -1; justify-self: start; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border: 1px solid #ffffff2b; border-radius: 999px; }
@@ -132,7 +229,7 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 .pack-tabs button[aria-selected="true"] { color: #0b0714; }
 /* The picture: your view in game. The relic in your hand, a crosshair, and the particles in the air. */
 .pack-view { position: relative; aspect-ratio: 4 / 3; border: 1px solid #ffffff24; border-radius: 22px; overflow: hidden; background: radial-gradient(90% 70% at 80% 110%, #b24bff24, #b24bff00 70%); }
-.pack-caption { position: absolute; left: 16px; top: 14px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+.pack-caption { position: absolute; left: 16px; top: 14px; font-size: 11px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
 .pack-cross { position: absolute; left: 50%; top: 46%; width: 14px; height: 14px; translate: -50% -50%; background: linear-gradient(#ffffffb3, #ffffffb3) center / 100% 1.5px no-repeat, linear-gradient(#ffffffb3, #ffffffb3) center / 1.5px 100% no-repeat; }
 .pack-hand { position: absolute; right: -5%; bottom: -17%; width: 66%; transform-origin: 90% 92%; transition: transform .8s var(--ease); }
 .pack-hand .lit { transform: scaleX(-1) rotate(7deg); }
@@ -144,11 +241,11 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 .pack-view[data-pack="low"] .pack-motes i { animation: none; opacity: .55; }
 .pack-view[data-pack="low"] .pack-motes i.few { opacity: 0; }
 .pack-view[data-pack="pvp"] .pack-motes i { transform: scale(.36); }
-.pack-say h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 4.4vw, 60px); line-height: 1; letter-spacing: -.03em; font-variation-settings: "opsz" 96; }
+.pack-say h3 { font-family: var(--display, var(--sans)); font-weight: 600; font-size: clamp(34px, 3.8vw, 50px); line-height: 1.05; letter-spacing: -.035em; }
 .pack-line { margin: 10px 0 18px; color: var(--soft); font-size: 17px; text-wrap: pretty; }
 .pack-say dl { margin: 0; }
 .pack-say dl > div { padding: 12px 0; border-top: 1px solid #ffffff14; }
-.pack-say dt { font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+.pack-say dt { font-size: 11.5px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
 .pack-say dd { margin: 4px 0 0; color: var(--dim); font-size: 15.5px; line-height: 1.4; text-wrap: pretty; }
 .pack-say dd.changed { animation: changed 1.7s var(--ease); }
 @keyframes changed { 0%, 25% { color: var(--ink); text-shadow: 0 0 18px #ffffff8c; } 100% { color: var(--dim); text-shadow: 0 0 18px #ffffff00; } }
@@ -168,7 +265,7 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 .near-ring:nth-child(2) { --k: .67; }
 .near-ring:nth-child(3) { --k: 1; border-style: dashed; border-color: #ffffff3d; }
 .near-you { position: absolute; left: 14%; top: 50%; width: 12px; height: 12px; translate: -50% -50%; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 calc(var(--loud, 0) * 10px) #ffffff26, 0 0 18px #ffffffb3; }
-.near-you b, .near-them { position: absolute; font-size: 10.5px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); pointer-events: none; }
+.near-you b, .near-them { position: absolute; font-size: 10.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); pointer-events: none; }
 .near-you b { left: 50%; top: 22px; translate: -50% 0; }
 .near-them { top: calc(50% + 22px); left: calc(20% + 11px + var(--far, .3) * (76% - 22px)); translate: -50% 0; }
 /* The other player is the thumb of a real slider, so it works with a finger, a mouse and the arrow keys. */
@@ -185,14 +282,22 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 .near-bars i:nth-child(1) { height: 5px; } .near-bars i:nth-child(2) { height: 8px; } .near-bars i:nth-child(3) { height: 11px; } .near-bars i:nth-child(4) { height: 14px; } .near-bars i:nth-child(5) { height: 17px; }
 .near-bars i.on { background: var(--ink); box-shadow: 0 0 8px #ffffff99; }
 
+/* While it is on screen, your voice goes out in rings: far when they are near enough to hear it all, hardly at all when they are not. */
+.near-you::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid #ffffffa6; opacity: 0; pointer-events: none; }
+.near.live .near-you::after { animation: voice 2.6s cubic-bezier(.2, .6, .3, 1) infinite; }
+@keyframes voice { 0% { transform: scale(1); opacity: calc(.15 + var(--loud, 0) * .6); } 100% { transform: scale(calc(2 + var(--loud, 0) * 9)); opacity: 0; } }
+
 /* ---- numbered lists: getting voice chat, and the rules ---- */
 .ways, .rules { margin-top: clamp(26px, 3.4vw, 40px); }
 .ways > li, .rules > li { display: grid; grid-template-columns: clamp(42px, 6vw, 76px) minmax(0, 1fr); gap: 0 clamp(8px, 1.6vw, 20px); padding: 22px 0; border-top: 1px solid var(--line); }
 .ways > li:last-child, .rules > li:last-child { border-bottom: 1px solid var(--line); }
-.ways .n, .rules .n { font-family: var(--serif); font-size: clamp(40px, 4.6vw, 60px); line-height: .82; letter-spacing: -.03em; color: var(--faint); font-variant-numeric: lining-nums; font-variation-settings: "opsz" 96; }
+.ways .n, .rules .n { font-family: var(--display, var(--sans)); font-weight: 600; font-size: clamp(36px, 4vw, 52px); line-height: .9; letter-spacing: -.04em; color: var(--faint); font-variant-numeric: lining-nums tabular-nums; }
+/* Each number is lit for a moment as its line arrives. */
+.ways li.in .n, .rules li.in .n { animation: number 1.8s var(--ease) calc(var(--i, 0) * 90ms) both; }
+@keyframes number { 0%, 20% { color: var(--ink); text-shadow: 0 0 26px #ff5fd299; } 100% { color: var(--faint); text-shadow: 0 0 0 #fff0; } }
 .ways p { align-self: center; color: var(--dim); max-width: 34em; text-wrap: pretty; }
 .ways b { color: var(--ink); font-weight: 600; }
-.rules h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(23px, 2.4vw, 30px); letter-spacing: -.02em; line-height: 1.1; font-variation-settings: "opsz" 48; text-wrap: balance; }
+.rules h3 { font-family: var(--display, var(--sans)); font-weight: 600; font-size: clamp(20px, 2vw, 25px); letter-spacing: -.02em; line-height: 1.18; text-wrap: balance; }
 .rules p { margin-top: 8px; color: var(--dim); max-width: 36em; text-wrap: pretty; }
 .rules li > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 18px; align-items: start; }
 .rules p { grid-column: 1; }
@@ -205,7 +310,7 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 /* ---- modpack ---- */
 .part:last-child { padding-bottom: 0; }
 .soon-card { margin-top: 18px; padding: clamp(26px, 4vw, 46px); border: 1px solid var(--line); border-radius: 26px; }
-.soon-card .display { font-size: clamp(32px, 4vw, 54px); margin: 18px 0 12px; }
+.soon-card .display { font-size: clamp(28px, 3.4vw, 46px); margin: 18px 0 12px; }
 .soon-card p:last-child { color: var(--dim); max-width: 36em; }
 .onward { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 4px 36px; }
 .onward .more { min-height: 44px; padding: 10px 0; }
@@ -215,16 +320,18 @@ html.duo .guide { --l: max(var(--fold-edge), env(safe-area-inset-left, 0px)); --
   display: grid; grid-template-columns: calc(var(--fold-a) - var(--fold-gap) - var(--l)) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: calc(var(--fold-b) - var(--fold-a) + var(--fold-gap) * 2); align-items: start; padding-left: var(--l); padding-right: var(--r); }
 html.duo .guide-body { display: contents; }
 html.duo .guide-head { grid-column: 1; grid-row: 1; padding: calc(var(--nav-h) + 26px) 0 24px; text-align: left; }
-html.duo .guide-head h1 { font-size: 44px; margin: 14px 0 16px; max-width: none; }
+html.duo .guide-head h1 { font-size: 38px; margin: 14px 0 16px; max-width: none; }
 html.duo .guide-head .lede { margin-inline: 0; font-size: 16px; }
 html.duo .guide-side { grid-column: 1; grid-row: 2; top: calc(var(--nav-h) + 12px); }
 html.duo .guide-main { grid-column: 2; grid-row: 1 / span 2; padding-top: calc(var(--nav-h) + 30px); }
-html.duo .part > .display { font-size: 34px; }
+html.duo .part > .display { font-size: 29px; }
 /* Opening or closing the phone: the index flies to its new place (js/guide.js starts the view transition). */
 html.folding .guide-side { view-transition-name: guide-side; }
 html.folding .guide-head { view-transition-name: guide-head; }
 ::view-transition-group(guide-side), ::view-transition-group(guide-head) { animation-duration: .7s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .finder-fold, .index ol::before, .index a, .pack-tabs::before, .pack-hand, .pack-motes i, .near-bars i { transition: none !important; }
+  .finder-fold, .index ol::before, .index a, .pack-tabs::before, .pack-hand, .pack-motes i, .near-bars i, .pick-panel, .chat { transition: none !important; }
+  .js .group[data-reveal] .cmd-row { opacity: 1; transform: none; transition: none; }
+  .chat-turn, .chat-wait.there, .still.in .figure, .ways li.in .n, .rules li.in .n, .near.live .near-you::after, .packs.picked .pack-tabs { animation: none; }
 }

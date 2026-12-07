@@ -45,17 +45,27 @@
 
 <main id="main">
   <section class="arrival" id="arrival" aria-label="ZeroCraft">
-    <div class="horizon" aria-hidden="true"><div class="halo-ring"></div><div class="planet"></div><div class="glint" data-glint></div></div>
+    <div class="horizon" aria-hidden="true"><div class="halo-ring"></div><div class="planet"></div><div class="sun" data-sun><i class="dawn"></i><i class="arc"></i><i class="flare"></i></div><div class="glint" data-glint></div></div>
+    <!-- Four stars that are a constellation, for whoever notices (js/sky-fx.js). Nothing depends on it. -->
+    <div class="zee" data-zee aria-hidden="true">
+      <svg viewBox="0 0 88 80"><line x1="8" y1="10" x2="80" y2="6" pathLength="100"/><line x1="80" y1="6" x2="12" y2="72" pathLength="100"/><line x1="12" y1="72" x2="82" y2="68" pathLength="100"/></svg>
+      <span data-star data-own style="--x: 8px; --y: 10px; --n: 0"></span><span data-star data-own style="--x: 80px; --y: 6px; --n: 1"></span><span data-star data-own style="--x: 12px; --y: 72px; --n: 2"></span><span data-star data-own style="--x: 82px; --y: 68px; --n: 3"></span>
+    </div>
     <div class="copy">
       <p class="eyebrow"><span>Survival</span><i aria-hidden="true"> &middot; </i><span>Java Edition 1.21.11</span></p>
       <h1 data-wordmark><span>Zero</span><span>Craft</span></h1>
       <p class="tagline"><span class="sr">The void is deciding.</span><span class="said" aria-hidden="true" data-tagline><span>The void is</span> <em class="lit-word">deciding.</em></span></p>
       <div class="actions"><a class="btn" href="#join">Join</a><a class="more" href="#about">Explore</a></div>
+      <p class="hint" data-hint aria-hidden="true"><span>Press and hold</span> <span>the name</span></p>
     </div>
     <button class="tilt" type="button" data-tilt aria-pressed="false" hidden>Tilt</button>
-    <div class="opens">
+    <p class="caught" data-caught hidden><span class="sr">Shooting stars caught: 0</span><b aria-hidden="true">0</b><i aria-hidden="true">caught</i></p>
+    <div class="opens" data-opens>
       <p class="when" data-launch-label>Opens Friday 18 December &middot; 3:30 PM EST</p>
       <p class="left" data-countdown role="timer" aria-live="off">Soon</p>
+      <p class="open-line" data-open role="status" hidden></p>
+      <div class="ring" data-ring aria-hidden="true"><i class="path"></i><i class="ghost"></i><i class="ghost"></i><i class="ghost"></i><i class="moon"></i></div>
+      <button class="orbit" type="button" data-orbit aria-label="Spin the orbit"></button>
     </div>
   </section>
 
@@ -213,5 +223,7 @@
     </aside>
   </section>
 </main>
+<p class="sr" role="status" data-sky-status></p>
+<div class="omen" data-omen aria-hidden="true" hidden><p class="line"><span>The void is</span> <span class="lit-word">deciding.</span></p><p class="sub"><span>You traced</span> <span>the Zero.</span></p></div>
 </body>
 </html>

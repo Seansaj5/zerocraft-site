@@ -1,29 +1,45 @@
-// The Codex: every relic and crystal in data/relics.json and data/crystals.json, as an index you can filter and open.
+// The Codex: every relic and crystal in data/relics.json and data/crystals.json, and every boss in data/bosses.json, as
+// an index you can filter, open, compare, or leave to chance.
 //
-// The address says which entry is open: codex.html#krampus-chain opens that one, and any id that is not in the data
-// (a mistyped one, or something the site does not show) is simply the index. Opening from the index adds one step to
-// the browser's history, so Back closes; moving between entries while one is open replaces that step, so Back still
-// closes rather than walking back through everything you looked at.
+// The address says what is open: codex.html#krampus-chain opens that entry, codex.html#compare=stormbell,yeti-hammer
+// puts two side by side, and anything else after the # (a mistyped id, or something the site does not show) is simply
+// the index. Opening from the index adds one step to the browser's history, so Back closes; moving between entries
+// while one is open replaces that step, so Back still closes rather than walking back through everything you looked at.
 //
 // The page lays itself out three ways (css/codex.css): "page" on a desktop, "sheet" on a phone, "split" on an open
 // foldable, where the index stays in the left half and the entry lives in the right. Which one is decided here, from
 // the width and the shape of the screen, and only ever re-decided when the width changes: a phone's toolbars sliding
 // away change the height many times a second and must not rebuild anything.
-import { mountModels } from './model-viewer.js';
+//
+// What there is to play with:
+//   - every card answers the pointer or the finger with a rim of light in its tier's colour;
+//   - "Roll the void" spins through the relics, lands on one, and opens it;
+//   - "Compare two" (here, or from an open entry) puts two relics or two crystals side by side, both turning;
+//   - an open entry's model can be spun, pinched, lit and put back (js/model-viewer.js), and a boss can be enraged.
+import { canTilt, mountModels, tiltModels, untiltModels } from './model-viewer.js';
 import { mountNav } from './nav.js';
 import { mountSpace } from './space.js';
 
 const TIER = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic', santa: 'Santa' };
 const TIER_ORDER = ['common', 'rare', 'epic', 'legendary', 'mythic', 'santa'];
+// A tier is told by its light: the colour of the rim on its card, the dot by its name, the pool under its model.
+// They are the colours the game gives the tiers, and here, as everywhere on the site, they are only ever light.
+const LIGHT = { common: '#cfd9e6', rare: '#5cc8f5', epic: '#b08cff', legendary: '#ffd27a', mythic: '#ff5fd2', santa: '#ff5468', boss: '#ffe3f7', rage: '#ff6a3c' };
+const RANK = { common: 1, rare: 2, epic: 3, legendary: 2, mythic: 3, santa: 4, boss: 3 };
+const KIND = { relic: 'relic', crystal: 'crystal', boss: 'boss' };
 const OBTAIN = { boss: 'Won from a boss', 'rare-drop': 'A rare drop', recipe: 'Crafted', shop: 'Sold in the shop', present: 'Found in a present', chosen: 'It chooses you' };
+// The bosses whose heads are in img/boss (tools/export-models.mjs), and whether there is an angrier one to swap to.
+const HEADS = { krampus: { rage: true }, 'ice-queen': {}, abominable: { rage: true } };
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const EASE = 'cubic-bezier(.2, .7, .2, 1)';
+const COMPARE = 'compare=';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
 const segments = matchMedia('(horizontal-viewport-segments: 2)');
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 /** A small element builder: el('p', { class: 'x' }, 'text', child). Null and false children are left out. */
 function el(tag, attrs = {}, ...kids) {
@@ -47,21 +63,28 @@ function lit(src, alt, { pixel = false, eager = false } = {}) {
   return box;
 }
 const word = (n, capital = false) => { const w = WORDS[n] ?? String(n); return capital ? w[0].toUpperCase() + w.slice(1) : w; };
-const artOf = (entry) => (entry.kind === 'relic' && entry.render ? { src: entry.render, pixel: false } : { src: entry.art, pixel: true });
+const artOf = (entry) => (entry.kind !== 'crystal' && entry.render ? { src: entry.render, pixel: false } : { src: entry.art, pixel: entry.kind !== 'boss' });
+const lightOf = (entry) => LIGHT[entry.tier] ?? LIGHT.boss;
+const tierOf = (entry) => (entry.kind === 'boss' ? 'Boss' : TIER[entry.tier]);
+const whatIs = (entry) => (entry.kind === 'boss' ? `${entry.name}, a boss` : `${entry.name}, a ${KIND[entry.kind]}`);
+const firstSentence = (text) => (/^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text);
 
 // ---- the page's parts --------------------------------------------------------------------------------------------
 
 const root = document.documentElement, main = $('#main');
 const detail = $('[data-detail]'), sheet = $('[data-sheet]'), bar = $('[data-bar]'), scroller = $('[data-scroller]');
 const stage = $('[data-stage]'), words = $('[data-words]'), hint = $('[data-hint]'), where = $('[data-where]');
+const stageBox = stage.closest('.stage'), stageSay = $('[data-stage-say]');
+const rageButton = $('[data-rage]'), tiltButton = $('[data-tilt]'), resetButton = $('[data-view-reset]');
 const fallback = el('div', { class: 'fallback art' });
 stage.append(fallback);
 
-let entries = [], byId = new Map(), cards = new Map();
+let entries = [], byId = new Map(), cards = new Map(), places = new Map();
 let open = null;               // the entry that is open, or null
+let pair = null;               // the two entries being compared, or null
 let mode = '';                 // page, sheet or split
 let filter = { kind: 'all', tier: 'all' };
-let closing = 0, swapping = 0, turned = false, opener = null;
+let closing = 0, swapping = 0, turned = false, opener = null, sky = null;
 
 // ---- which layout ------------------------------------------------------------------------------------------------
 
@@ -78,43 +101,50 @@ function measure() {
 
 function layout() {
   const next = measure();
+  placeRings(false);
   if (next === mode) return;
   mode = next;
   root.dataset.layout = mode;
   rest();
-  setModal(!!open && mode !== 'split');
+  setModal(!!pair || (!!open && mode !== 'split'));
+  bend(!!open && !pair);
   if (open) { sheet.style.transform = ''; cards.get(open.id)?.scrollIntoView({ block: 'nearest' }); }
 }
 let wide = window.innerWidth;
 addEventListener('resize', () => { if (window.innerWidth !== wide) { wide = window.innerWidth; layout(); } });
 segments.addEventListener?.('change', layout);
 
-/** While an entry covers the page (not in the split layout), the page behind it is out of reach and does not scroll. */
+/** While something covers the page (an entry, except in the split layout; a comparison; the roll), the page behind is out of reach and does not scroll. */
 function setModal(on) {
-  if (on === root.hasAttribute('data-modal')) return;
+  if (on === root.hasAttribute('data-modal')) { dress(); return; }
   if (on) root.style.setProperty('--oy', `${Math.round(window.scrollY + window.innerHeight / 2)}px`);
   root.toggleAttribute('data-modal', on);
-  // Covering the page it is a dialog; beside the index (the split layout) it is just a part of the page.
-  if (on) { detail.setAttribute('role', 'dialog'); detail.setAttribute('aria-modal', 'true'); } else { detail.removeAttribute('role'); detail.removeAttribute('aria-modal'); }
   for (const node of [main, $('.nav'), $('.skip'), $('.foot')]) if (node) node.inert = on;
   root.style.overflow = on ? 'hidden' : '';
+  dress();
+}
+/** Covering the page the entry is a dialog; beside the index (the split layout) it is just a part of the page. */
+function dress() {
+  const covering = !!open && !pair && mode !== 'split';
+  if (covering) { detail.setAttribute('role', 'dialog'); detail.setAttribute('aria-modal', 'true'); } else { detail.removeAttribute('role'); detail.removeAttribute('aria-modal'); }
 }
 
 // ---- the index ----------------------------------------------------------------------------------------------------
 
 function drawIndex() {
-  for (const kind of ['relic', 'crystal']) {
+  for (const kind of ['relic', 'crystal', 'boss']) {
     $(`[data-cards="${kind}"]`).replaceChildren(...entries.filter((entry) => entry.kind === kind).map((entry) => {
-      const { src, pixel } = artOf(entry);
-      const card = el('a', { class: 'card', href: `#${entry.id}`, 'data-id': entry.id, 'data-kind': entry.kind, 'data-tier': entry.tier },
+      const { src, pixel } = artOf(entry), boss = entry.kind === 'boss';
+      const card = el('a', { class: 'card', href: `#${entry.id}`, 'data-id': entry.id, 'data-kind': entry.kind, 'data-tier': entry.tier ?? 'boss', style: `--tier: ${lightOf(entry)}; --rank: ${RANK[entry.tier ?? 'boss']}` },
+        el('span', { class: 'sheen', 'aria-hidden': 'true' }),
         el('span', { class: 'art' }, lit(src, '', { pixel })),
         el('span', { class: 'label' },
           el('span', { class: 'meta' },
             el('span', { class: 'n', 'aria-hidden': 'true' }, entry.no),
-            el('img', { class: 'icon pixel', src: entry.art, alt: '', width: 16, height: 16, loading: 'lazy', decoding: 'async' }),
-            el('span', { class: 'tier' }, TIER[entry.tier])),
+            el('img', { class: boss ? 'icon' : 'icon pixel', src: entry.art, alt: '', width: 16, height: 16, loading: 'lazy', decoding: 'async' }),
+            el('span', { class: 'tier' }, tierOf(entry))),
           el('h3', {}, entry.name),
-          el('span', { class: 'tagline' }, entry.tagline)));
+          el('span', { class: 'tagline' }, boss ? firstSentence(entry.tagline) : entry.tagline)));
       card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && fine.matches) arm(card); });
       card.addEventListener('pointerleave', () => rest(card));
       card.addEventListener('focus', () => { if (card.matches(':focus-visible') && fine.matches) arm(card); });
@@ -125,11 +155,46 @@ function drawIndex() {
   }
 }
 
+// ---- a rim of light under the pointer -------------------------------------------------------------------------------
+// One card at a time is lit: the one the mouse is over, or the one a finger is on. Where on the card is written into
+// --px and --py (css/codex.css draws the rim and the sheen from them), at most once a frame.
+
+let litCard = null, litAt = null, litFrame = 0, litTimer = 0;
+function shine(card, x, y) {
+  clearTimeout(litTimer);
+  if (litCard && litCard !== card) litCard.style.setProperty('--lit', '0');
+  litCard = card; litAt = [x, y];
+  if (!litFrame) litFrame = requestAnimationFrame(() => {
+    litFrame = 0;
+    if (!litCard || !litAt) return;
+    const box = litCard.getBoundingClientRect();
+    litCard.style.setProperty('--px', `${(litAt[0] - box.left).toFixed(1)}px`);
+    litCard.style.setProperty('--py', `${(litAt[1] - box.top).toFixed(1)}px`);
+    litCard.style.setProperty('--lit', '1');
+    if (armed === litCard) preview.__model?.aim(litAt[0], litAt[1]);
+  });
+}
+function unshine(after = 0) {
+  clearTimeout(litTimer);
+  const card = litCard;
+  if (!card) return;
+  const off = () => { card.style.setProperty('--lit', '0'); if (litCard === card) { litCard = null; litAt = null; } preview.__model?.dim(); };
+  if (after) litTimer = setTimeout(off, after); else off();
+}
+main.addEventListener('pointermove', (e) => { const card = e.target.closest?.('a.card'); if (card && mode !== 'split') shine(card, e.clientX, e.clientY); else if (litCard && e.pointerType === 'mouse') unshine(); });
+main.addEventListener('pointerdown', (e) => { const card = e.target.closest?.('a.card'); if (card && mode !== 'split' && e.pointerType !== 'mouse') shine(card, e.clientX, e.clientY); });
+main.addEventListener('pointerleave', () => unshine());
+// A finger's light lingers a moment after it lifts, or after the page takes the touch to scroll.
+main.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') unshine(420); });
+main.addEventListener('pointercancel', () => unshine(420));
+
 // ---- filters -----------------------------------------------------------------------------------------------------
 
 function drawFilters() {
   const present = TIER_ORDER.filter((tier) => entries.some((entry) => entry.tier === tier));
-  $('[data-tiers]').append(...present.map((tier) => el('button', { type: 'button', 'data-tier': tier, 'aria-pressed': 'false' }, TIER[tier])));
+  $('[data-tiers]').append(...present.map((tier) => el('button', { type: 'button', 'data-tier': tier, 'aria-pressed': 'false', style: `--tier: ${LIGHT[tier]}` }, el('i', { class: 'pip', 'aria-hidden': 'true' }), TIER[tier])));
+  // The ring round the chosen word is one ring to a row, and it slides from the last choice to the new one.
+  for (const set of $$('.set', $('[data-filters]'))) set.prepend(el('i', { class: 'chosen', 'aria-hidden': 'true' }));
   $('[data-filters]').addEventListener('click', (e) => {
     const button = e.target.closest('button');
     if (!button) return;
@@ -138,35 +203,68 @@ function drawFilters() {
     applyFilter();
   });
   $('[data-reset]').addEventListener('click', () => { filter = { kind: 'all', tier: 'all' }; applyFilter(); });
+  document.fonts?.ready.then(() => placeRings(false));
+}
+
+/** Puts each row's ring round its chosen button. */
+function placeRings(animate = true) {
+  for (const set of $$('.set', $('[data-filters]'))) {
+    const ring = $('.chosen', set), on = $('button[aria-pressed="true"]', set);
+    if (!ring || !on) continue;
+    if (!animate || calm.matches) { ring.style.transition = 'none'; }
+    ring.style.width = `${on.offsetWidth}px`; ring.style.height = `${on.offsetHeight}px`;
+    ring.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+    ring.style.setProperty('--tier', on.style.getPropertyValue('--tier') || '#ffffff');
+    ring.dataset.lit = on.dataset.tier && on.dataset.tier !== 'all' ? '1' : '0';
+    if (!animate || calm.matches) { void ring.offsetWidth; ring.style.transition = ''; }
+  }
 }
 
 const matches = (entry) => (filter.kind === 'all' || entry.kind === filter.kind) && (filter.tier === 'all' || entry.tier === filter.tier);
+const showing = (card) => !card.parentNode.hidden && !card.closest('.shelf').hidden;
 
 function applyFilter({ animate = true } = {}) {
   // A tier the chosen kind does not have (a Common relic) is not offered, and is let go of if it was chosen.
   const offered = new Set(entries.filter((entry) => filter.kind === 'all' || entry.kind === filter.kind).map((entry) => entry.tier));
   if (filter.tier !== 'all' && !offered.has(filter.tier)) filter.tier = 'all';
-  const shown = [...cards.values()].filter((card) => !card.parentNode.hidden && !card.closest('.shelf').hidden);
-  const before = animate && !calm.matches ? new Map(shown.map((card) => [card, card.getBoundingClientRect()])) : null;
+  const moving = animate && !calm.matches;
+  const before = moving ? new Map([...cards.values()].filter(showing).map((card) => [card, card.getBoundingClientRect()])) : null;
 
   for (const button of $$('[data-kind]', $('[data-filters]'))) button.setAttribute('aria-pressed', String(button.dataset.kind === filter.kind));
   for (const button of $$('[data-tier]', $('[data-filters]'))) {
     button.setAttribute('aria-pressed', String(button.dataset.tier === filter.tier));
     button.hidden = button.dataset.tier !== 'all' && !offered.has(button.dataset.tier);
   }
+  // Bosses have no tier: with nothing but bosses on show there is no tier to choose.
+  $('[data-tiers]').hidden = offered.size === 1 && offered.has(undefined);
   let count = 0;
   for (const entry of entries) { const on = matches(entry); cards.get(entry.id).parentNode.hidden = !on; if (on) count++; }
   for (const shelf of $$('[data-shelf]')) shelf.hidden = !entries.some((entry) => entry.kind === shelf.dataset.shelf && matches(entry));
   $('[data-nothing]').hidden = count > 0;
   $('[data-shown]').textContent = count === entries.length ? `All ${entries.length}` : `${count} of ${entries.length}`;
+  placeRings(animate);
 
   if (!before) return;
-  // Cards glide to where they now belong; ones that were not there arrive.
+  // What is leaving fades where it stood; what stays glides to where it now belongs; what is new arrives, one after another.
+  const tall = window.innerHeight;
+  let nth = 0;
+  for (const [card, was] of before) {
+    if (showing(card) || was.bottom < 0 || was.top > tall) continue;
+    const ghost = el('div', { class: `${card.className} leaving`, 'aria-hidden': 'true', 'data-kind': card.dataset.kind, 'data-tier': card.dataset.tier, style: `${card.style.cssText}; left: ${was.left}px; top: ${was.top}px; width: ${was.width}px; height: ${was.height}px` });
+    ghost.append(...[...card.cloneNode(true).childNodes].filter((node) => !node.classList?.contains('preview')));
+    // (In a box with its list's classes, so that it is still drawn as a card of that list, laid over the window.)
+    const layer = el('div', { class: `${card.closest('ul').className} ghosts`, 'aria-hidden': 'true' }, ghost);
+    main.append(layer);
+    const gone = () => layer.remove();
+    ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.9)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).finished.then(gone, gone);
+  }
   for (const card of cards.values()) {
-    if (card.parentNode.hidden || card.closest('.shelf').hidden) continue;
+    if (!showing(card)) continue;
     const now = card.getBoundingClientRect(), was = before.get(card);
-    if (!was) card.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: EASE });
-    else if (Math.abs(was.left - now.left) > 1 || Math.abs(was.top - now.top) > 1) card.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px)` }, { transform: 'none' }], { duration: 520, easing: EASE });
+    if (now.bottom < -200 || now.top > tall + 200) continue;
+    const delay = Math.min(nth++ * 22, 260);
+    if (!was) card.animate([{ opacity: 0, transform: 'translateY(18px) scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: delay + 90, easing: EASE, fill: 'backwards' });
+    else if (Math.abs(was.left - now.left) > 1 || Math.abs(was.top - now.top) > 1) card.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px)` }, { transform: 'none' }], { duration: 560, delay: delay * 0.5, easing: EASE, fill: 'backwards' });
   }
 }
 
@@ -187,13 +285,14 @@ let armed = null, armTimer = 0;
 
 function arm(card) {
   clearTimeout(armTimer);
-  if (mode === 'split' || open || calm.matches || !byId.get(card.dataset.id)?.model) return;
+  if (mode === 'split' || open || pair || rolling || calm.matches || !byId.get(card.dataset.id)?.model) return;
   armTimer = setTimeout(() => {
     if (armed && armed !== card) armed.classList.remove('spun');
     armed = card;
-    const id = byId.get(card.dataset.id).model;
+    const entry = byId.get(card.dataset.id), id = entry.model;
     const same = preview.dataset.model === id && preview.dataset.modelState === 'live';
     preview.dataset.model = id;
+    preview.dataset.modelTint = lightOf(entry);
     $('.art', card).append(preview);
     mountModels(preview);
     if (same) card.classList.add('spun');
@@ -209,19 +308,28 @@ function rest(card) {
 }
 preview.addEventListener('modelstate', (e) => { if (armed && preview.parentNode !== corner) armed.classList.toggle('spun', e.detail.state === 'live'); });
 
-// ---- opening and closing -----------------------------------------------------------------------------------------
+// ---- the address ---------------------------------------------------------------------------------------------------
 
-/** What the address asks for: an entry in the data, or nothing. */
+/** What the address asks for: { entry }, { pair: [a, b] } (two relics or two crystals, not the same one twice), or null. */
 function asked() {
-  let id = '';
-  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* not an address we made */ }
-  return byId.get(id) ?? null;
+  let text = '';
+  try { text = decodeURIComponent(location.hash.slice(1)); } catch { /* not an address we made */ }
+  if (text.startsWith(COMPARE)) {
+    const ids = text.slice(COMPARE.length).split(','), [a, b] = ids.map((id) => byId.get(id));
+    return ids.length === 2 && comparable(a, b) ? { pair: [a, b] } : null;
+  }
+  const entry = byId.get(text);
+  return entry ? { entry } : null;
 }
+const comparable = (a, b) => !!a && !!b && a !== b && a.kind === b.kind && a.kind !== 'boss';
 
 /** Makes the page match the address. */
 function sync() {
-  const entry = asked();
-  if (entry) show(entry);
+  const want = asked();
+  if (rolling) endRoll();
+  if (want?.pair) { hide({ instant: true, quiet: true }); showPair(want.pair); return; }
+  hidePair({ quiet: !!want });
+  if (want) show(want.entry);
   else {
     // Something else after the #: not ours. Tidy it away and show the index.
     if (location.hash.length > 1) history.replaceState(history.state, '', location.pathname + location.search);
@@ -231,21 +339,29 @@ function sync() {
 addEventListener('popstate', sync);
 addEventListener('hashchange', sync);
 
+/** Says in the address what is now open: one more step of history from the index, the same step while something is open. */
+function address(hash) {
+  if (open || pair) history.replaceState(history.state, '', hash);
+  else history.pushState({ codex: true }, '', hash);
+}
+
 /** Opens an entry and says so in the address. */
 function go(entry, options) {
-  if (open) history.replaceState(history.state, '', `#${entry.id}`);
-  else history.pushState({ codex: true }, '', `#${entry.id}`);
+  address(`#${entry.id}`);
+  hidePair({ quiet: true });
   show(entry, options);
 }
 
 /**
- * Closes the open entry. If it was opened from the index, that is a step back in the history; if the page arrived on
- * it, the address is simply cleared. `instant` skips the way out (the sheet has already been pulled off the screen).
+ * Closes whatever is open (an entry or a comparison). If it was opened from the index, that is a step back in the
+ * history; if the page arrived on it, the address is simply cleared. `instant` skips the way out (the sheet has
+ * already been pulled off the screen).
  */
 function close({ instant = false } = {}) {
-  if (!open) return;
+  if (!open && !pair) return;
   const stepBack = !!history.state?.codex;
   if (!stepBack) history.replaceState(null, '', location.pathname + location.search);
+  hidePair();
   hide({ instant });
   if (stepBack) history.back();
 }
@@ -257,6 +373,8 @@ function mark() {
     if (on) card.setAttribute('aria-current', 'true'); else card.removeAttribute('aria-current');
   }
 }
+
+// ---- opening and closing an entry ---------------------------------------------------------------------------------
 
 /**
  * Shows `entry` in the detail. `from` is the card's picture to fly from (opening from the index); `dir` is which way
@@ -274,6 +392,7 @@ function show(entry, { from = null, dir = 0, keyboard = false } = {}) {
   opener = document.activeElement;
   words.classList.remove('swap');
   if (stage.dataset.model && stage.dataset.model !== entry.model) stage.removeAttribute('data-model');
+  dressStage(entry);
   picture(entry);
   write(entry);
   detail.dataset.open = 'true';
@@ -283,28 +402,31 @@ function show(entry, { from = null, dir = 0, keyboard = false } = {}) {
   // The model wakes when the picture has landed: the picture turns into the real thing in front of you.
   const landed = mode === 'split' ? null : fly(from);
   if (landed) landed.then(() => { if (open === entry) model(entry); }); else model(entry);
+  bend(true);
   // The focus goes into the entry (to the whole of it: the first Tab is then its first button).
   if (mode !== 'split') detail.focus({ preventScroll: true });
   else if (keyboard) $('h2', words)?.focus({ preventScroll: true });
 }
 
-function hide({ instant = false } = {}) {
+function hide({ instant = false, quiet = false } = {}) {
   if (!open && detail.dataset.open !== 'true') return;
   const entry = open;
   open = null;
   mark();
   const inside = detail.contains(document.activeElement);
-  setModal(false);
+  if (!pair) setModal(false);
+  bend(false);
   const card = entry && cards.get(entry.id);
   // Once it is out of sight the model is let go of, and its WebGL context with it.
   const away = () => { if (!open) { detail.dataset.open = 'false'; stage.removeAttribute('data-model'); } };
   clearTimeout(closing);
   if (mode === 'split') {
     away();
-    if (inside) card?.focus({ preventScroll: true });
+    if (inside && !quiet) card?.focus({ preventScroll: true });
     return;
   }
   if (instant || calm.matches) away(); else { detail.dataset.open = 'closing'; closing = setTimeout(away, 300); }
+  if (quiet) return;
   // Back to where you were: the card of the entry you were on (not the one you started from, if you stepped along).
   const back = card && !card.parentNode.hidden ? card : opener;
   if (back?.isConnected) { back.focus({ preventScroll: true }); back.scrollIntoView({ block: 'nearest' }); }
@@ -334,19 +456,117 @@ function fly(from) {
   ], { duration: 540, easing: EASE }).finished.then(done, done);
 }
 
-// ---- what an open entry says -------------------------------------------------------------------------------------
+// ---- the stage: the model, its light, and what can be done to it -----------------------------------------------------
+
+/** The stars bend a little round whatever is on the stage, as round something heavy (where the sky shows behind it). */
+let bent = 0, bendFrame = 0;
+function bend(on) {
+  if (!sky?.well) return;
+  const goal = on && mode !== 'sheet' && !calm.matches ? 1 : 0;
+  cancelAnimationFrame(bendFrame);
+  if (goal === bent) { if (!goal) sky.well(0, 0, 1, 0); return; }
+  const from = bent, start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / 900);
+    bent = from + (goal - from) * (1 - (1 - t) ** 3);
+    const box = stage.getBoundingClientRect();
+    if (bent > 0.001 && box.width > 0) sky.well(box.left + box.width / 2, box.top + box.height / 2, Math.max(110, box.width * 0.4), 0.2 * bent);
+    else sky.well(0, 0, 1, 0);
+    if (t < 1) bendFrame = requestAnimationFrame(step);
+  };
+  bendFrame = requestAnimationFrame(step);
+}
 
 /** The still picture on the stage: what shows until the model is live, and for good where there is no WebGL. */
 function picture(entry) {
   const { src, pixel } = artOf(entry);
-  fallback.replaceChildren(lit(src, entry.kind === 'relic' ? `${entry.name}, a relic` : `${entry.name}, a crystal`, { pixel, eager: true }));
+  fallback.replaceChildren(lit(src, whatIs(entry), { pixel, eager: true }));
+}
+
+/** The stage takes the entry's light, and offers what this entry can do. */
+function dressStage(entry) {
+  enrage(false, { quiet: true });
+  stageBox.dataset.kind = entry.kind;
+  stageBox.style.setProperty('--tier', lightOf(entry));
+  stage.dataset.modelTint = lightOf(entry);
+  rageButton.hidden = !(entry.kind === 'boss' && HEADS[entry.id]?.rage);
+  stageSay.textContent = '';
 }
 
 /** The live model on the stage. The same box and the same WebGL context serve every entry while the detail is open. */
 function model(entry) {
   if (!entry.model) { stage.removeAttribute('data-model'); return; }
-  stage.dataset.model = entry.model;
+  stage.dataset.model = entry.rage && raging ? entry.rage : entry.model;
   mountModels(stage);
+}
+
+/** A boss, enraged: the angrier head it wears when the fight turns, and the stage's light gone hot. */
+let raging = false;
+function enrage(on, { quiet = false } = {}) {
+  raging = on;
+  rageButton.setAttribute('aria-pressed', String(on));
+  rageButton.textContent = on ? 'Calm down' : 'Enrage';
+  stageBox.toggleAttribute('data-enraged', on);
+  if (quiet || !open) return;
+  const light = on ? LIGHT.rage : lightOf(open);
+  stageBox.style.setProperty('--tier', light);
+  stage.dataset.modelTint = light;
+  model(open);
+  stageSay.textContent = on ? `${open.name} is enraged.` : `${open.name} is calm again.`;
+  if (!calm.matches) stageBox.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+}
+rageButton.addEventListener('click', () => enrage(!raging));
+
+// Tilting the phone to move the light: phones only let a page read that after a tap that asks, so it is a button.
+if (canTilt()) tiltButton.hidden = false;
+tiltButton.addEventListener('click', async () => {
+  if (tiltButton.getAttribute('aria-pressed') === 'true') { untiltModels(); tiltButton.setAttribute('aria-pressed', 'false'); stageSay.textContent = 'The light is still again.'; return; }
+  const said = await tiltModels();
+  tiltButton.setAttribute('aria-pressed', String(said === 'on'));
+  stageSay.textContent = said === 'on' ? 'Tilt your phone: the light follows.' : 'This phone will not share how it is held, so the light stays put.';
+  if (said !== 'on') tiltButton.hidden = said === 'none';
+});
+resetButton.addEventListener('click', () => { stage.__model?.reset(); stage.focus({ preventScroll: true }); });
+new MutationObserver(() => { resetButton.hidden = !stage.hasAttribute('data-model-zoomed'); }).observe(stage, { attributes: true, attributeFilter: ['data-model-zoomed'] });
+
+// The hint under the model shows once the model is live, and goes for good the first time it is turned.
+stage.addEventListener('modelstate', (e) => {
+  hint.classList.toggle('on', e.detail.state === 'live' && !turned);
+  stageBox.classList.toggle('lit-up', e.detail.state === 'live');
+});
+stage.addEventListener('pointerdown', () => { turned = true; hint.classList.remove('on'); });
+stage.addEventListener('keydown', () => { turned = true; hint.classList.remove('on'); });
+// Where there is no model to turn (no WebGL), the picture still leans toward the pointer or the finger.
+stageBox.addEventListener('pointermove', (e) => {
+  if (calm.matches || stage.dataset.modelState === 'live') return;
+  const box = stage.getBoundingClientRect();
+  fallback.style.setProperty('--lx', (((e.clientX - box.left) / Math.max(1, box.width)) * 2 - 1).toFixed(3));
+  fallback.style.setProperty('--ly', (((e.clientY - box.top) / Math.max(1, box.height)) * 2 - 1).toFixed(3));
+});
+stageBox.addEventListener('pointerleave', () => { fallback.style.removeProperty('--lx'); fallback.style.removeProperty('--ly'); });
+
+// ---- what an open entry says -------------------------------------------------------------------------------------
+
+const block = (title, body, cls = '') => el('section', { class: `block ${cls}`.trim() }, el('h3', {}, title), body);
+
+/** The facts of a relic or a crystal, as blocks: how to get it, what it does. Used by the entry and by the comparison. */
+function facts(entry) {
+  const out = [];
+  const keeper = entry.obtain.kind === 'boss' ? entries.find((other) => other.kind === 'boss' && other.drops.includes(entry.name)) : null;
+  out.push(['How to get it', el('div', {}, el('b', {}, OBTAIN[entry.obtain.kind] ?? 'In the world'), el('p', {}, entry.obtain.text),
+    keeper && el('a', { class: 'more', href: `#${keeper.id}`, 'data-entry': keeper.id }, `Meet ${keeper.name}`))]);
+  if (entry.kind === 'relic') {
+    out.push([entry.moves.length === 1 ? 'Move' : 'Moves', el('ul', {}, entry.moves.map((move) => el('li', {}, el('span', { class: 'how' }, move.how), el('b', {}, move.name), el('p', {}, move.what))))]);
+    out.push(['Flow', entry.flow ? el('div', {}, el('b', {}, entry.flow.name), el('p', {}, entry.flow.what)) : null, 'flow']);
+    out.push([entry.passives?.length === 1 ? 'Passive' : 'Passives', entry.passives?.length ? el('ul', {}, entry.passives.map((p) => el('li', {}, el('b', {}, p.name), el('p', {}, p.what)))) : null]);
+  } else {
+    // A crystal's ability is written "Name: what it does".
+    const cut = entry.effect.indexOf(': ');
+    const name = cut > 0 ? entry.effect.slice(0, cut) : null, what = cut > 0 ? entry.effect.slice(cut + 2) : entry.effect;
+    out.push(['Ability', el('div', {}, name && el('b', {}, name), el('p', {}, what[0].toUpperCase() + what.slice(1)))]);
+    out.push(['Passive', entry.passive ? el('div', {}, el('p', {}, entry.passive)) : null]);
+  }
+  return out;
 }
 
 function write(entry) {
@@ -354,26 +574,31 @@ function write(entry) {
   where.replaceChildren(el('b', {}, entry.no), ` / ${String(entries.length).padStart(2, '0')}`);
   $('[data-step="-1"]', bar).setAttribute('aria-label', `Previous: ${prev.name}`);
   $('[data-step="1"]', bar).setAttribute('aria-label', `Next: ${next.name}`);
+  detail.dataset.kind = entry.kind;
+  words.style.setProperty('--tier', lightOf(entry));
+  words.style.setProperty('--rank', RANK[entry.tier ?? 'boss']);
 
-  const kind = entry.kind === 'relic' ? 'relic' : 'crystal';
-  const block = (title, body, cls = '') => el('section', { class: `block ${cls}`.trim() }, el('h3', {}, title), body);
   const parts = [
-    el('p', { class: 'tier' }, `${TIER[entry.tier]} ${kind}`),
+    el('p', { class: 'tier' }, entry.kind === 'boss' ? 'Boss' : `${TIER[entry.tier]} ${KIND[entry.kind]}`),
     el('h2', { id: 'detail-name', tabindex: '-1' }, entry.name),
-    el('p', { class: 'tagline' }, entry.tagline),
-    entry.about && el('p', { class: 'about' }, entry.about),
-    block('How to get it', el('div', {}, el('b', {}, OBTAIN[entry.obtain.kind] ?? 'In the world'), el('p', {}, entry.obtain.text))),
   ];
-  if (entry.kind === 'relic') {
-    parts.push(block(entry.moves.length === 1 ? 'Move' : 'Moves', el('ul', {}, entry.moves.map((move) => el('li', {}, el('span', { class: 'how' }, move.how), el('b', {}, move.name), el('p', {}, move.what))))));
-    if (entry.flow) parts.push(block('Flow', el('div', {}, el('b', {}, entry.flow.name), el('p', {}, entry.flow.what)), 'flow'));
-    if (entry.passives?.length) parts.push(block(entry.passives.length === 1 ? 'Passive' : 'Passives', el('ul', {}, entry.passives.map((p) => el('li', {}, el('b', {}, p.name), el('p', {}, p.what))))));
+  if (entry.kind === 'boss') {
+    const place = places.get(entry.home);
+    parts.push(
+      el('p', { class: 'tagline' }, entry.tagline),
+      block('Where', el('div', {}, el('b', {}, entry.home), el('p', {}, place?.hidden ? 'A hidden place. It joins /warp once you have found it on foot.' : 'It is on the /warp list.'))),
+      block('Drops', el('ul', { class: 'drops' }, entry.drops.map((name) => {
+        const thing = entries.find((other) => other.name === name && other.kind !== 'boss');
+        if (!thing) return el('li', {}, el('b', {}, name));
+        return el('li', {}, el('a', { href: `#${thing.id}`, 'data-entry': thing.id, style: `--tier: ${lightOf(thing)}; --rank: ${RANK[thing.tier]}` },
+          el('img', { class: 'pixel', src: thing.art, alt: '', width: 16, height: 16, decoding: 'async' }),
+          el('b', {}, thing.name), el('span', { class: 'tier' }, `${TIER[thing.tier]} ${KIND[thing.kind]}`)));
+      }))),
+      entry.notes?.length ? block('Know this', el('ul', { class: 'notes' }, entry.notes.map((note) => el('li', {}, el('p', {}, note))))) : null);
   } else {
-    // A crystal's ability is written "Name: what it does".
-    const cut = entry.effect.indexOf(': ');
-    const name = cut > 0 ? entry.effect.slice(0, cut) : null, what = cut > 0 ? entry.effect.slice(cut + 2) : entry.effect;
-    parts.push(block('Ability', el('div', {}, name && el('b', {}, name), el('p', {}, what[0].toUpperCase() + what.slice(1)))));
-    if (entry.passive) parts.push(block('Passive', el('div', {}, el('p', {}, entry.passive))));
+    parts.push(el('p', { class: 'tagline' }, entry.tagline), entry.about && el('p', { class: 'about' }, entry.about));
+    parts.push(el('p', { class: 'acts' }, el('button', { class: 'btn quiet', type: 'button', 'data-compare-this': true }, 'Compare')));
+    for (const [title, body, cls] of facts(entry)) if (body) parts.push(block(title, body, cls));
   }
   if (list.length > 1) {
     parts.push(el('nav', { class: 'around', 'aria-label': 'More in the Codex' },
@@ -393,7 +618,7 @@ async function swap(entry, dir) {
   if (!calm.matches) await words.animate([{ opacity: getComputedStyle(words).opacity, transform: from }, { opacity: 0, transform: `translateX(${-dir * 34}px)` }], { duration: 130, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
   if (turn !== swapping || open !== entry) return;
   const hadFocus = words.contains(document.activeElement);
-  picture(entry); model(entry); write(entry);
+  dressStage(entry); picture(entry); model(entry); write(entry);
   words.style.transform = ''; words.style.opacity = '';
   for (const a of words.getAnimations()) a.cancel();
   scroller.scrollTop = 0;
@@ -408,10 +633,227 @@ function step(dir, options) {
   go(list[(at + dir + list.length) % list.length], { dir, ...options });
 }
 
-// The hint under the model shows once the model is live, and goes for good the first time it is turned.
-stage.addEventListener('modelstate', (e) => hint.classList.toggle('on', e.detail.state === 'live' && !turned));
-stage.addEventListener('pointerdown', () => { turned = true; hint.classList.remove('on'); });
-stage.addEventListener('keydown', () => { turned = true; hint.classList.remove('on'); });
+// ---- roll the void -------------------------------------------------------------------------------------------------
+// A reel of pictures in a ring: fast, then slower, then one. It rolls relics, unless the filter is showing only
+// crystals or only bosses, and never lands on what it landed on last time. A press anywhere, or any key, cuts to the
+// answer; with reduced motion there is no reel at all, just the answer.
+
+const roll = $('[data-roll]'), reel = $('[data-roll-reel]'), rollName = $('[data-roll-name]'), rollTier = $('[data-roll-tier]'), rollSay = $('[data-roll-say]');
+let rolling = null, lastRolled = null;
+
+function rollable() {
+  const kind = filter.kind === 'all' ? 'relic' : filter.kind;
+  let list = entries.filter((entry) => entry.kind === kind && (filter.tier === 'all' || entry.tier === filter.tier));
+  if (list.length < 2) list = entries.filter((entry) => entry.kind === kind);
+  return list;
+}
+
+function face(entry, { arrive = true } = {}) {
+  const { src, pixel } = artOf(entry);
+  const next = el('span', { class: 'roll-face art' }, lit(src, '', { pixel, eager: true }));
+  const old = [...reel.children];
+  reel.append(next);
+  rollName.textContent = entry.name;
+  roll.style.setProperty('--tier', lightOf(entry));
+  if (arrive && !calm.matches) {
+    next.animate([{ transform: 'translateY(46%) scale(.86)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 150, easing: 'ease-out' });
+    for (const node of old) { const gone = () => node.remove(); node.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-46%) scale(.86)', opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).finished.then(gone, gone); }
+  } else for (const node of old) node.remove();
+  return next;
+}
+
+async function startRoll() {
+  if (rolling) return;
+  const list = rollable();
+  if (!list.length) return;
+  const pool = list.filter((entry) => entry !== lastRolled && entry !== open);
+  const chosen = (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length || list.length))];
+  lastRolled = chosen;
+  if (calm.matches) { rollSay.textContent = `The void chose ${chosen.name}.`; go(chosen, { keyboard: true }); return; }
+
+  const run = rolling = { chosen, cut: null, back: document.activeElement };
+  const cut = new Promise((done) => { run.cut = done; });
+  rest(); unshine();
+  hidePair({ quiet: true });
+  roll.hidden = false;
+  roll.dataset.state = 'spinning';
+  rollTier.textContent = ''; rollSay.textContent = 'The void is choosing.';
+  reel.replaceChildren();
+  if (mode !== 'split') setModal(true);
+  roll.focus({ preventScroll: true });
+
+  // The reel: every picture is warmed first, so none of them pops in half-way through a spin.
+  const others = list.filter((entry) => entry !== chosen);
+  for (const entry of list) { const img = new Image(); img.src = artOf(entry).src; }
+  const stops = Math.max(12, Math.min(20, list.length * 2));
+  let at = Math.floor(Math.random() * Math.max(1, others.length));
+  for (let i = 0; i < stops && rolling === run && !run.done; i++) {
+    const last = i === stops - 1;
+    face(last || !others.length ? chosen : others[at++ % others.length]);
+    // Each stop is held a little longer than the one before: the reel is running down.
+    const hold = 70 + 360 * (i / (stops - 1)) ** 2.4;
+    if (!last) await Promise.race([sleep(hold), cut]);
+    if (run.cutNow) break;
+  }
+  if (rolling !== run) return;
+  land(run);
+}
+
+/** The reel stops on the chosen one: its name, its tier's light, a beat to take it in, and then it opens. */
+async function land(run) {
+  if (run.done) return;
+  run.done = true;
+  const { chosen } = run;
+  const shown = $('.roll-face:last-child .lit', reel) && rollName.textContent === chosen.name ? reel.lastElementChild : face(chosen, { arrive: false });
+  roll.dataset.state = 'landed';
+  rollTier.textContent = chosen.kind === 'boss' ? 'Boss' : `${TIER[chosen.tier]} ${KIND[chosen.kind]}`;
+  rollSay.textContent = `The void chose ${chosen.name}.`;
+  await Promise.race([sleep(run.cutNow ? 380 : 1050), new Promise((done) => { run.cut = done; })]);
+  if (rolling !== run) return;
+  const from = $('.lit', shown);
+  rolling = null;
+  if (mode !== 'split') root.removeAttribute('data-modal');   // the entry takes the page over from the roll in one move
+  go(chosen, { from, keyboard: true });
+  roll.dataset.state = 'leaving';
+  await sleep(360);
+  if (!rolling) { roll.hidden = true; reel.replaceChildren(); }
+}
+
+/** Puts the roll away without an answer (Escape, Back). */
+function endRoll() {
+  const run = rolling;
+  if (!run) return;
+  rolling = null; run.done = true; run.cut?.();
+  roll.hidden = true; reel.replaceChildren();
+  if (!open && !pair) setModal(false);
+  if (run.back?.isConnected) run.back.focus({ preventScroll: true });
+}
+/** A press or a key while it spins: straight to the answer. Once it has landed: open it now. */
+function hurry() { const run = rolling; if (!run) return; run.cutNow = true; run.cut?.(); }
+
+$('[data-roll-go]').addEventListener('click', startRoll);
+roll.addEventListener('click', hurry);
+
+// ---- compare two -----------------------------------------------------------------------------------------------------
+// Two relics, or two crystals, side by side: the same facts in the same order, a row of one level with the same row of
+// the other, and both models turning. On an open foldable there is one to a screen and nothing on the hinge.
+
+const compare = $('[data-compare]'), grid = $('[data-compare-grid]'), cmpScroller = $('[data-compare-scroller]');
+let lastPair = null, pairOpener = null;
+
+/** Something to set beside `entry`: what it was last compared with, if that still makes sense, or its neighbour. */
+function partner(entry) {
+  const before = lastPair?.find((other) => comparable(entry, other));
+  if (before) return before;
+  const same = entries.filter((other) => other.kind === entry.kind);
+  return same[(same.indexOf(entry) + 1) % same.length];
+}
+
+function comparePair(a, b) {
+  if (!comparable(a, b)) return;
+  // Closed again, the focus goes back to where this started: the button, or the card of the entry it was started from.
+  const back = open && detail.contains(document.activeElement) ? cards.get(open.id) : document.activeElement;
+  address(`#${COMPARE}${a.id},${b.id}`);
+  hide({ instant: true, quiet: true });
+  showPair([a, b], { back });
+}
+
+function column(entry, side) {
+  const same = entries.filter((other) => other.kind === entry.kind), other = pair[1 - side];
+  const name = side ? 'Right side' : 'Left side';
+  const select = el('select', { 'aria-label': `${name}: choose what to compare`, 'data-side': side },
+    ['relic', 'crystal'].map((kind) => el('optgroup', { label: kind === 'relic' ? 'Relics' : 'Crystals' },
+      entries.filter((e) => e.kind === kind).map((e) => el('option', { value: e.id, selected: e === entry, disabled: e === other }, e.name)))));
+  const at = same.indexOf(entry);
+  const near = (dir) => { let i = at; do { i = (i + dir + same.length) % same.length; } while (same[i] === other && same.length > 2); return same[i]; };
+  const { src, pixel } = artOf(entry);
+  const stand = el('div', { class: 'cmp-model', 'data-model': entry.model, 'data-model-tint': lightOf(entry) }, el('div', { class: 'fallback art' }, lit(src, whatIs(entry), { pixel, eager: true })));
+  const head = el('header', { class: 'cmp-head' },
+    el('p', { class: 'cmp-pick' },
+      el('button', { type: 'button', 'data-side': side, 'data-turn': near(-1).id, 'aria-label': `${name}, previous: ${near(-1).name}` }, el('span', { 'aria-hidden': 'true' })),
+      el('label', { class: 'cmp-change' }, el('span', { 'aria-hidden': 'true' }, 'Change'), select),
+      el('button', { type: 'button', 'data-side': side, 'data-turn': near(1).id, 'data-next': true, 'aria-label': `${name}, next: ${near(1).name}` }, el('span', { 'aria-hidden': 'true' }))),
+    stand,
+    el('p', { class: 'tier' }, `${TIER[entry.tier]} ${KIND[entry.kind]}`),
+    el('h2', { id: `cmp-name-${side}` }, entry.name),
+    el('p', { class: 'tagline' }, entry.tagline),
+    el('a', { class: 'more', href: `#${entry.id}`, 'data-entry': entry.id }, 'Open it'));
+  const rows = facts(entry).map(([title, body, cls]) => block(title, body ?? el('p', { class: 'none' }, 'None'), cls ?? ''));
+  return el('section', { class: 'cmp-col', 'data-side': side, 'aria-labelledby': `cmp-name-${side}`, style: `--tier: ${lightOf(entry)}; --rank: ${RANK[entry.tier]}; --rows: ${rows.length + 1}` }, head, ...rows);
+}
+
+function showPair(next, { side = -1, back = document.activeElement } = {}) {
+  const was = pair;
+  pair = next;
+  lastPair = next;
+  if (!was) { pairOpener = back; rest(); }
+  // Only the side that changed is redrawn: the other model keeps turning where it was.
+  for (const i of [0, 1]) {
+    if (was && was[i] === next[i] && side !== -1) {
+      // Its picker still has to know what the other side now holds.
+      const old = $(`.cmp-col[data-side="${i}"]`, grid);
+      const fresh = column(next[i], i);
+      $('.cmp-pick', old).replaceWith($('.cmp-pick', fresh));
+      continue;
+    }
+    const fresh = column(next[i], i), old = $(`.cmp-col[data-side="${i}"]`, grid);
+    if (old) old.replaceWith(fresh); else grid.append(fresh);
+    if (was && !calm.matches) fresh.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
+  }
+  mountModels(grid);
+  compare.hidden = false;
+  if (!was) {
+    compare.dataset.open = 'true';
+    cmpScroller.scrollTop = 0;
+    setModal(true);
+    compare.focus({ preventScroll: true });
+  }
+  dress();
+}
+
+function hidePair({ quiet = false } = {}) {
+  if (!pair) return;
+  pair = null;
+  const inside = compare.contains(document.activeElement);
+  compare.dataset.open = 'false';
+  compare.hidden = true;
+  grid.replaceChildren();   // and with them their models, and the models' WebGL contexts
+  if (!open || mode === 'split') setModal(!!open && mode !== 'split');
+  dress();
+  if (quiet || !inside) return;
+  const back = pairOpener?.isConnected && pairOpener.getClientRects().length ? pairOpener : $('[data-compare-go]');
+  back.focus({ preventScroll: true });
+  if (back.matches('a.card')) back.scrollIntoView({ block: 'nearest' });
+}
+
+/** One side of the comparison changes to `entry`. If that is the other kind of thing, the other side follows it there. */
+function turnSide(side, entry) {
+  if (!pair || !entry || entry.kind === 'boss') return;
+  const next = [...pair];
+  next[side] = entry;
+  if (!comparable(next[0], next[1])) next[1 - side] = entries.filter((e) => e.kind === entry.kind && e !== entry)[0];
+  if (!comparable(next[0], next[1])) return;
+  const focus = document.activeElement?.matches?.('[data-turn], select') ? { side, next: document.activeElement.hasAttribute('data-next'), select: document.activeElement.tagName === 'SELECT' } : null;
+  history.replaceState(history.state, '', `#${COMPARE}${next[0].id},${next[1].id}`);
+  showPair(next, { side });
+  if (focus) $(`.cmp-col[data-side="${focus.side}"] ${focus.select ? 'select' : focus.next ? '[data-next]' : '[data-turn]'}`, grid)?.focus({ preventScroll: true });
+}
+
+compare.addEventListener('click', (e) => {
+  const turn = e.target.closest('[data-turn]'), entry = e.target.closest('[data-entry]');
+  if (turn) { turnSide(Number(turn.dataset.side), byId.get(turn.dataset.turn)); return; }
+  if (entry && byId.has(entry.dataset.entry)) { e.preventDefault(); go(byId.get(entry.dataset.entry), { keyboard: true }); return; }
+  if (e.target.closest('[data-compare-swap]') && pair) { history.replaceState(history.state, '', `#${COMPARE}${pair[1].id},${pair[0].id}`); showPair([pair[1], pair[0]]); return; }
+  if (e.target.closest('[data-compare-close]')) close();
+});
+compare.addEventListener('change', (e) => { if (e.target.matches('select[data-side]')) turnSide(Number(e.target.dataset.side), byId.get(e.target.value)); });
+$('[data-compare-go]').addEventListener('click', () => {
+  // The two it starts with: what the filter is showing, relics before anything else.
+  const shown = entries.filter((entry) => matches(entry) && entry.kind !== 'boss');
+  const first = shown[0] ?? entries[0];
+  const second = shown.find((entry) => comparable(first, entry)) ?? partner(first);
+  comparePair(first, second);
+});
 
 // ---- hands and keys ----------------------------------------------------------------------------------------------
 
@@ -421,32 +863,49 @@ main.addEventListener('click', (e) => {
   const entry = byId.get(card.dataset.id);
   if (!entry) return;
   e.preventDefault();
+  if (rolling) endRoll();   // on an open foldable the index is still in reach while the void chooses: choosing for yourself wins
   go(entry, { from: $('.art > .lit', card), keyboard: e.detail === 0 });
 });
 
 detail.addEventListener('click', (e) => {
   const stepper = e.target.closest('[data-step]');
   if (stepper) { e.preventDefault(); step(Number(stepper.dataset.step)); return; }
+  // A link to another entry (what a boss keeps, the boss that keeps this): it opens here, without a new step of history.
+  const link = e.target.closest('a[data-entry]');
+  if (link && byId.has(link.dataset.entry)) { e.preventDefault(); const to = byId.get(link.dataset.entry); go(to, { dir: entries.indexOf(to) < entries.indexOf(open) ? -1 : 1 }); return; }
+  if (e.target.closest('[data-compare-this]') && open) { comparePair(open, partner(open)); return; }
   // The close button, or (on a phone) the sliver of page showing above the sheet.
   if (e.target.closest('[data-close]') || (e.target === detail && mode === 'sheet')) close();
 });
 
+/** Keeps Tab inside `box` while it covers the page. */
+function trap(e, box) {
+  const stops = $$('button, a[href], select, [tabindex]:not([tabindex="-1"])', box).filter((node) => node.getClientRects().length && !node.disabled);
+  if (!stops.length) return;
+  const first = stops[0], last = stops.at(-1), at = document.activeElement;
+  if (e.shiftKey && (at === first || !box.contains(at))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (at === last || !box.contains(at))) { e.preventDefault(); first.focus(); }
+}
+
 document.addEventListener('keydown', (e) => {
-  if (!open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (rolling) {
+    if (e.key === 'Escape') { e.preventDefault(); endRoll(); } else if (e.key === 'Tab') trap(e, roll); else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hurry(); }
+    return;
+  }
+  if (pair) {
+    if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Tab') trap(e, compare);
+    return;
+  }
+  if (!open) return;
   if (e.key === 'Escape') { e.preventDefault(); close(); return; }
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest?.('input, textarea, select, [data-model]')) {
     e.preventDefault();
     step(e.key === 'ArrowRight' ? 1 : -1);
     return;
   }
-  if (e.key === 'Tab' && root.hasAttribute('data-modal')) {
-    // The focus stays in the open entry until it is closed.
-    const stops = $$('button, a[href], [tabindex]:not([tabindex="-1"])', detail).filter((node) => node.getClientRects().length);
-    if (!stops.length) return;
-    const first = stops[0], last = stops.at(-1), at = document.activeElement;
-    if (e.shiftKey && (at === first || !detail.contains(at))) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && (at === last || !detail.contains(at))) { e.preventDefault(); first.focus(); }
-  }
+  // The focus stays in the open entry until it is closed.
+  if (e.key === 'Tab' && root.hasAttribute('data-modal')) trap(e, detail);
 });
 
 // Swiping the words sideways steps to the next or the last entry. Sideways only: up and down is the browser's, to
@@ -514,24 +973,29 @@ bar.addEventListener('pointercancel', (e) => endPull(e, false));
 // Last, so that everything above exists by the time the address is read.
 
 mountNav();
-mountSpace($('.sky canvas'));
-if (fine.matches) hint.textContent = 'Drag to turn it. Click for a closer look.';
+sky = mountSpace($('.sky canvas'));
+if (fine.matches) hint.textContent = 'Drag to spin it. Hold it and scroll to zoom. Click twice to put it back.';
 detail.hidden = false;
 detail.dataset.open = 'false';
 layout();
 
 const load = (path) => fetch(path).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); });
 try {
-  const [relics, crystals, art] = await Promise.all(['data/relics.json', 'data/crystals.json', 'img/art.json'].map(load));
+  const [relics, crystals, bosses, placeList, art] = await Promise.all(['data/relics.json', 'data/crystals.json', 'data/bosses.json', 'data/places.json', 'img/art.json'].map(load));
   ART = art;
-  entries = [...relics.map((r) => ({ ...r, kind: 'relic' })), ...crystals.map((c) => ({ ...c, kind: 'crystal' }))];
+  places = new Map(placeList.map((place) => [place.name, place]));
+  const things = [...relics.map((r) => ({ ...r, kind: 'relic' })), ...crystals.map((c) => ({ ...c, kind: 'crystal' }))];
+  const taken = new Set(things.map((thing) => thing.id));
+  // A boss's model is its head, where the pack has one; its enraged head, where it has that too.
+  const fights = bosses.filter((boss) => !taken.has(boss.id)).map((b) => ({ ...b, kind: 'boss', render: b.art, model: HEADS[b.id] ? `boss/${b.id}` : null, rage: HEADS[b.id]?.rage ? `boss/${b.id}-rage` : null }));
+  entries = [...things, ...fights];
   entries.forEach((entry, i) => { entry.no = String(i + 1).padStart(2, '0'); });
   byId = new Map(entries.map((entry) => [entry.id, entry]));
   drawIndex();
   drawFilters();
   applyFilter({ animate: false });
   for (const node of $$('[data-count]')) {
-    const n = { relics: relics.length, crystals: crystals.length }[node.dataset.count];
+    const n = { relics: relics.length, crystals: crystals.length, bosses: fights.length }[node.dataset.count];
     if (n !== undefined) node.textContent = word(n, node.hasAttribute('data-cap'));
   }
   sync();

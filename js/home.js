@@ -3,7 +3,9 @@
 // counts and all ("Ten relics" is the length of data/relics.json).
 //
 // What answers a tap, a drag or a key, section by section:
-//   arrival   the wordmark and the planet's rim (js/hero.js)
+//   arrival   the wordmark: a tap decides, a hold collapses it (js/hero.js); the planet's sunrise is dragged along the rim
+//             (js/planet.js); the countdown's orbit spins (js/orbit.js); shooting stars can be caught and a
+//             constellation traced (js/sky-fx.js)
 //   relics    a reel of the showcased relics: swipe, drag, arrow keys, arrows, or their names; each opens its Codex entry
 //   crystals  choose a crystal or a tier; the readout links to its Codex entry
 //   bosses    what each one is keeping stays sealed until you ask
@@ -16,7 +18,10 @@ import { mountCountdown } from './countdown.js';
 import { mountFold } from './fold.js';
 import { mountHero } from './hero.js';
 import { mountNav } from './nav.js';
+import { mountOrbit } from './orbit.js';
+import { mountPlanet } from './planet.js';
 import { mountReveals, whenSeen } from './reveal.js';
+import { mountSkyFx } from './sky-fx.js';
 import { mountSpace } from './space.js';
 
 // Which relics get the big treatment, in order, and the one move each is shown with (by name, from the data).
@@ -95,12 +100,17 @@ function linked(text) {
 // else starts here. On a phone, or inside that stand, the page is the page.
 const stand = document.documentElement.hasAttribute('data-duo-stage');
 if (!stand) mountNav();
-const sky = stand ? { well() {}, zoom() {}, stop() {} } : mountSpace($('.sky canvas'));
+// (The stand has no sky of its own: the same handles, doing nothing.)
+const QUIET = { stop() {}, well() {}, zoom() {}, pulse() {}, shoot: () => 0, meteors: () => [], take: () => null, skip() {}, peek: () => ({ clock: 0, running: false, stars: 0, meteors: 0, well: 0, lens: 0, warp: 0, nebula: 0 }) };
+const sky = stand ? QUIET : mountSpace($('.sky canvas'));
 const fold = mountFold({ sky });
 if (!stand) {
   for (const timer of $$('[data-countdown]')) mountCountdown(timer);
-  mountArrival();
+  // In this order: a press goes to a shooting star first, then the planet, then the wordmark.
+  mountSkyFx({ sky, section: $('.arrival') });
+  mountArrival(mountPlanet($('.arrival')));
   mountHero($('.arrival'), { sky });
+  mountOrbit($('.opens'), { sky });
   mountConfig();
   mountCopy();
 
@@ -586,8 +596,8 @@ function mountJoin() {
   document.fonts?.ready.then(panes);
 }
 
-/** Slow gravity: as you scroll away, the planet rises a little and the wordmark sinks and dims. Off with reduced motion. */
-function mountArrival() {
+/** Slow gravity: as you scroll away, the planet rises a little, its sun comes up, and the wordmark sinks and dims. Off with reduced motion. */
+function mountArrival(planet) {
   if (calm) return;
   const section = $('.arrival'), horizon = $('.horizon', section), copy = $('.copy', section);
   let queued = false, shown = true;
@@ -597,6 +607,7 @@ function mountArrival() {
     horizon.style.transform = `translate3d(0, ${(p * -90).toFixed(1)}px, 0)`;
     copy.style.transform = `translate3d(0, ${(p * 70).toFixed(1)}px, 0)`;
     copy.style.opacity = Math.max(0, 1 - p * 1.25).toFixed(3);
+    planet?.rise(p);
   };
   // Placed again whenever it comes back into view: a jump to the top scrolls before the observer has caught up.
   if ('IntersectionObserver' in window) new IntersectionObserver((entries) => { shown = entries.at(-1).isIntersecting; if (shown) place(); }).observe(section);

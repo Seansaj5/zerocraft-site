@@ -20,15 +20,28 @@
     radial-gradient(circle at 50% calc(50% - 8px), #b24bff73 calc(var(--R) - 44px), #b24bff60 calc(var(--R) - 22px), #b24bff39 var(--R), #b24bff12 calc(var(--R) + 22px), #b24bff03 calc(var(--R) + 44px), #b24bff00 calc(var(--R) + 62px)),
     radial-gradient(circle at 50% calc(50% - 30px), #8000ff4d calc(var(--R) - 130px), #8000ff40 calc(var(--R) - 65px), #8000ff26 var(--R), #8000ff0c calc(var(--R) + 65px), #8000ff02 calc(var(--R) + 130px), #8000ff00 calc(var(--R) + 182px)),
     radial-gradient(circle at 50% calc(50% - 90px), #8000ff1f calc(var(--R) - 260px), #8000ff1a calc(var(--R) - 130px), #8000ff0f var(--R), #8000ff05 calc(var(--R) + 130px), #8000ff01 calc(var(--R) + 260px), #8000ff00 calc(var(--R) + 364px)); }
-/* The planet: dark, a little lighter where the light catches its top, and a 3 px rim that is brightest a little
-   right of centre, where the hidden sun is about to rise. */
+/* The planet: dark, a little lighter where the light catches its top, and a 3 px rim of the brand's light. */
 .planet { top: calc((100% - 110px) * var(--rim) - 2px); width: calc(var(--d) + 4px); translate: -50% 0; border: 3px solid #0000;
   background:
     radial-gradient(circle at 50% 0%, #170a2b 0%, #07040f 9%, #020106 22%) padding-box,
-    conic-gradient(from -42deg, #0000 0deg, #b24bff 18deg, #ff9de6 38deg, #fff 46deg, #ff9de6 52deg, #b24bff 66deg, #0000 84deg) border-box; }
-/* The glare of the sunrise itself. */
-.planet::after { content: ""; position: absolute; left: 55.5%; top: calc(-.55% - 14px); width: calc(15% + 28px); height: calc(1.5% + 28px); translate: -50% 0; border-radius: 50%;
+    conic-gradient(from -42deg, #0000 0deg, #b24bff 18deg, #e58bea 42deg, #b24bff 66deg, #0000 84deg) border-box; }
+/* The sunrise: where the hidden sun is about to come up, a little right of centre. A box holding a true piece of the
+   rim's arc, white-hot, with the glare on it and a dawn above it, turned about the planet's centre. js/planet.js turns
+   it (drag the planet), and sets --rise on the horizon as the page scrolls away: only transforms and opacity change. */
+.sun { --w: min(1080px, 150vw); position: absolute; left: 50%; top: calc((100% - 110px) * var(--rim) - 120px); width: var(--w); height: 240px; margin-left: calc(var(--w) / -2);
+  transform-origin: 50% calc(var(--r) + 120px); rotate: 6deg; will-change: transform; }
+.sun i { position: absolute; display: block; }
+.sun .arc { inset: 0;
+  background:
+    radial-gradient(circle at 50% calc(var(--r) + 120px), #fff0 calc(var(--r) - 2.5px), #fff calc(var(--r) - 1px), #fff calc(var(--r) + 1px), #fff0 calc(var(--r) + 3px)),
+    radial-gradient(circle at 50% calc(var(--r) + 120px), #ff9de600 calc(var(--r) - 12px), #ff9de6b3 var(--r), #ff9de600 calc(var(--r) + 18px));
+  -webkit-mask-image: linear-gradient(90deg, #0000 4%, #000 40%, #000 60%, #0000 96%); mask-image: linear-gradient(90deg, #0000 4%, #000 40%, #000 60%, #0000 96%); }
+.sun .flare { left: 50%; top: 120px; width: calc(var(--d) * .15 + 28px); height: calc(var(--d) * .015 + 28px); translate: -50% -50%; border-radius: 50%; scale: calc(1 + var(--rise, 0) * 1.1); will-change: transform;
   background: radial-gradient(closest-side, #ffffffe0, #ffe1f5a6 16%, #ffc4ee59 38%, #ffc4ee1f 64%, #ffc4ee00); }
+.sun .dawn { left: 50%; top: -150px; width: min(900px, 130vw); height: 270px; translate: -50% 0; opacity: var(--rise, 0); will-change: opacity;
+  background: radial-gradient(50% 100% at 50% 100%, #ffd9f480, #ff9de640 26%, #b24bff24 56%, #8000ff00); }
+.arrival.over-planet { cursor: grab; }
+.arrival.turning { cursor: grabbing; }
 /* A glint on the rim that follows the pointer (js/hero.js sets --a, its angle round the planet). It is a small box
    holding a true piece of the rim's arc, turned about the planet's centre: only a transform ever changes. */
 .glint { --a: 0deg; position: absolute; left: 50%; top: calc((100% - 110px) * var(--rim) - 46px); width: 460px; height: 92px; margin-left: -230px;
@@ -42,7 +55,8 @@
 .glint.run { transition: none; animation: run 1.2s cubic-bezier(.2, .6, .3, 1) both; }
 @keyframes run { from { rotate: var(--from); opacity: 1; } to { rotate: var(--to); opacity: 0; } }
 
-.arrival .copy { position: relative; margin-top: -19svh; padding: 0 var(--edge); width: 100%; will-change: transform, opacity; }
+/* (Nothing in it can be selected: a finger resting on the wordmark is holding it, not choosing text.) */
+.arrival .copy { position: relative; margin-top: -19svh; padding: 0 var(--edge); width: 100%; will-change: transform, opacity; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .arrival .eyebrow i { font-style: normal; }
 /* One formula from a phone to a wide desktop: about 70 px at 390 (real room either side), 232 px at most. */
 .arrival h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(54px, 16vw + 8px, 232px); line-height: .92; letter-spacing: -.035em; margin: .16em 0 .1em; padding-bottom: .06em; font-variation-settings: "opsz" 96;
@@ -54,24 +68,93 @@
 /* Until js/hero.js has decided what to do, the wordmark and the tagline wait; if it never does, they show themselves. */
 .js .arrival:not(.settled):not(.inked) h1, .js .arrival:not(.settled):not(.speak) .said { animation: late .6s 3.2s both; }
 @keyframes late { from { opacity: 0; } }
-.tagline { font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.5vw, 36px); color: var(--soft); letter-spacing: .005em; }
+/* The tagline is part of the logo: the one other line set in the serif. A little heavier than the wordmark, so its hairlines hold at this size. */
+.tagline { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(24px, 2.5vw, 36px); color: var(--soft); letter-spacing: .005em; }
 .tagline em { font-style: italic; }
+/* While the wordmark is held and falling in on itself, everything else on the arrival steps back. */
+.arrival .eyebrow, .arrival .tagline, .arrival .actions, .arrival .opens, .arrival .tilt, .arrival .caught, .arrival .zee { transition: opacity .6s; }
+.arrival.holding :is(.eyebrow, .tagline, .actions, .opens, .tilt, .caught, .zee) { opacity: .28; }
+/* A quiet word about the hold, for a player who has never done it (js/hero.js shows it once the wordmark has arrived). */
+.hint { position: absolute; left: 0; right: 0; top: 100%; margin-top: 28px; padding: 0 var(--edge); font-size: 10.5px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); opacity: 0; transition: opacity 1.4s; pointer-events: none; }
+.hint.show { opacity: .85; }
+.arrival.holding .hint { opacity: 0; transition-duration: .3s; }
 /* The tagline resolving: one letter after another. */
 .said.resolving .l { animation: letter .55s both; animation-delay: calc(var(--i) * 36ms); }
 @keyframes letter { from { opacity: 0; } }
 .actions { margin-top: 34px; display: flex; gap: 26px; justify-content: center; align-items: center; }
 /* The one switch on the arrival: let the phone's tilt move the light. Nothing is asked of the phone until it is pressed. */
 .tilt { position: absolute; right: calc(var(--edge) - 6px); top: max(72px, calc(env(safe-area-inset-top) + 60px)); z-index: 2; min-height: 44px; padding: 0 6px 0 24px; border: 0; background: none; cursor: pointer;
-  font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--faint); transition: color .25s; }
+  font-size: 11px; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; color: var(--dim); transition: color .25s; }
 .tilt::before { content: ""; position: absolute; left: 6px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border: 1px solid currentColor; border-radius: 50%; transition: background .25s, box-shadow .25s; }
 .tilt[aria-pressed="true"] { color: var(--ink); }
 .tilt[aria-pressed="true"]::before { background: var(--ink); box-shadow: 0 0 10px #ffffffb3; }
 .tilt[hidden] { display: none; }
-.opens { position: absolute; left: 0; right: 0; bottom: max(30px, env(safe-area-inset-bottom)); display: grid; gap: 8px; justify-items: center; padding: 0 var(--edge); }
-.opens .when, .opening .when { font-size: 11.5px; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); text-wrap: balance; }
-.opens .left, .opening .left { font-family: var(--serif); font-size: clamp(22px, 2vw, 28px); letter-spacing: -.01em; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; display: flex; gap: .9em; min-height: 1.5em; }
-.opens .left b, .opening .left b { font-weight: 400; display: inline-block; min-width: 1.15em; text-align: right; }
-.opens .left i, .opening .left i { font-family: var(--sans); font-style: normal; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-left: .35em; }
+/* The shooting stars you have caught (js/sky-fx.js): nothing until the first one. */
+.caught { position: absolute; right: var(--edge); top: max(118px, calc(env(safe-area-inset-top) + 106px)); z-index: 2; display: flex; align-items: center; gap: 8px; pointer-events: none;
+  font-size: 11px; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; color: var(--dim); }
+.tilt[hidden] ~ .caught { top: max(84px, calc(env(safe-area-inset-top) + 72px)); }
+.caught[hidden] { display: none; }
+.caught::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 10px #ffffffb3; }
+.caught.golden::before { background: #ffe2a3; box-shadow: 0 0 10px #ffb24d; }
+.caught b { font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+.caught i { font-style: normal; }
+.caught.bump b { animation: bump .55s var(--ease); }
+@keyframes bump { 30% { transform: scale(1.6); } }
+.plus { position: fixed; z-index: 30; margin: -10px 0 0; translate: -50% 0; pointer-events: none; white-space: nowrap; font-family: var(--display); font-weight: 600; font-size: 15px; color: #ffe3f7; text-shadow: 0 0 14px #ff5fd2; animation: plus 1.3s var(--ease) both; }
+.plus.golden { color: #ffe2a3; text-shadow: 0 0 14px #ff9a2e; }
+@keyframes plus { from { opacity: 0; transform: translateY(8px); } 22% { opacity: 1; } to { opacity: 0; transform: translateY(-34px); } }
+/* The constellation: four stars a little brighter than the rest. Each is a place to press, 44 px across. */
+.zee { position: absolute; left: max(var(--edge), 9%); top: max(92px, 13%); width: 88px; height: 80px; z-index: 2; }
+.zee svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.zee line { stroke: #ffe3f7; stroke-width: 1; stroke-linecap: round; opacity: 0; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .6s var(--ease), opacity .4s; }
+.zee line.lit { opacity: .75; stroke-dashoffset: 0; }
+.zee.found line.lit { opacity: .42; }
+.zee [data-star] { position: absolute; left: var(--x); top: var(--y); width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.zee [data-star]::before { content: ""; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px #ffffff80; opacity: .8;
+  transition: transform .3s, box-shadow .3s, opacity .3s; animation: wink 5.2s ease-in-out infinite; animation-delay: calc(var(--n) * -1.3s); }
+.zee [data-star].lit::before { opacity: 1; transform: scale(1.9); box-shadow: 0 0 10px 2px #ffe3f7, 0 0 26px 6px #ff5fd299; animation: none; }
+@media (hover: hover) { .zee [data-star]:hover::before { opacity: 1; transform: scale(1.5); } }
+@keyframes wink { 50% { opacity: .42; } }
+/* Traced: the tagline, written across the sky. It is light over the page and never in the way of a press. */
+.omen { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 0 var(--edge); text-align: center; pointer-events: none;
+  background: radial-gradient(closest-side, #020106 0, #020106f7 42%, #02010600); }
+.omen[hidden] { display: none; }
+.omen .line { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(36px, 7.4vw, 104px); line-height: 1.05; color: #fff; text-shadow: 0 0 30px #ff5fd2b3, 0 0 90px #b24bff; }
+.omen .sub { font-size: 12px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: var(--soft); }
+.omen.show { animation: omen 5.2s both; }
+.omen.show .l { display: inline-block; animation: ignite .9s both; animation-delay: calc(var(--i) * 60ms + 260ms); }
+.omen.show .sub { animation: late 1s 1.9s both; }
+@keyframes omen { 0% { opacity: 0; } 8% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ignite { from { opacity: 0; transform: translateY(.14em); text-shadow: 0 0 40px #fff, 0 0 120px #ff5fd2; } }
+.opens { position: absolute; left: 0; right: 0; bottom: max(46px, calc(env(safe-area-inset-bottom) + 30px)); display: grid; gap: 8px; justify-items: center; padding: 0 var(--edge); }
+.opens > p { position: relative; z-index: 2; pointer-events: none; }
+/* The orbit round the countdown (js/orbit.js): a hairline ring, a moon on it, and a button the size of the ring to spin it. */
+.ring, .orbit { position: absolute; left: 50%; top: 50%; width: min(540px, calc(100vw - 16px)); height: 124px; translate: -50% -50%; border-radius: 50%; }
+.ring { pointer-events: none; }
+.ring i { position: absolute; display: block; }
+.ring .path { inset: 0; border: 1px solid #ffffff26; border-radius: 50%; transition: border-color .8s, box-shadow .8s; }
+.ring .moon, .ring .ghost { left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #fff; will-change: transform, opacity; }
+.ring .moon { box-shadow: 0 0 8px 1px #ffffffcc, 0 0 22px 4px #ff9de680; opacity: 0; }   /* not shown until js/orbit.js has put it on the ring */
+.ring .ghost { background: #ffc4ee; opacity: 0; }
+.orbit { z-index: 1; padding: 0; border: 0; background: none; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.orbit:active { cursor: grabbing; }
+.orbit:focus-visible { outline-offset: 3px; }
+/* Zero: the server is open. */
+.open-line { font-family: var(--display); font-weight: 600; font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -.02em; line-height: 1.15; color: var(--ink); }
+.open-line[hidden] { display: none; }
+.opens[data-state="open"] { gap: 6px; }
+.opens[data-state="open"] .left { order: -1; display: inline-flex; align-items: center; gap: 9px; min-height: 0; font-family: var(--sans); font-size: 11.5px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: #ffe3f7; }
+.opens[data-state="open"] .left::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #ffe3f7; box-shadow: 0 0 10px #ff5fd2, 0 0 22px #b24bff; animation: live 2.4s ease-in-out infinite; }
+.opens[data-state="open"] .when { order: 2; }
+.opens[data-state="open"] .ring .path { border-color: #ff9de68c; box-shadow: 0 0 24px #b24bff59, inset 0 0 24px #b24bff40; }
+@keyframes live { 50% { opacity: .35; } }
+.opens.opening-now .ring .path { animation: flare 2.6s var(--ease) both; }
+.opens.opening-now .open-line { animation: rise 1.2s var(--ease) both; }
+@keyframes flare { 0% { transform: scale(.5); opacity: 0; border-color: #fff; box-shadow: 0 0 70px #ff5fd2, inset 0 0 40px #ff9de6; } 25% { opacity: 1; } }
+.opens .when, .opening .when { font-size: 11.5px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); text-wrap: balance; }
+.opens .left, .opening .left { font-family: var(--display); font-weight: 600; font-size: clamp(21px, 1.9vw, 26px); letter-spacing: -.01em; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; display: flex; gap: .9em; min-height: 1.5em; }
+.opens .left b, .opening .left b { font-weight: 600; display: inline-block; min-width: 1.15em; text-align: right; }
+.opens .left i, .opening .left i { font-style: normal; font-weight: 500; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-left: .35em; }
 .opens .left [hidden], .opening .left [hidden] { display: none; }
 @media (max-width: 700px) {
   .horizon { --rim: .74; }
@@ -83,13 +166,13 @@
 
 /* ---- every section after the arrival ---- */
 .band { position: relative; padding: clamp(70px, 9.6vw, 140px) var(--edge); text-align: center; overflow-x: clip; }
-.band > .display { font-size: clamp(42px, 7vw, 104px); margin: 22px auto 26px; max-width: 13ch; }
-.bosses > .display { max-width: 17ch; font-size: clamp(42px, 6.4vw, 96px); }
+.band > .display { font-size: clamp(38px, 6vw, 88px); margin: 22px auto 26px; max-width: 13ch; }
+.bosses > .display { max-width: 17ch; font-size: clamp(38px, 5.6vw, 84px); }
 .band > .more { margin-top: clamp(26px, 3vw, 40px); }
-.band h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; line-height: 1.05; font-variation-settings: "opsz" 48; }
-.tier { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--soft); }
+.band h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.02em; line-height: 1.12; }
+.tier { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 500; letter-spacing: .28em; text-transform: uppercase; color: var(--soft); }
 .tier::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 10px #ffffffb3; }
-.how { display: block; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+.how { display: block; font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
 .failed { color: var(--dim); padding: 40px 0; }
 .cmd { font-weight: 600; color: var(--ink); white-space: nowrap; }
 /* A relic or crystal named in running text is a link to its Codex entry: a hairline under it, brighter when wanted. */
@@ -101,8 +184,7 @@
 
 /* ---- about: one big statement that lights up as you read down it ---- */
 .about { background: linear-gradient(#020106, #02010600 340px); padding-top: clamp(110px, 14vw, 200px); padding-bottom: clamp(30px, 4vw, 60px); }
-.about .eyebrow { font-weight: 400; }
-.band > .statement { max-width: 19.5em; margin: 30px auto 0; font-size: clamp(29px, 4.1vw, 58px); line-height: 1.14; letter-spacing: -.025em; text-wrap: pretty; }
+.band > .statement { max-width: 20em; margin: 30px auto 0; font-weight: 500; font-size: clamp(26px, 3.6vw, 50px); line-height: 1.2; letter-spacing: -.025em; text-wrap: pretty; }
 .statement.dimmed span { opacity: .2; transition: opacity .25s linear; }
 
 /* ---- relics: a reel, one relic at a time ---- */
@@ -127,7 +209,7 @@
 .lit:has(canvas) { rotate: none; animation: none; }
 .lit:has(canvas) > .halo { opacity: .6; }
 .note { padding: 0 6px; }
-.note h3 { font-size: clamp(30px, 3vw, 44px); margin: 12px 0 10px; }
+.note h3 { font-size: clamp(27px, 2.7vw, 40px); margin: 12px 0 10px; }
 .note p { color: var(--dim); font-size: 16px; }
 .note p.how { margin-top: 14px; }
 .note .more { margin-top: 10px; font-size: 15px; }
@@ -143,7 +225,7 @@
 .reel-index button[aria-current] { color: var(--ink); }
 .reel-index button::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: 8px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform .45s var(--ease); }
 .reel-index button[aria-current]::after { transform: scaleX(1); }
-.rest { margin: clamp(48px, 7vw, 96px) auto 0; font-family: var(--serif); font-style: italic; font-size: clamp(19px, 2vw, 28px); color: #c9c1da; line-height: 1.6; max-width: 30em; }
+.rest { margin: clamp(48px, 7vw, 96px) auto 0; font-size: clamp(17px, 1.5vw, 21px); color: #c9c1da; line-height: 1.7; max-width: 34em; }
 .rest span { color: var(--faint); font-style: normal; margin: 0 .3em; }
 .rest a { white-space: nowrap; text-decoration-color: #ffffff2b; }
 
@@ -152,7 +234,7 @@
 .trio > li { display: flex; flex-direction: column; align-items: center; }
 .trio .art { width: 100%; height: clamp(200px, 22vw, 300px); margin-bottom: 30px; }
 .trio .art.tall { height: clamp(260px, 30vw, 400px); }
-.trio h3 { font-size: clamp(28px, 2.6vw, 38px); margin: 12px 0 10px; }
+.trio h3 { font-size: clamp(25px, 2.3vw, 33px); margin: 12px 0 10px; }
 .trio p { color: var(--dim); font-size: 16px; max-width: 22em; text-wrap: pretty; }
 .boss .art { cursor: pointer; }
 .boss .told { display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1; }
@@ -197,7 +279,7 @@
 .shelf[data-tier="common"] .group:not([data-group="common"]) .row, .shelf[data-tier="rare"] .group:not([data-group="rare"]) .row,
 .shelf[data-tier="epic"] .group:not([data-group="epic"]) .row, .shelf[data-tier="santa"] .group:not([data-group="santa"]) .row { opacity: .3; }
 .readout { max-width: 34em; margin: clamp(30px, 4vw, 50px) auto 0; }
-.readout h3 { font-size: clamp(30px, 3.4vw, 46px); margin: 12px 0 10px; text-wrap: balance; }
+.readout h3 { font-size: clamp(27px, 3vw, 40px); margin: 12px 0 10px; text-wrap: balance; }
 .readout p { color: var(--dim); text-wrap: pretty; }
 .readout .effect { margin-top: 12px; font-size: 15px; color: var(--faint); }
 .readout .more { margin-top: 10px; font-size: 15px; }
@@ -208,8 +290,8 @@
 .place { display: flex; flex-direction: column; align-items: center; }
 .place .art { width: 100%; aspect-ratio: 1.75; margin-bottom: 28px; }
 .place .art.words { border: 1px solid var(--line); border-radius: 50%; }
-.place .art.words span { font-family: var(--serif); font-style: italic; font-size: clamp(34px, 4vw, 56px); letter-spacing: -.02em; line-height: 1; font-variation-settings: "opsz" 96; background: linear-gradient(#fff 20%, #cfc3ea 80%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .1em .08em; }
-.place h3 { font-size: clamp(26px, 2.4vw, 34px); margin-top: 10px; text-wrap: balance; }
+.place .art.words span { font-family: var(--display); font-weight: 600; font-size: clamp(30px, 3.4vw, 48px); letter-spacing: -.03em; line-height: 1.05; background: linear-gradient(#fff 20%, #cfc3ea 80%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .1em .08em; }
+.place h3 { font-size: clamp(23px, 2.1vw, 30px); margin-top: 10px; text-wrap: balance; }
 .place p { margin-top: 10px; color: var(--dim); font-size: 16px; max-width: 24em; text-wrap: pretty; }
 /* A view leans towards the pointer or the finger on it (js/home.js sets --tx and --ty, each from -1 to 1), and its
    light slides the other way. */
@@ -226,7 +308,7 @@
 /* ---- the server, in five figures ---- */
 .figures { max-width: 1240px; margin: clamp(40px, 5vw, 76px) auto 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 44px clamp(18px, 2.6vw, 40px); }
 .figures li { border-top: 1px solid var(--line); padding-top: 26px; text-align: left; }
-.figures .figure { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(50px, 5.6vw, 84px); line-height: .95; letter-spacing: -.03em; font-variant-numeric: lining-nums; font-variation-settings: "opsz" 96; margin-bottom: 12px; }
+.figures .figure { display: block; font-family: var(--display); font-weight: 600; font-size: clamp(44px, 4.8vw, 72px); line-height: 1; letter-spacing: -.04em; font-variant-numeric: lining-nums tabular-nums; margin-bottom: 12px; }
 .figures p { margin-top: 12px; color: var(--dim); font-size: 15px; text-wrap: pretty; }
 
 /* ---- join: the checklist the whole page leads to ---- */
@@ -237,14 +319,14 @@
 .track span { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform .9s var(--ease); background: linear-gradient(90deg, #8000ff, #ff5fd2 62%, #ffe3f7); }
 .track::after { content: ""; position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); width: 70px; height: 22px; margin: -11px 0 0 -35px; opacity: min(1, calc(var(--p, 0) * 12)); transition: left .9s var(--ease), opacity .4s;
   background: radial-gradient(closest-side, #fff, #ffd9f4cc 14%, #ff9de64d 42%, #ff9de600); }
-.tally { margin-top: 14px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+.tally { margin-top: 14px; font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
 .steps { max-width: 860px; margin: 22px auto 0; text-align: left; }
 .steps > li { display: grid; grid-template-columns: clamp(50px, 9vw, 110px) minmax(0, 1fr); gap: 0 clamp(8px, 2vw, 26px); padding: clamp(28px, 3.4vw, 42px) 0; border-top: 1px solid var(--line); }
 .steps > li:first-child { border-top-color: #0000; }
 .steps > li:last-child { border-bottom: 1px solid var(--line); }
-.steps .n { font-family: var(--serif); font-size: clamp(48px, 6.4vw, 80px); line-height: .82; letter-spacing: -.03em; color: var(--faint); font-variant-numeric: lining-nums; font-variation-settings: "opsz" 96; transition: color .5s, text-shadow .5s; }
+.steps .n { font-family: var(--display); font-weight: 600; font-size: clamp(40px, 5.4vw, 68px); line-height: .9; letter-spacing: -.04em; color: var(--faint); font-variant-numeric: lining-nums tabular-nums; transition: color .5s, text-shadow .5s; }
 .steps .head { display: flex; align-items: flex-start; gap: 12px; }
-.steps h3 { flex: 1; font-size: clamp(27px, 3vw, 38px); text-wrap: balance; }
+.steps h3 { flex: 1; font-size: clamp(24px, 2.6vw, 33px); text-wrap: balance; }
 /* The tick: a ring that fills. Its numeral lights up with it. */
 .tick { position: relative; flex: none; width: 44px; height: 44px; margin: -5px -8px 0 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
 .tick::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid #ffffff5c; transition: background .3s, border-color .3s, box-shadow .4s, transform .4s var(--ease); }
@@ -257,13 +339,13 @@
 .steps .body { transition: opacity .5s; }
 .steps > li.done .body { opacity: .56; }
 .steps > li.done:hover .body, .steps > li.done:focus-within .body { opacity: 1; }
-/* The serif's 1 is a plain stroke, and "1.21.11" set in it reads as a row of bars: the version number is set in the text face. */
-.steps h3 [data-version] { font-family: var(--sans); font-weight: 400; font-size: .86em; letter-spacing: -.01em; font-variant-numeric: lining-nums; }
+/* The version number keeps together and its figures line up. */
+.steps h3 [data-version] { white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .steps p { margin-top: 12px; color: var(--dim); max-width: 36em; text-wrap: pretty; }
 .steps .links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; }
 .steps .links .more { font-size: 15px; }
 .address { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 18px; }
-.address code { font-family: var(--serif); font-size: clamp(27px, 5vw, 54px); line-height: 1.1; letter-spacing: -.02em; font-variation-settings: "opsz" 96; -webkit-user-select: all; user-select: all; cursor: text; overflow-wrap: anywhere; }
+.address code { font-family: var(--display); font-weight: 600; font-size: clamp(25px, 4.4vw, 46px); line-height: 1.15; letter-spacing: -.025em; -webkit-user-select: all; user-select: all; cursor: text; overflow-wrap: anywhere; }
 .copy-status { min-height: 1.5em; margin-top: 10px; font-size: 15px; color: var(--soft); }
 .btn.ghost { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px #ffffff52; margin-top: 6px; }
 .btn.ghost:hover { background: var(--ink); color: #0b0714; }
@@ -274,8 +356,8 @@
 /* All six ticked: the welcome. */
 .welcome { max-width: 860px; margin: clamp(56px, 8vw, 110px) auto 0; text-align: center; }
 .welcome[hidden] { display: none; }
-.welcome .display { font-size: clamp(40px, 6.6vw, 92px); margin: 22px auto 34px; outline: none; }
-.welcome .display i { display: block; }
+.welcome .display { font-size: clamp(36px, 5.6vw, 78px); margin: 22px auto 34px; outline: none; }
+.welcome .display i { display: block; color: var(--soft); }
 .welcome .address { justify-content: center; margin-top: 0; }
 .welcome .copy-status { text-align: center; }
 .opening { margin-top: 18px; display: grid; gap: 8px; justify-items: center; }
@@ -285,7 +367,7 @@
 @keyframes rise { from { opacity: 0; transform: translateY(26px); } }
 .modpack { max-width: 860px; margin: clamp(46px, 6vw, 80px) auto 0; padding: clamp(28px, 4vw, 46px); border: 1px solid var(--line); border-radius: 26px; text-align: left; }
 .modpack .soon { display: inline-block; font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--soft); border: 1px solid #ffffff3d; border-radius: 999px; padding: 6px 14px; }
-.modpack h3 { font-size: clamp(27px, 3vw, 38px); margin: 18px 0 10px; }
+.modpack h3 { font-size: clamp(24px, 2.6vw, 33px); margin: 18px 0 10px; }
 .modpack h3 + p { color: var(--dim); max-width: 36em; }
 .modpack .more { margin-top: 10px; font-size: 15px; }
 
@@ -320,35 +402,38 @@ html[data-duo="outer"] .horizon { --rim: .77; }
 html[data-duo="outer"] .arrival .copy { margin-top: -17svh; }
 html[data-duo="outer"] .arrival h1 { font-size: 88px; margin: .12em 0 .06em; }
 html[data-duo="outer"] .actions { margin-top: 22px; }
-html[data-duo="outer"] .opens { bottom: max(18px, env(safe-area-inset-bottom)); gap: 4px; }
+html[data-duo="outer"] .opens { bottom: max(34px, calc(env(safe-area-inset-bottom) + 20px)); gap: 4px; }
+html[data-duo="outer"] .ring, html[data-duo="outer"] .orbit { height: 104px; }
+html[data-duo="outer"] .hint { margin-top: 16px; }
+html[data-duo="outer"] .zee { top: 75px; }
 html[data-duo="outer"] .band { padding-block: 66px; }
-html[data-duo="outer"] .band > .display { font-size: 50px; margin: 16px auto 20px; }
+html[data-duo="outer"] .band > .display { font-size: 44px; margin: 16px auto 20px; }
 html[data-duo="outer"] .about { padding-top: 96px; }
-html[data-duo="outer"] .band > .statement { font-size: 31px; }
+html[data-duo="outer"] .band > .statement { font-size: 27px; }
 /* A relic and its name fit the short screen together: the art sits beside the words, not above them. */
 html[data-duo="outer"] .slide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 18px; text-align: left; align-items: center; }
 html[data-duo="outer"] .slide .art { order: 0; grid-row: 1 / span 2; margin: 0; }
 html[data-duo="outer"] .slide .note, html[data-duo="outer"] .slide .note.right { text-align: left; margin-top: 0; padding: 0; }
 html[data-duo="outer"] .slide .note { align-self: end; }
 html[data-duo="outer"] .slide .note.right { align-self: start; margin-top: 18px; }
-html[data-duo="outer"] .note h3 { font-size: 27px; margin: 8px 0 6px; }
+html[data-duo="outer"] .note h3 { font-size: 25px; margin: 8px 0 6px; }
 html[data-duo="outer"] .note p { font-size: 15px; }
 /* Bosses the same way: the boss on the left, what it is and what it keeps on the right. */
 html[data-duo="outer"] .trio { max-width: none; gap: 56px 0; margin-top: 44px; }
 html[data-duo="outer"] .boss { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 0 18px; align-items: center; }
 html[data-duo="outer"] .boss .art { height: 290px; margin: 0; }
 html[data-duo="outer"] .boss .told { align-items: flex-start; text-align: left; }
-html[data-duo="outer"] .boss h3 { font-size: 29px; }
+html[data-duo="outer"] .boss h3 { font-size: 26px; }
 html[data-duo="outer"] .boss p { font-size: 15px; }
 html[data-duo="outer"] .loot li { min-width: 70px; }
 html[data-duo="outer"] .atlas { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; gap: 44px 20px; }
 html[data-duo="outer"] .place .art { margin-bottom: 16px; }
-html[data-duo="outer"] .place h3 { font-size: 23px; }
+html[data-duo="outer"] .place h3 { font-size: 21px; }
 html[data-duo="outer"] .place p { font-size: 14.5px; }
 html[data-duo="outer"] .figures li:first-child { grid-column: auto; }
-html[data-duo="outer"] .figures .figure { font-size: 54px; }
+html[data-duo="outer"] .figures .figure { font-size: 48px; }
 html[data-duo="outer"] .steps > li { grid-template-columns: 54px minmax(0, 1fr); padding: 24px 0; }
-html[data-duo="outer"] .steps .n { font-size: 48px; }
+html[data-duo="outer"] .steps .n { font-size: 42px; }
 
 /* ==== a folding phone, open: the inner screen (about 626 by 890) with a hinge down the middle. ====
    Every section is two panes, one each side of the hinge, like an open book. --gap is the gutter the hinge runs
@@ -358,26 +443,34 @@ html[data-duo="inner"] { --edge: 20px; --gap: calc(44px + var(--seam, 0px)); }
 html[data-duo="inner"] .horizon { --rim: .69; }
 html[data-duo="inner"] .arrival .copy { margin-top: -20svh; }
 /* The wordmark is split by the hinge: Zero on the left of it, Craft on the right, and so is every line under it. */
-html[data-duo="inner"] .arrival .eyebrow, html[data-duo="inner"] .arrival h1, html[data-duo="inner"] .said, html[data-duo="inner"] .actions, html[data-duo="inner"] .opens { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); }
+html[data-duo="inner"] .arrival .eyebrow, html[data-duo="inner"] .arrival h1, html[data-duo="inner"] .said, html[data-duo="inner"] .actions, html[data-duo="inner"] .hint, html[data-duo="inner"] .opens, html[data-duo="inner"] .omen .line, html[data-duo="inner"] .omen .sub { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); }
 html[data-duo="inner"] .arrival .eyebrow i { display: none; }
-html[data-duo="inner"] .arrival .eyebrow > :first-child, html[data-duo="inner"] .arrival h1 > :first-child, html[data-duo="inner"] .said > :first-child { text-align: right; }
-html[data-duo="inner"] .arrival .eyebrow > :last-child, html[data-duo="inner"] .arrival h1 > :last-child, html[data-duo="inner"] .said > :last-child { text-align: left; }
+html[data-duo="inner"] :is(.arrival .eyebrow, .arrival h1, .said, .hint, .omen .line, .omen .sub) > :first-child { text-align: right; }
+html[data-duo="inner"] :is(.arrival .eyebrow, .arrival h1, .said, .hint, .omen .line, .omen .sub) > :last-child { text-align: left; }
+html[data-duo="inner"] .omen { justify-content: stretch; justify-items: stretch; }
+html[data-duo="inner"] .omen .line { font-size: 46px; }
 html[data-duo="inner"] .arrival h1 { font-size: 112px; }
 html[data-duo="inner"] .tagline { font-size: 27px; }
 html[data-duo="inner"] .actions .btn { justify-self: end; }
 html[data-duo="inner"] .actions .more { justify-self: start; }
 html[data-duo="inner"] .opens { align-items: center; justify-items: stretch; }
 html[data-duo="inner"] .opens .when { text-align: right; }
-html[data-duo="inner"] .opens .left { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; gap: 0 1em; font-size: 22px; }
+html[data-duo="inner"] .opens .left { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; gap: 0 1em; font-size: 20px; }
+/* The ring crosses the hinge (it is only light); the button that spins it is the half of it on the right. */
+html[data-duo="inner"] .ring { width: calc(100% - 20px); height: 132px; }
+html[data-duo="inner"] .orbit { left: calc(50% + var(--gap) / 2); width: calc(50% - var(--gap) / 2 - 10px); height: 132px; translate: 0 -50%; border-radius: 0 66px 66px 0; }
+html[data-duo="inner"] .opens[data-state="open"] .left { grid-column: 1; grid-row: 1; justify-self: end; display: inline-flex; font-size: 11.5px; }
+html[data-duo="inner"] .opens[data-state="open"] .when { grid-column: 1; grid-row: 2; }
+html[data-duo="inner"] .opens[data-state="open"] .open-line { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: left; font-size: 24px; }
 
 html[data-duo="inner"] .band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); align-items: start; text-align: left; padding-block: 84px; }
 html[data-duo="inner"] .band > * { grid-column: 1 / -1; }   /* unless told otherwise a thing spans both panes, and keeps the gutter clear itself */
 html[data-duo="inner"] .band > .eyebrow { grid-column: 1; }
-html[data-duo="inner"] .band > .display { grid-column: 1; max-width: none; margin: 16px 0 0; font-size: 42px; }
+html[data-duo="inner"] .band > .display { grid-column: 1; max-width: none; margin: 16px 0 0; font-size: 38px; }
 html[data-duo="inner"] .band > .lede { grid-column: 2; grid-row: 2; align-self: end; max-width: none; margin: 0; font-size: 16px; }
 html[data-duo="inner"] .band > .more { margin-top: 26px; }
 html[data-duo="inner"] .about { padding-top: 96px; }
-html[data-duo="inner"] .band > .statement { max-width: none; margin: 26px 0 0; columns: 2; column-gap: var(--gap); font-size: 27px; }
+html[data-duo="inner"] .band > .statement { max-width: none; margin: 26px 0 0; columns: 2; column-gap: var(--gap); font-size: 23px; }
 /* relics: the model on one pane, its words on the other */
 html[data-duo="inner"] .showcase { margin: -30px calc(var(--edge) * -1) 0; }
 html[data-duo="inner"] .slide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); padding: 0 var(--edge); text-align: left; align-items: center; }
@@ -385,13 +478,13 @@ html[data-duo="inner"] .slide .art { order: 0; grid-row: 1 / span 2; margin: 0; 
 html[data-duo="inner"] .slide .note, html[data-duo="inner"] .slide .note.right { text-align: left; margin-top: 0; padding: 0; }
 html[data-duo="inner"] .slide .note { align-self: end; }
 html[data-duo="inner"] .slide .note.right { align-self: start; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
-html[data-duo="inner"] .note h3 { font-size: 32px; }
+html[data-duo="inner"] .note h3 { font-size: 28px; }
 html[data-duo="inner"] .reel-nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); }
 html[data-duo="inner"] .reel-nav .arrow { grid-row: 1; grid-column: 1; justify-self: end; }
 html[data-duo="inner"] .reel-nav [data-prev] { margin-right: 58px; }
 html[data-duo="inner"] .reel-index { grid-row: 1; grid-column: 2; justify-content: flex-start; margin-left: -9px; }
 html[data-duo="inner"] .slide:first-child .lit { scale: .9; }   /* it is tilted: its corners stay off the hinge */
-html[data-duo="inner"] .rest { grid-column: 1; margin: 56px 0 0; max-width: none; font-size: 19px; }
+html[data-duo="inner"] .rest { grid-column: 1; margin: 56px 0 0; max-width: none; font-size: 16px; }
 html[data-duo="inner"] .relics > .more { grid-column: 2; align-self: end; justify-self: start; }
 /* crystals: the shelf on the left, the one you chose on the right */
 html[data-duo="inner"] .shelf { grid-column: 1; display: grid; gap: 14px; justify-items: start; margin: 34px 0 0; }
@@ -400,22 +493,22 @@ html[data-duo="inner"] .shelf button.tier { padding: 0; }
 html[data-duo="inner"] .shelf .row { justify-content: flex-start; margin-left: -8px; }
 html[data-duo="inner"] .shelf .row button { width: 62px; }
 html[data-duo="inner"] .readout { grid-column: 2; position: sticky; top: 96px; margin: 34px 0 0; max-width: none; }
-html[data-duo="inner"] .readout h3 { font-size: 32px; }
+html[data-duo="inner"] .readout h3 { font-size: 28px; }
 html[data-duo="inner"] .crystals > .more { grid-column: 2; }
 /* bosses: the boss on the left, what it is and what it keeps on the right */
 html[data-duo="inner"] .trio { max-width: none; grid-template-columns: minmax(0, 1fr); gap: 76px 0; margin: 50px 0 0; }
 html[data-duo="inner"] .boss { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); align-items: center; }
 html[data-duo="inner"] .boss .art { height: 350px; margin: 0; }
 html[data-duo="inner"] .boss .told { align-items: flex-start; text-align: left; }
-html[data-duo="inner"] .boss h3 { font-size: 32px; }
+html[data-duo="inner"] .boss h3 { font-size: 28px; }
 html[data-duo="inner"] .loot li { min-width: 78px; }
 /* places and the server's figures: one to a pane */
 html[data-duo="inner"] .atlas, html[data-duo="inner"] .figures { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px var(--gap); margin: 46px 0 0; }
 html[data-duo="inner"] .place { align-items: flex-start; text-align: left; }
 html[data-duo="inner"] .place .art { margin-bottom: 18px; }
-html[data-duo="inner"] .place h3 { font-size: 26px; }
+html[data-duo="inner"] .place h3 { font-size: 23px; }
 html[data-duo="inner"] .figures li:first-child { grid-column: auto; }
-html[data-duo="inner"] .figures .figure { font-size: 60px; }
+html[data-duo="inner"] .figures .figure { font-size: 52px; }
 html[data-duo="inner"] .warps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); align-items: end; max-width: none; margin: 56px 0 0; }
 html[data-duo="inner"] .warps .more { justify-self: start; margin: 0; }
 html[data-duo="inner"] .server > .more { grid-column: 1; }
@@ -425,8 +518,8 @@ html[data-duo="inner"] .progress { grid-column: 2; grid-row: 2; align-self: end;
 html[data-duo="inner"] .steps { grid-column: 1; position: relative; max-width: none; margin: 34px 0 0; }
 html[data-duo="inner"] .steps > li { grid-template-columns: 38px minmax(0, 1fr); gap: 0 6px; padding: 15px 0; }
 html[data-duo="inner"] .steps > li[data-reveal] { transform: none; }   /* a moving step would carry its detail with it */
-html[data-duo="inner"] .steps .n { font-size: 34px; line-height: .95; }
-html[data-duo="inner"] .steps h3 { font-size: 21px; line-height: 1.2; padding: 5px 0; color: var(--dim); cursor: pointer; transition: color .25s; }
+html[data-duo="inner"] .steps .n { font-size: 30px; line-height: 1.05; }
+html[data-duo="inner"] .steps h3 { font-size: 19px; line-height: 1.25; padding: 5px 0; color: var(--dim); cursor: pointer; transition: color .25s; }
 html[data-duo="inner"] .steps > li.current h3 { color: var(--ink); }
 html[data-duo="inner"] .steps > li.current .n { color: var(--ink); }
 html[data-duo="inner"] .steps > li.current.done .n { color: #ffe3f7; }
@@ -435,11 +528,11 @@ html[data-duo="inner"] .steps .body { display: none; }
 html[data-duo="inner"] .steps > li.current .body, html[data-duo="inner"] .steps.measuring .body { display: block; position: absolute; left: calc(100% + var(--gap)); top: 15px; width: 100%; opacity: 1; }
 html[data-duo="inner"] .steps.measuring .body { visibility: hidden; }
 html[data-duo="inner"] .steps > li.current .body > :first-child { margin-top: 0; }
-html[data-duo="inner"] .address code { font-size: 28px; }
+html[data-duo="inner"] .address code { font-size: 25px; }
 html[data-duo="inner"] .welcome:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); align-items: center; text-align: left; max-width: none; margin: 70px 0 0; }
 html[data-duo="inner"] .welcome > * { grid-column: 2; }
 html[data-duo="inner"] .welcome > .eyebrow { grid-column: 1; grid-row: 1; }
-html[data-duo="inner"] .welcome > .display { grid-column: 1; grid-row: 2 / span 3; align-self: start; font-size: 44px; margin: 16px 0 0; }
+html[data-duo="inner"] .welcome > .display { grid-column: 1; grid-row: 2 / span 3; align-self: start; font-size: 38px; margin: 16px 0 0; }
 html[data-duo="inner"] .welcome .address { justify-content: flex-start; grid-row: 2; }
 html[data-duo="inner"] .welcome .copy-status { text-align: left; }
 html[data-duo="inner"] .welcome .opening { margin-top: 22px; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Field guide · ZeroCraft</title>
-<meta name="description" content="The ZeroCraft Field guide: every command a player can use, the three resource packs, voice chat and the rules.">
+<meta name="description" content="The ZeroCraft Field guide: every command a player can use (try them in a practice chat), the three resource packs, voice chat and the rules.">
 <meta name="theme-color" content="#020106">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
@@ -55,7 +55,21 @@
       <section class="part" id="commands" aria-labelledby="commands-h">
         <p class="eyebrow">Commands</p>
         <h2 class="display" id="commands-h">It all starts with a slash.</h2>
-        <p class="lede">Open chat in game and type any of these <span data-count="commands">commands</span>. Tap one here to copy it, then paste it in.</p>
+        <p class="lede">Open chat in game and type any of these <span data-count="commands">commands</span>. Try one here first, or tap one in the list to copy it.</p>
+        <!-- A practice chat: type a command as you would in game and see what it does. Nothing is sent anywhere.
+             It never changes height (the replies scroll inside it), so the page holds still under a phone's keyboard. -->
+        <div class="chat" data-chat>
+          <p class="chat-cap"><span class="how">Practice chat</span><span>Nothing here is sent to the server.</span></p>
+          <div class="chat-log" role="log" aria-label="What each command does in game" tabindex="0" data-chat-log>
+            <p class="chat-empty" data-chat-empty>Type a command below, or tap one, and see what it does in game.</p>
+          </div>
+          <ul class="chat-list" id="chat-list" role="listbox" aria-label="Commands that match" data-chat-list></ul>
+          <form class="chat-bar" action="#commands" data-chat-form>
+            <label class="sr" for="chat">Type a command to see what it does</label>
+            <input id="chat" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="chat-list" placeholder="Try /warp" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="80" data-chat-input>
+            <button class="chat-send" type="submit"><span class="sr">Send</span><i aria-hidden="true"></i></button>
+          </form>
+        </div>
         <div class="still" data-teleport-note>
           <b class="figure" aria-hidden="true">5</b>
           <p><span class="how">Seconds, standing still</span> Every teleport makes you stand still for 5 seconds first. Use a command that moves you, like <b class="cmd">/spawn</b>, <b class="cmd">/home</b>, <b class="cmd">/warp</b> or <b class="cmd">/tpa</b>, then stay where you are until the count ends.</p>
@@ -74,6 +88,12 @@
         <p class="eyebrow">Resource packs</p>
         <h2 class="display" id="packs-h">One look, three ways to run it.</h2>
         <p class="lede">When you join, the loading screen asks to download the server's resource pack. Say yes: it is required. It comes in three versions, and you can switch whenever you like with <b class="cmd">/packs</b>.</p>
+        <!-- Which pack is for me? Two or three taps, and it lands on the pack (js/guide.js fills it). -->
+        <div class="pick" role="group" aria-labelledby="pick-h" data-pick>
+          <p class="how" id="pick-h">Which pack is for me?</p>
+          <div class="pick-stack" data-pick-stack></div>
+          <p class="sr" role="status" data-pick-say></p>
+        </div>
         <div class="packs" data-packs></div>
       </section>
 
