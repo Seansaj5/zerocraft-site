@@ -2,9 +2,11 @@
 // an index you can filter, open, compare, or leave to chance.
 //
 // The address says what is open: codex.html#krampus-chain opens that entry, codex.html#compare=stormbell,yeti-hammer
-// puts two side by side, and anything else after the # (a mistyped id, or something the site does not show) is simply
-// the index. Opening from the index adds one step to the browser's history, so Back closes; moving between entries
-// while one is open replaces that step, so Back still closes rather than walking back through everything you looked at.
+// puts two side by side, codex.html#steel-balls/recipe opens the panel that shows how a thing is got (its recipe, or
+// the boss, the shop or the present it comes from) over its entry, and anything else after the # (a mistyped id, or
+// something the site does not show) is simply the index. Opening from the index adds one step to the browser's
+// history, so Back closes; moving between entries while one is open replaces that step, so Back still closes rather
+// than walking back through everything you looked at. The panel is one more step, so Back puts it away.
 //
 // The page lays itself out three ways (css/codex.css): "page" on a desktop, "sheet" on a phone, "split" on an open
 // foldable, where the index stays in the left half and the entry lives in the right. Which one is decided here, from
@@ -15,7 +17,11 @@
 //   - every card answers the pointer or the finger with a rim of light in its tier's colour;
 //   - "Roll the void" spins through the relics, lands on one, and opens it;
 //   - "Compare two" (here, or from an open entry) puts two relics or two crystals side by side, both turning;
-//   - an open entry's model can be spun, pinched, lit and put back (js/model-viewer.js), and a boss can be enraged.
+//   - an open entry's model can be spun, pinched, lit and put back (js/model-viewer.js), and a boss can be enraged;
+//   - how a thing is got is a show (js/craft.js): a relic's or a crystal's card in the index, or "How to get it" in its
+//     entry, brings up a panel that grows out of what was pressed, and the thing is made, or won, in front of you. The
+//     panel's "Everything about it" goes on to the entry. (A boss's card opens its entry itself.)
+import { createCraft } from './craft.js';
 import { canTilt, mountModels, tiltModels, untiltModels } from './model-viewer.js';
 import { mountNav } from './nav.js';
 import { mountSpace } from './space.js';
@@ -32,7 +38,7 @@ const OBTAIN = { boss: 'Won from a boss', 'rare-drop': 'A rare drop', recipe: 'C
 const HEADS = { krampus: { rage: true }, 'ice-queen': {}, abominable: { rage: true } };
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const EASE = 'cubic-bezier(.2, .7, .2, 1)';
-const COMPARE = 'compare=';
+const COMPARE = 'compare=', RECIPE = '/recipe';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -76,6 +82,7 @@ const detail = $('[data-detail]'), sheet = $('[data-sheet]'), bar = $('[data-bar
 const stage = $('[data-stage]'), words = $('[data-words]'), hint = $('[data-hint]'), where = $('[data-where]');
 const stageBox = stage.closest('.stage'), stageSay = $('[data-stage-say]');
 const rageButton = $('[data-rage]'), tiltButton = $('[data-tilt]'), resetButton = $('[data-view-reset]');
+const craftBox = $('[data-craft]');
 const fallback = el('div', { class: 'fallback art' });
 stage.append(fallback);
 
@@ -85,6 +92,8 @@ let pair = null;               // the two entries being compared, or null
 let mode = '';                 // page, sheet or split
 let filter = { kind: 'all', tier: 'all' };
 let closing = 0, swapping = 0, turned = false, opener = null, sky = null;
+let craft = null;              // the panel that shows how a thing is got (js/craft.js), once the data is here
+const crafting = () => !!craft?.isOpen();
 
 // ---- which layout ------------------------------------------------------------------------------------------------
 
@@ -119,9 +128,15 @@ function setModal(on) {
   if (on === root.hasAttribute('data-modal')) { dress(); return; }
   if (on) root.style.setProperty('--oy', `${Math.round(window.scrollY + window.innerHeight / 2)}px`);
   root.toggleAttribute('data-modal', on);
-  for (const node of [main, $('.nav'), $('.skip'), $('.foot')]) if (node) node.inert = on;
-  root.style.overflow = on ? 'hidden' : '';
+  reach();
   dress();
+}
+/** What can be reached just now: nothing under whatever covers the page, and nothing at all under the recipe panel but the panel. */
+function reach() {
+  const covered = root.hasAttribute('data-modal'), under = root.hasAttribute('data-crafting');
+  for (const node of [main, $('.nav'), $('.skip'), $('.foot')]) if (node) node.inert = covered || under;
+  for (const node of [detail, $('[data-compare]'), $('[data-roll]')]) node.inert = under;
+  root.style.overflow = covered || under ? 'hidden' : '';
 }
 /** Covering the page the entry is a dialog; beside the index (the split layout) it is just a part of the page. */
 function dress() {
@@ -310,7 +325,10 @@ preview.addEventListener('modelstate', (e) => { if (armed && preview.parentNode 
 
 // ---- the address ---------------------------------------------------------------------------------------------------
 
-/** What the address asks for: { entry }, { pair: [a, b] } (two relics or two crystals, not the same one twice), or null. */
+/**
+ * What the address asks for: { entry }, { entry, recipe: true } (the panel that shows how it is got), { pair: [a, b] }
+ * (two relics or two crystals, not the same one twice), or null.
+ */
 function asked() {
   let text = '';
   try { text = decodeURIComponent(location.hash.slice(1)); } catch { /* not an address we made */ }
@@ -318,18 +336,31 @@ function asked() {
     const ids = text.slice(COMPARE.length).split(','), [a, b] = ids.map((id) => byId.get(id));
     return ids.length === 2 && comparable(a, b) ? { pair: [a, b] } : null;
   }
-  const entry = byId.get(text);
-  return entry ? { entry } : null;
+  const recipe = text.endsWith(RECIPE), entry = byId.get(recipe ? text.slice(0, -RECIPE.length) : text);
+  if (!entry || (recipe && !craft?.has(entry))) return null;
+  return recipe ? { entry, recipe: true } : { entry };
 }
 const comparable = (a, b) => !!a && !!b && a !== b && a.kind === b.kind && a.kind !== 'boss';
 
 /** Makes the page match the address. */
 function sync() {
+  // Going on from the panel to another entry: the step that was under the panel becomes that entry's (see onward).
+  const came = !!onwardTo;
+  if (onwardTo) { const entry = onwardTo; onwardTo = null; history.replaceState(history.state, '', `#${entry.id}`); }
   const want = asked();
   if (rolling) endRoll();
-  if (want?.pair) { hide({ instant: true, quiet: true }); showPair(want.pair); return; }
+  if (want?.pair) { unforge({ quiet: true }); hide({ instant: true, quiet: true }); showPair(want.pair); return; }
   hidePair({ quiet: !!want });
-  if (want) show(want.entry);
+  if (want?.recipe) {
+    // What lies under the panel: whatever it was opened over (its step of history remembers), or, arriving on the
+    // address from somewhere else, the thing's own entry.
+    const beneath = history.state?.craft ? byId.get(history.state.under) ?? null : want.entry;
+    if (beneath) show(beneath); else hide({ instant: true, quiet: true });
+    if (craft.current() !== want.entry) reveal(want.entry);
+    return;
+  }
+  unforge();
+  if (want) { show(want.entry); if (came) settle(); }
   else {
     // Something else after the #: not ours. Tidy it away and show the index.
     if (location.hash.length > 1) history.replaceState(history.state, '', location.pathname + location.search);
@@ -350,6 +381,67 @@ function go(entry, options) {
   address(`#${entry.id}`);
   hidePair({ quiet: true });
   show(entry, options);
+}
+
+// ---- how a thing is got: the recipe panel (js/craft.js) --------------------------------------------------------------
+// The panel lies over whatever it was opened from: the index (from a card) or an open entry (from its
+// "How to get it"). Opening it is one more step of history, so Back puts it away; while it is open, going from a relic
+// to the recipe of one of its crystals changes that same step.
+
+let onwardTo = null;   // the entry to show once the panel's step of history has been stepped back over
+
+/** Shows the panel on `entry` (growing out of `from`), over whatever is open. The address is somebody else's business. */
+function reveal(entry, { from = null, back = false } = {}) {
+  if (!crafting()) { rest(); unshine(); }
+  root.toggleAttribute('data-crafting', true);
+  reach();
+  craft.open(entry, { from, beneath: open, back });
+}
+
+/** Puts the panel away, and the focus back where it came from (or, failing that, on what the panel was about). */
+function unforge({ instant = false, quiet = false } = {}) {
+  if (!crafting()) return;
+  const was = craft.current();
+  root.removeAttribute('data-crafting');
+  reach();
+  const back = craft.close({ instant, quiet });
+  if (quiet || (back?.isConnected && back.getClientRects().length && back !== detail && back !== document.body)) return;
+  (open ? $('.tile', words) ?? detail : cards.get(was?.id))?.focus({ preventScroll: true });
+}
+
+/** Opens the panel and says so in the address: one more step of history, or the same step when the panel only changes what it shows. */
+function forge(entry, { from = null, back = false } = {}) {
+  if (!craft?.has(entry)) return;
+  const hash = `#${entry.id}${RECIPE}`;
+  if (crafting()) history.replaceState(history.state, '', hash);
+  else history.pushState({ codex: true, craft: true, under: open?.id ?? null }, '', hash);
+  reveal(entry, { from, back });
+}
+
+/** The panel's own way out (its cross, Escape, a pull downwards): back a step if opening it made one, or the address put right if not. */
+function leave({ instant = false } = {}) {
+  if (!crafting()) return;
+  const stepBack = !!history.state?.craft;
+  if (!stepBack) history.replaceState(history.state, '', open ? `#${open.id}` : location.pathname + location.search);
+  unforge({ instant });
+  if (stepBack) history.back();
+}
+
+/** From the panel on to an entry: the thing's own, or the boss that keeps it. The panel's step of history is not kept. */
+function onward(entry) {
+  if (open === entry) { leave(); return; }
+  const stepBack = !!history.state?.craft, under = stepBack ? history.state.under : null;
+  unforge({ quiet: true });
+  // Opened over another entry: step back to that entry's step and change it there (sync does that), so Back still closes in one go.
+  if (stepBack && under) { onwardTo = entry; history.back(); return; }
+  history.replaceState(stepBack ? { codex: true } : history.state, '', `#${entry.id}`);
+  show(entry, { keyboard: true });
+  settle();
+}
+
+/** The panel has gone and taken the focus with it: the focus goes to the entry that is now open. */
+function settle() {
+  if (open && !crafting() && !pair && !detail.contains(document.activeElement)) detail.focus({ preventScroll: true });
 }
 
 /**
@@ -548,12 +640,18 @@ stageBox.addEventListener('pointerleave', () => { fallback.style.removeProperty(
 // ---- what an open entry says -------------------------------------------------------------------------------------
 
 const block = (title, body, cls = '') => el('section', { class: `block ${cls}`.trim() }, el('h3', {}, title), body);
+/** How a place is reached, and never where it is: a hidden one is found on foot. */
+const whereIs = (place) => (place?.hidden ? 'A hidden place. It joins /warp once you have found it on foot.' : 'It is on the /warp list.');
 
-/** The facts of a relic or a crystal, as blocks: how to get it, what it does. Used by the entry and by the comparison. */
-function facts(entry) {
+/**
+ * The facts of a relic or a crystal, as blocks: how to get it, what it does. Used by the entry and by the comparison.
+ * With `tile`, "How to get it" also holds the small bench that opens the recipe panel (the entry has it; the comparison does not).
+ */
+function facts(entry, { tile = false } = {}) {
   const out = [];
   const keeper = entry.obtain.kind === 'boss' ? entries.find((other) => other.kind === 'boss' && other.drops.includes(entry.name)) : null;
   out.push(['How to get it', el('div', {}, el('b', {}, OBTAIN[entry.obtain.kind] ?? 'In the world'), el('p', {}, entry.obtain.text),
+    tile && craft?.has(entry) ? craft.tile(entry) : null,
     keeper && el('a', { class: 'more', href: `#${keeper.id}`, 'data-entry': keeper.id }, `Meet ${keeper.name}`))]);
   if (entry.kind === 'relic') {
     out.push([entry.moves.length === 1 ? 'Move' : 'Moves', el('ul', {}, entry.moves.map((move) => el('li', {}, el('span', { class: 'how' }, move.how), el('b', {}, move.name), el('p', {}, move.what))))]);
@@ -586,7 +684,7 @@ function write(entry) {
     const place = places.get(entry.home);
     parts.push(
       el('p', { class: 'tagline' }, entry.tagline),
-      block('Where', el('div', {}, el('b', {}, entry.home), el('p', {}, place?.hidden ? 'A hidden place. It joins /warp once you have found it on foot.' : 'It is on the /warp list.'))),
+      block('Where', el('div', {}, el('b', {}, entry.home), el('p', {}, whereIs(place)))),
       block('Drops', el('ul', { class: 'drops' }, entry.drops.map((name) => {
         const thing = entries.find((other) => other.name === name && other.kind !== 'boss');
         if (!thing) return el('li', {}, el('b', {}, name));
@@ -598,7 +696,7 @@ function write(entry) {
   } else {
     parts.push(el('p', { class: 'tagline' }, entry.tagline), entry.about && el('p', { class: 'about' }, entry.about));
     parts.push(el('p', { class: 'acts' }, el('button', { class: 'btn quiet', type: 'button', 'data-compare-this': true }, 'Compare')));
-    for (const [title, body, cls] of facts(entry)) if (body) parts.push(block(title, body, cls));
+    for (const [title, body, cls] of facts(entry, { tile: true })) if (body) parts.push(block(title, body, cls));
   }
   if (list.length > 1) {
     parts.push(el('nav', { class: 'around', 'aria-label': 'More in the Codex' },
@@ -857,6 +955,8 @@ $('[data-compare-go]').addEventListener('click', () => {
 
 // ---- hands and keys ----------------------------------------------------------------------------------------------
 
+const plain = (e) => !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
 main.addEventListener('click', (e) => {
   const card = e.target.closest('a.card');
   if (!card || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -864,18 +964,35 @@ main.addEventListener('click', (e) => {
   if (!entry) return;
   e.preventDefault();
   if (rolling) endRoll();   // on an open foldable the index is still in reach while the void chooses: choosing for yourself wins
-  go(entry, { from: $('.art > .lit', card), keyboard: e.detail === 0 });
+  // A relic or a crystal: how it is got, shown happening, growing out of its picture (the panel's "Everything about it"
+  // goes on to the entry). A boss: its entry.
+  if (craft?.has(entry)) forge(entry, { from: $('.art > .lit', card) ?? card });
+  else go(entry, { from: $('.art > .lit', card), keyboard: e.detail === 0 });
 });
 
 detail.addEventListener('click', (e) => {
   const stepper = e.target.closest('[data-step]');
   if (stepper) { e.preventDefault(); step(Number(stepper.dataset.step)); return; }
+  // The small bench in "How to get it": the panel grows out of it.
+  const tile = e.target.closest('[data-craft-open]');
+  if (tile && plain(e)) { forge(byId.get(tile.dataset.craftOpen), { from: $('[data-source]', tile) ?? tile }); return; }
   // A link to another entry (what a boss keeps, the boss that keeps this): it opens here, without a new step of history.
   const link = e.target.closest('a[data-entry]');
   if (link && byId.has(link.dataset.entry)) { e.preventDefault(); const to = byId.get(link.dataset.entry); go(to, { dir: entries.indexOf(to) < entries.indexOf(open) ? -1 : 1 }); return; }
   if (e.target.closest('[data-compare-this]') && open) { comparePair(open, partner(open)); return; }
   // The close button, or (on a phone) the sliver of page showing above the sheet.
   if (e.target.closest('[data-close]') || (e.target === detail && mode === 'sheet')) close();
+});
+
+craftBox.addEventListener('click', (e) => {
+  if (!plain(e) || !crafting()) return;
+  // A crystal that is an ingredient: on to its own recipe, growing out of its square.
+  const chain = e.target.closest('[data-chain]'), next = e.target.closest('[data-craft-entry]');
+  if (chain && byId.has(chain.dataset.chain)) { e.preventDefault(); forge(byId.get(chain.dataset.chain), { from: chain }); return; }
+  if (next && byId.has(next.dataset.craftEntry)) { e.preventDefault(); onward(byId.get(next.dataset.craftEntry)); return; }
+  if (e.target.closest('[data-craft-up]') && craft.before()) { forge(craft.before(), { back: true }); return; }
+  // The way out, or (on a phone) the sliver of page showing above the sheet.
+  if (e.target.closest('[data-craft-close]') || (e.target === craftBox && mode === 'sheet')) leave();
 });
 
 /** Keeps Tab inside `box` while it covers the page. */
@@ -889,6 +1006,13 @@ function trap(e, box) {
 
 document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (crafting()) {
+    // Escape puts the panel away; Enter or Space while its show runs is "get on with it".
+    if (e.key === 'Escape') { e.preventDefault(); leave(); }
+    else if (e.key === 'Tab') trap(e, craftBox);
+    else if ((e.key === 'Enter' || e.key === ' ') && craft.playing()) { e.preventDefault(); craft.skip(); }
+    return;
+  }
   if (rolling) {
     if (e.key === 'Escape') { e.preventDefault(); endRoll(); } else if (e.key === 'Tab') trap(e, roll); else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hurry(); }
     return;
@@ -981,7 +1105,8 @@ layout();
 
 const load = (path) => fetch(path).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); });
 try {
-  const [relics, crystals, bosses, placeList, art] = await Promise.all(['data/relics.json', 'data/crystals.json', 'data/bosses.json', 'data/places.json', 'img/art.json'].map(load));
+  // (Without the book of recipes the Codex still works: the panel then has only the words of how a thing is got.)
+  const [relics, crystals, bosses, placeList, art, book] = await Promise.all([...['data/relics.json', 'data/crystals.json', 'data/bosses.json', 'data/places.json', 'img/art.json'].map(load), load('data/recipes.json').catch(() => ({ items: {}, recipes: {} }))]);
   ART = art;
   places = new Map(placeList.map((place) => [place.name, place]));
   const things = [...relics.map((r) => ({ ...r, kind: 'relic' })), ...crystals.map((c) => ({ ...c, kind: 'crystal' }))];
@@ -991,6 +1116,11 @@ try {
   entries = [...things, ...fights];
   entries.forEach((entry, i) => { entry.no = String(i + 1).padStart(2, '0'); });
   byId = new Map(entries.map((entry) => [entry.id, entry]));
+  craft = createCraft({
+    host: craftBox, el, lit, artOf, lightOf, calm, fine, book, byId, entries, labels: OBTAIN, heads: HEADS, bossLight: LIGHT.boss,
+    rankOf: (entry) => RANK[entry.tier ?? 'boss'], tierLine: (entry) => `${TIER[entry.tier]} ${KIND[entry.kind]}`,
+    placeLine: (home) => whereIs(places.get(home)), layout: () => mode, onPulled: () => leave({ instant: true }),
+  });
   drawIndex();
   drawFilters();
   applyFilter({ animate: false });

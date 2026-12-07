@@ -1,0 +1,213 @@
+/* ZeroCraft Codex: how a thing is got, shown happening (js/craft.js).
+   Two things are drawn here:
+     the tile    a small bench inside an open entry's "How to get it";
+     the panel   the bench at full size with its words: over the whole window on a desktop, a sheet on a phone, and on
+                 an open foldable the bench in the left screen and the words in the right, nothing on the hinge.
+   A bench is: a source (the crafting grid, or the boss, the shop's ticket, a present), a beam, and the ring the thing
+   arrives in. The look is the rest of the site's: no boxes filled in, no blur, colour only as light. --tier is the
+   light of the thing being made; --gem is the light of a crystal that is one of its ingredients.
+   What is written here is how the bench looks when the show is over. js/craft.js animates up to it, so with reduced
+   motion (where it starts nothing) the finished bench is simply there. */
+
+.glyph { display: block; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- a bench ---- */
+.bench { --gem: var(--tier); position: relative; display: grid; grid-template-columns: minmax(0, 52fr) minmax(0, 14fr) minmax(0, 34fr); align-items: center; justify-items: center; }
+.grid { position: relative; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); width: 100%; aspect-ratio: 1; }
+.slot { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 16%; background: none; color: inherit; outline-offset: -5px; -webkit-tap-highlight-color: transparent; }
+button.slot { cursor: default; }
+a.slot { cursor: pointer; }
+.ing { position: relative; display: block; width: 58%; height: 58%; object-fit: contain; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+/* Under each ingredient, a little of the light it is made into: dark things (a chain, a skull) read against it. */
+.pool { position: absolute; inset: 7%; border-radius: 50%; background: radial-gradient(closest-side, var(--gem), #0000); opacity: .3; pointer-events: none; transition: opacity .3s; }
+.trail { position: absolute; left: 50%; bottom: 50%; width: 2px; height: 135%; margin-left: -1px; border-radius: 2px; background: linear-gradient(#0000, var(--gem) 72%, #fff); transform-origin: 50% 100%; opacity: 0; pointer-events: none; }
+@media (hover: hover) { .slot.filled:hover .pool { opacity: .62; } }
+.slot.filled:focus-visible .pool { opacity: .62; }
+/* A crystal that is an ingredient sits in a socket of its own light, and is a way through to its own recipe. */
+.slot.crystal::after { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1px solid var(--gem); opacity: .75; box-shadow: 0 0 18px -5px var(--gem), inset 0 0 14px -7px var(--gem); pointer-events: none; transition: opacity .3s, transform .4s var(--ease); }
+@media (hover: hover) { a.slot.crystal:hover::after { opacity: 1; transform: scale(1.06); } }
+/* The lines of the grid, lit. (They are drawn in the colour they are given, so that js/craft.js can light them.) */
+.rule, .frame { position: absolute; color: var(--tier); opacity: .62; pointer-events: none; box-shadow: 0 0 14px -3px var(--tier); }
+.rule { background: currentColor; }
+.rule.v1, .rule.v2 { top: 5%; bottom: 5%; width: 1px; }
+.rule.h1, .rule.h2 { left: 5%; right: 5%; height: 1px; }
+.rule.v1 { left: 33.333%; } .rule.v2 { left: 66.667%; } .rule.h1 { top: 33.333%; } .rule.h2 { top: 66.667%; }
+.frame { inset: 0; border: 1px solid currentColor; border-radius: 9%; }
+
+/* The beam: three lines that leave the grid and meet at the ring. Across, or down, as the bench lies. */
+.beam { position: relative; align-self: stretch; justify-self: stretch; min-height: 20px; }
+.rays { position: absolute; inset: 0 3%; width: 94%; height: 100%; overflow: visible; opacity: .5; }
+.rays.down { display: none; }
+.ray { fill: none; stroke: var(--tier); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.ray.mid { stroke: #fff; }
+.bench:not([data-kind="recipe"]) .ray:not(.mid) { display: none; }
+.bench:not([data-kind="recipe"]) .ray.mid { stroke: var(--tier); }
+
+/* The ring a thing arrives in (and the one a boss is kept in): a hairline, a glow in its light, one bright arc going round. */
+.result, .source { position: relative; width: 100%; aspect-ratio: 1; }
+.ring { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; box-shadow: inset 0 0 0 1px #ffffff24, 0 0 70px -22px var(--tier), inset 0 0 56px -30px var(--tier); }
+.ring i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#0000 0 76%, var(--tier) 95%, #fff 100%); animation: orbit 12s linear infinite;
+  -webkit-mask: radial-gradient(closest-side, #0000 calc(100% - 2px), #000 calc(100% - 1.5px)); mask: radial-gradient(closest-side, #0000 calc(100% - 2px), #000 calc(100% - 1.5px)); }
+.flash { position: absolute; inset: -10%; border-radius: 50%; background: radial-gradient(closest-side, #fff, var(--tier) 36%, #0000 72%); opacity: 0; pointer-events: none; }
+.burst { position: absolute; inset: -26%; border-radius: 50%; opacity: 0; pointer-events: none; background: repeating-conic-gradient(var(--tier) 0 1.1deg, #0000 1.1deg 18deg);
+  -webkit-mask: radial-gradient(closest-side, #0000 44%, #000 50%, #0000 98%); mask: radial-gradient(closest-side, #0000 44%, #000 50%, #0000 98%); }
+.result-in, .source-in { position: absolute; inset: 0; }
+.result-model, .source-model { position: absolute; inset: 3%; border-radius: 50%; }
+.result-model .fallback, .source-model .fallback { position: absolute; inset: 17%; }
+.result-model .fallback .lit.px { width: 54%; }
+.result-art { position: absolute; inset: 24%; display: grid; place-items: center; }
+.result-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.source-art { position: absolute; inset: 15%; }
+/* A rare drop: the part of the ring that is lit is the chance of it. */
+.odds { position: absolute; inset: -2px; border-radius: 50%; pointer-events: none; background: conic-gradient(#fff 0 calc(var(--odds) * 1%), #0000 0);
+  -webkit-mask: radial-gradient(closest-side, #0000 calc(100% - 5px), #000 calc(100% - 4.5px)); mask: radial-gradient(closest-side, #0000 calc(100% - 5px), #000 calc(100% - 4.5px)); }
+/* The shop: a ticket. What it says is real text. */
+.source.ticket { display: grid; aspect-ratio: auto; border: 1px solid #ffffff38; border-radius: 20px; box-shadow: 0 0 60px -24px var(--tier); text-align: left; }
+.ticket-top { display: grid; gap: 8px; padding: 12% 11% 9%; }
+.ticket-label { font-size: 11px; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; color: var(--dim); }
+.ticket-top b { font-family: var(--display, var(--sans)); font-weight: 600; font-size: clamp(30px, 17cqw, 54px); line-height: 1; letter-spacing: -.035em; color: var(--ink); text-shadow: 0 0 30px var(--tier); }
+.ticket-tear { display: block; height: 0; margin: 0 7%; border-top: 1px dashed #ffffff57; transform-origin: 0 50%; }
+.ticket-stub { display: block; padding: 8% 11% 11%; font-size: clamp(14px, 5.4cqw, 17px); font-weight: 500; line-height: 1.35; color: var(--soft); }
+/* A present, drawn in light, its lid already lifting. */
+.source.gift { width: 74%; }
+.gift-box { position: absolute; left: 16%; right: 16%; bottom: 9%; height: 46%; border: 1px solid var(--tier); border-radius: 5px; box-shadow: 0 0 34px -10px var(--tier), inset 0 0 30px -14px var(--tier); }
+.gift-box::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--tier); }
+.gift-lid { position: absolute; left: 10%; right: 10%; bottom: 62%; height: 14%; border: 1px solid var(--tier); border-radius: 5px; transform-origin: 12% 100%; transform: translateY(-6%) rotate(-13deg); box-shadow: 0 0 26px -9px var(--tier); }
+.gift-lid::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--tier); }
+.gift-bow { position: absolute; left: 50%; bottom: 100%; width: 0; height: 0; }
+.gift-bow::before, .gift-bow::after { content: ""; position: absolute; bottom: 0; width: 22px; height: 15px; border: 1px solid var(--tier); border-radius: 60% 60% 10% 60%; }
+.gift-bow::before { right: 0; }
+.gift-bow::after { left: 0; transform: scaleX(-1); }
+.gift-glow { position: absolute; left: 12%; right: 12%; bottom: 52%; height: 56%; border-radius: 50%; background: radial-gradient(ellipse at 50% 100%, #fff, var(--tier) 24%, #0000 68%); opacity: .7; }
+.source.lone .glyph { position: absolute; inset: 31%; width: 38%; height: 38%; color: var(--tier); stroke-width: .9; }
+
+/* ---- the tile: a small bench in an open entry's "How to get it" ---- */
+.tile { display: grid; justify-items: start; gap: 2px; width: 100%; margin-top: 16px; padding: 0; border: 0; border-radius: 18px; background: none; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tile-bench { display: block; width: min(100%, 318px); }
+/* (A little room is kept on the right, and the burst is drawn in: nothing of the small bench reaches past the entry's edge.) */
+.tile .bench { grid-template-columns: minmax(0, 45fr) minmax(0, 16fr) minmax(0, 29fr) minmax(0, 8fr); }
+.tile .burst { inset: -12%; }
+.tile .bench:not([data-kind="recipe"]) { grid-template-columns: minmax(0, 30fr) minmax(0, 17fr) minmax(0, 30fr) minmax(0, 16fr); }
+.tile .ing { width: 62%; height: 62%; }
+.tile .slot.crystal::after { inset: 6%; }
+.tile .ring { box-shadow: inset 0 0 0 1px #ffffff24, 0 0 34px -12px var(--tier), inset 0 0 26px -14px var(--tier); }
+.tile .ticket-top { padding: 14% 12% 8%; gap: 4px; }
+.tile .ticket-label { font-size: 8px; letter-spacing: .2em; }
+.tile .ticket-top b { font-size: 21px; text-shadow: 0 0 16px var(--tier); }
+.tile .ticket-stub { padding: 7% 12% 11%; font-size: 9.5px; }
+.tile .source.ticket { border-radius: 12px; }
+.tile .gift-bow::before, .tile .gift-bow::after { width: 11px; height: 8px; }
+.tile .more { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font-size: 15px; }
+@media (hover: hover) {
+  .tile:hover .more::after { transform: translateX(4px); }
+  .tile:hover .rule, .tile:hover .frame { opacity: 1; }
+}
+.tile .rule, .tile .frame { transition: opacity .3s; }
+/* Until it has been seen, the small bench waits empty (js/craft.js fills it in as it comes on to the screen). */
+.tile[data-wait] :is(.ing, .result-in, .source-in, .ticket-top, .ticket-stub, .gift-lid, .gift-glow, .gift-box, .odds) { opacity: 0; }
+.tile[data-wait] :is(.rule, .frame) { opacity: .16; color: #fff; box-shadow: none; }
+.tile[data-wait] :is(.rays, .ring, .pool) { opacity: 0; }
+
+/* ---- the panel ---- */
+.craft { --tier: #b24bff; position: fixed; inset: 0; z-index: 36; display: none; outline: 0; }
+.craft[data-open="true"], .craft[data-open="closing"] { display: block; }
+.craft[data-open="closing"] { pointer-events: none; }
+.craft-sheet { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.craft-bar { position: relative; flex: none; display: flex; align-items: center; gap: 4px; padding: max(14px, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) 8px max(var(--edge), env(safe-area-inset-left)); }
+.craft-bar button { display: inline-grid; grid-auto-flow: column; place-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--dim); font-size: 15px; cursor: pointer; transition: color .2s; -webkit-tap-highlight-color: transparent; }
+.craft-bar button[hidden] { display: none; }
+.craft-bar button:hover { color: var(--ink); }
+.craft-bar button > span { width: 9px; height: 9px; border: solid currentColor; border-width: 1.5px 0 0 1.5px; rotate: -45deg; translate: 2px 0; }
+/* The way out is a cross; the way back along a trail of recipes is an arrow with the name of where it leads. */
+.craft-bar [data-craft-close] > span { width: 15px; height: 15px; border: 0; rotate: 45deg; translate: none; background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 50% 50% / 1.5px 100% no-repeat; }
+.craft-bar [data-craft-close] b { font-weight: 400; padding-right: 12px; }
+.craft-up { flex: 0 1 auto; min-width: 44px; padding: 0 16px 0 12px !important; max-width: 62%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--soft) !important; }
+/* On to the thing's entry: its moves and the rest. Always at the top, whatever is scrolled. */
+.craft-more { display: inline-flex; align-items: center; gap: 10px; flex: none; min-height: 44px; margin-left: auto; padding: 0 18px 0 20px; border-radius: 999px; box-shadow: inset 0 0 0 1px #ffffff47, 0 0 26px -12px var(--tier); color: var(--ink); font-size: 14.5px; white-space: nowrap; transition: box-shadow .25s; -webkit-tap-highlight-color: transparent; }
+.craft-more[hidden] { display: none; }
+.craft-more b { font-weight: 500; }
+.craft-more > span { width: 8px; height: 8px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; rotate: 45deg; translate: -2px 0; transition: translate .25s var(--ease); }
+@media (hover: hover) {
+  .craft-more:hover { box-shadow: inset 0 0 0 1px var(--tier), 0 0 26px -8px var(--tier); }
+  .craft-more:hover > span { translate: 2px 0; }
+}
+.craft .grab { display: none; }
+.craft-scroller { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.craft-bench { container-type: inline-size; min-width: 0; }
+.craft-caption { min-height: 1.7em; margin-top: 18px; font-size: 11.5px; font-weight: 500; letter-spacing: .22em; line-height: 1.5; text-transform: uppercase; text-align: center; color: var(--dim); text-wrap: balance; transition: color .2s; }
+.craft-caption.named { color: var(--ink); }
+
+.craft-words { min-width: 0; }
+.craft-words .tier { font-size: 12px; }
+.craft-words h2 { font-family: var(--display, var(--sans)); font-weight: 600; font-size: clamp(34px, 4.3vw, 62px); line-height: 1.05; letter-spacing: -.035em; margin: 14px 0 18px; text-wrap: balance; outline: 0; }
+.craft-how b, .craft-part b { display: block; font-family: var(--display, var(--sans)); font-weight: 600; font-size: 19.5px; line-height: 1.22; letter-spacing: -.015em; color: var(--ink); }
+.craft-how b { margin-bottom: 5px; text-shadow: 0 0 24px var(--tier); }
+.craft-how p, .craft-part p { color: var(--dim); font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.craft-part { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+.craft-part > h3 { margin-bottom: 10px; font-family: var(--sans); font-size: 11.5px; font-weight: 500; letter-spacing: .22em; line-height: 1.5; text-transform: uppercase; color: var(--dim); }
+.craft-part > div > b { margin-bottom: 5px; }
+.needs a, .needs .need { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 0 14px; min-height: 44px; color: var(--soft); font-size: 16.5px; }
+.needs img { display: block; width: 28px; height: 28px; object-fit: contain; }
+.needs b { display: inline; font-family: var(--sans); font-size: inherit; font-variant-numeric: lining-nums tabular-nums; }
+.needs a { color: var(--ink); }
+.needs a::after { content: "\203A"; color: var(--gem, var(--dim)); font-size: 20px; line-height: 1; transition: transform .25s var(--ease); }
+@media (hover: hover) { .needs a:hover::after { transform: translateX(4px); } }
+.craft-figure { margin-bottom: 12px; }
+.craft-figure b { display: inline; margin-right: .2em; font-size: 44px; letter-spacing: -.04em; line-height: 1; text-shadow: 0 0 30px var(--tier); }
+.craft-notes { margin-top: 12px; }
+.craft-notes li { position: relative; padding-left: 16px; color: var(--dim); font-size: 15px; line-height: 1.5; }
+.craft-notes li + li { margin-top: 6px; }
+.craft-notes li::before { content: ""; position: absolute; left: 1px; top: .68em; width: 4px; height: 4px; border-radius: 50%; background: var(--dim); }
+.craft-part .more { min-height: 44px; margin-top: 6px; padding: 10px 0; font-size: 15px; }
+.craft-facts > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 0 14px; padding: 9px 0; }
+.craft-facts > div + div { border-top: 1px solid #ffffff14; }
+.craft-facts dt { padding-top: 3px; font-size: 11px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+.craft-facts dd { margin: 0; font-family: var(--display, var(--sans)); font-weight: 600; font-size: 17.5px; line-height: 1.3; letter-spacing: -.01em; color: var(--ink); }
+.craft-tip { margin-top: 20px; color: var(--dim); font-size: 14.5px; }
+.craft-tip code { font-family: var(--sans); font-weight: 600; color: var(--ink); }
+.craft-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.craft-acts .btn { min-height: 46px; padding: 0 24px; font-size: 15px; font-weight: 500; }
+
+/* ---- page: the whole window, the bench on the left and the words on the right, as an open entry is laid out ---- */
+[data-layout="page"] .craft-plate { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4.6vw, 88px); max-width: 1360px; min-height: 100%; margin: 0 auto; padding: 0 max(var(--edge), env(safe-area-inset-right)) clamp(40px, 9vh, 96px) max(var(--edge), env(safe-area-inset-left)); }
+[data-layout="page"] .craft-words { max-width: 540px; padding: 18px 0; }
+[data-layout="page"] .craft .bench:not([data-kind="recipe"]) { grid-template-columns: minmax(0, 40fr) minmax(0, 16fr) minmax(0, 40fr); max-width: 620px; margin: 0 auto; }
+/* What is under the panel steps back, as the index does for an open entry. */
+html[data-crafting][data-layout="page"] :is(.codex, .nav, .foot) { opacity: 0; }
+html[data-crafting][data-layout="page"] .detail > .sheet { opacity: 0; transition: opacity .25s ease; }
+[data-layout="page"] .detail > .sheet { transition: opacity .35s ease; }
+
+/* ---- sheet: on a phone it rises over whatever it was opened from, and is pulled down to put it away ---- */
+[data-layout="sheet"] .craft { background: #020106c7; }
+[data-layout="sheet"] .craft-sheet { top: calc(env(safe-area-inset-top) + 10px); background: #07050e; border-radius: 26px 26px 0 0; box-shadow: 0 -1px 0 #ffffff26; overflow: hidden; will-change: transform; }
+[data-layout="sheet"] .craft-bar { padding: 14px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left)); touch-action: none; }
+[data-layout="sheet"] .craft .grab { display: block; position: absolute; left: 50%; top: 7px; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: #ffffff3d; }
+[data-layout="sheet"] .craft-bar [data-craft-close] b, [data-layout="split"] .craft-bar [data-craft-close] b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-layout="sheet"] .craft-plate { max-width: 640px; margin: 0 auto; padding: 0 max(22px, env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); }
+[data-layout="sheet"] .craft-words { padding-top: 18px; }
+[data-layout="sheet"] .craft-words h2 { font-size: clamp(32px, 8.8vw, 46px); margin: 12px 0 14px; }
+/* The bench stands up: the grid, the beam down from it, the ring under that. */
+[data-layout="sheet"] .craft .bench, [data-layout="split"] .craft .bench { grid-template-columns: minmax(0, 1fr); }
+[data-layout="sheet"] .craft .bench > :is(.grid, .source, .beam), [data-layout="split"] .craft .bench > :is(.grid, .source, .beam) { width: min(100cqw, 300px, 35vh); width: min(100cqw, 300px, 35svh); }
+[data-layout="sheet"] .craft .bench > .source.gift, [data-layout="split"] .craft .bench > .source.gift { width: min(74cqw, 230px, 28vh); width: min(74cqw, 230px, 28svh); }
+[data-layout="sheet"] .craft .bench > .source.keeper, [data-layout="split"] .craft .bench > .source.keeper, [data-layout="sheet"] .craft .bench > .source.lone, [data-layout="split"] .craft .bench > .source.lone { width: min(70cqw, 220px, 26vh); width: min(70cqw, 220px, 26svh); }
+[data-layout="sheet"] .craft .bench > .beam, [data-layout="split"] .craft .bench > .beam { height: clamp(26px, 5.4vh, 46px); justify-self: center; }
+[data-layout="sheet"] .craft .rays, [data-layout="split"] .craft .rays { inset: 3% 0; width: 100%; height: 94%; }
+[data-layout="sheet"] .craft .rays.across, [data-layout="split"] .craft .rays.across { display: none; }
+[data-layout="sheet"] .craft .rays.down, [data-layout="split"] .craft .rays.down { display: block; }
+[data-layout="sheet"] .craft .bench > .result, [data-layout="split"] .craft .bench > .result { width: min(56cqw, 186px, 22vh); width: min(56cqw, 186px, 22svh); }
+[data-layout="sheet"] .craft-caption { margin-top: 12px; }
+
+/* ---- split: an open foldable. The bench in the left screen, the words in the right, a hairline on the hinge. ---- */
+[data-layout="split"] .craft { background: #05030b; }
+[data-layout="split"] .craft-bar { padding-left: max(12px, env(safe-area-inset-left)); padding-right: calc(100vw - var(--left) + 12px); }
+[data-layout="split"] .craft-plate { display: grid; grid-template-columns: var(--left) minmax(0, 1fr); min-height: 100%; }
+[data-layout="split"] .craft-bench { align-self: center; padding: 6px 18px calc(40px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+[data-layout="split"] .craft-words { padding: 16px max(20px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) 22px; border-left: 1px solid #ffffff14; }
+[data-layout="split"] .craft-words h2 { font-size: clamp(29px, 5vw, 36px); margin: 12px 0 14px; }
+[data-layout="split"] .craft-how p, [data-layout="split"] .craft-part p { font-size: 15px; }
+[data-layout="split"] .needs a, [data-layout="split"] .needs .need { font-size: 15.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pool, .slot.crystal::after, .tile .rule, .tile .frame, .craft-caption, .craft-more, .craft-more > span, .detail > .sheet { transition: none !important; }
+}

@@ -12,6 +12,7 @@
 <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/codex.css">
+<link rel="stylesheet" href="css/craft.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="module" src="js/codex.js" blocking="render"></script>
 </head>
@@ -46,7 +47,7 @@
   <section class="shelf" data-shelf="relic" aria-labelledby="relics-h">
     <div class="shelf-head">
       <h2 id="relics-h">Relics</h2>
-      <p>Won, never made. Whoever holds one is known to everyone.</p>
+      <p>One of each in the world. Whoever holds one is known to everyone.</p>
     </div>
     <ul class="cards" data-cards="relic"></ul>
   </section>
@@ -130,6 +131,26 @@
   <div class="cmp-scroller" data-compare-scroller>
     <div class="cmp-grid" data-compare-grid></div>
   </div>
+</aside>
+
+<!-- How a relic or a crystal is got, shown happening (js/craft.js): the crafting grid filling up, or the boss, the shop, the
+     present it comes from. Over everything; on an open foldable the bench is in the left screen and the words in the right. -->
+<aside class="craft" id="craft" data-craft hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="craft-name">
+  <div class="craft-sheet" data-craft-sheet>
+    <div class="craft-bar" data-craft-bar>
+      <button type="button" data-craft-close aria-label="Close, and go back to where you were"><span aria-hidden="true"></span><b>Close</b></button>
+      <span class="grab" aria-hidden="true"></span>
+      <button class="craft-up" type="button" data-craft-up hidden></button>
+      <a class="craft-more" data-craft-more data-craft-entry hidden><b>Everything about it</b><span aria-hidden="true"></span></a>
+    </div>
+    <div class="craft-scroller" data-craft-scroller>
+      <div class="craft-plate">
+        <div class="craft-bench" data-craft-bench></div>
+        <div class="craft-words" data-craft-words></div>
+      </div>
+    </div>
+  </div>
+  <p class="sr" data-craft-say role="status"></p>
 </aside>
 </body>
 </html>
