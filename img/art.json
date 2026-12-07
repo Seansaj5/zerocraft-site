@@ -97,13 +97,6 @@
   "mx": 0.18,
   "my": 0.1829
  },
- "img/cut/six-eyes.png": {
-  "w": 908,
-  "h": 793,
-  "halo": "img/halo/six-eyes.webp",
-  "mx": 0.18,
-  "my": 0.2061
- },
  "img/cut/steel-balls.png": {
   "w": 1008,
   "h": 991,
@@ -360,13 +353,6 @@
   "w": 16,
   "h": 16,
   "halo": "img/halo/codex-shard-rare.webp",
-  "mx": 0.18,
-  "my": 0.18
- },
- "art/codex/six_eyes.png": {
-  "w": 16,
-  "h": 16,
-  "halo": "img/halo/codex-six-eyes.webp",
   "mx": 0.18,
   "my": 0.18
  },

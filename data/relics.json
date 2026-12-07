@@ -82,31 +82,6 @@
     ]
   },
   {
-    "id": "six-eyes",
-    "plugin": "six_eyes",
-    "name": "Six Eyes",
-    "tier": "santa",
-    "status": "live",
-    "art": "art/codex/six_eyes.png",
-    "render": "img/cut/six-eyes.png",
-    "model": "six-eyes",
-    "tagline": "It was in you all along.",
-    "about": "The one relic nobody can win. It picks its bearer without telling them, and wakes the first time they fall in a fight.",
-    "obtain": { "kind": "chosen", "text": "It cannot be found. It chooses one of the players who arrive, and does not say who." },
-    "moves": [
-      { "name": "Awakening", "how": "Fall in a fight", "what": "You rise where you fell, with more hearts and seven techniques on your number keys, from Maximum Blue to Infinite Void." },
-      { "name": "Lapse Pull", "how": "Right-click", "what": "Yanks whoever you aim at to you." },
-      { "name": "Cursed Energy Pummel", "how": "Crouch + right-click", "what": "A flurry of punches, then one that sends them flying. A rare one is a Black Flash." }
-    ],
-    "passives": [
-      { "name": "The Sight", "what": "You see everyone's hearts, armour, relics and effects over their heads." },
-      { "name": "The Eyes' Meter", "what": "No Flow. A meter of its own fills as you fight players, and when it is full only death opens your eyes again." },
-      { "name": "The Strongest", "what": "Once it has woken, you can carry no other relic." },
-      { "name": "Cursed Fists", "what": "Your bare hands hit harder than any sword." },
-      { "name": "Blindfold", "what": "Worn, and it does not come off. As good as a diamond helmet with Protection IV." }
-    ]
-  },
-  {
     "id": "timeless-dagger",
     "plugin": "the_world",
     "name": "Timeless Dagger",
