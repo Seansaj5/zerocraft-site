@@ -320,7 +320,7 @@ function drawRelics(relics) {
         el('p', {}, relic.tagline),
         el('p', { class: 'how' }, OBTAIN[relic.obtain.kind])),
       el('div', { class: 'art', 'data-live': true },
-        show.behind && el('img', { class: 'ring', src: show.behind, alt: '', loading: 'lazy', decoding: 'async' }),
+        show.behind && el('img', { class: 'backdrop', src: show.behind, alt: '', loading: 'lazy', decoding: 'async' }),
         lit(relic.render, relic.name, { cls: 'float', model: relic.id })),
       el('div', { class: 'note right' },
         el('span', { class: 'how' }, move.how),

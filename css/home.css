@@ -196,7 +196,7 @@
 .reel.dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; -webkit-user-select: none; user-select: none; }
 .slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; padding: 0 max(var(--edge), calc((100% - 1180px) / 2)); display: grid; grid-template-columns: 1fr minmax(0, 600px) 1fr; align-items: center; gap: 12px; text-align: left; }
 .slide .art { position: relative; aspect-ratio: 1.12; }
-.slide .ring { position: absolute; left: 3%; bottom: 2%; width: 94%; height: auto; opacity: .8; }
+.slide .backdrop { position: absolute; left: 3%; bottom: 2%; width: 94%; height: auto; opacity: .8; }
 .slide:first-child .lit { rotate: -7deg; }
 .float { animation: float 9s ease-in-out infinite paused; }
 .live .float { animation-play-state: running; }
