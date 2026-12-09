@@ -59,6 +59,16 @@
 .sm .sm-trail { stroke: #fff; stroke-opacity: .5; stroke-width: 1.6px; }
 .sm .sm-skier { stroke: #fff; stroke-width: 6.5px; }
 
+/* under the mountain: the Abominable's Hollow, seen through the hill, so in dashes */
+.sm-hollow .floor { fill: #ff5fd2; fill-opacity: .07; stroke: #ff9de6; stroke-opacity: .8; stroke-width: 1.2px; stroke-dasharray: 3 5; }
+.sm-hollow .vault { stroke: #ff9de6; stroke-opacity: .5; stroke-width: 1px; stroke-dasharray: 1 5; }
+.sm-hollow .chute { stroke: #ffd9f6; stroke-opacity: .9; stroke-width: 1.4px; stroke-dasharray: 4 5; }
+.sm-hollow .mouth { stroke: #ffd9f6; stroke-width: 1.8px; }
+.sm-hollow .hit { fill: #000; fill-opacity: 0; pointer-events: all; stroke-width: 22px; }
+.sm-hollow.on .floor { fill-opacity: .16; stroke-opacity: 1; stroke-width: 1.6px; }
+.sm-hollow.on .vault { stroke-opacity: .85; }
+.sm-hollow.on .chute { stroke-opacity: 1; stroke-width: 1.9px; }
+
 /* what can be pressed in the picture: wide, and seen only by the pointer */
 .sm .hit { stroke: #000; stroke-opacity: 0; stroke-width: 30px; pointer-events: stroke; cursor: pointer; }
 .sm-foot .hit { fill: #000; fill-opacity: 0; pointer-events: all; stroke-width: 34px; }
@@ -131,6 +141,12 @@ html.ski-open { overflow: hidden; }
 .ski-on li { position: relative; padding-left: 18px; color: var(--dim); font-size: 15.5px; line-height: 1.45; text-wrap: pretty; }
 .ski-on li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--soft); }
 .ski-send { margin-top: 18px; min-height: 44px; padding: 0 22px; font-size: 15px; }
+/* a stop that is a place of its own (the Hollow under the mountain): the way to its view, and a row to itself in the list */
+.ski-go { margin-top: 18px; }
+.ski-go .btn { min-height: 44px; padding: 0 22px; font-size: 15px; }
+.ski-stops li:has([data-stop="hollow"]) { grid-column: 1 / -1; }
+/* the mine's name ends just short of its mouth, however small the map is drawn */
+.sm-word.mine { translate: -100% -50%; color: #ffd9f6; }
 
 .ski-sizer { height: 0; overflow: hidden; visibility: hidden; }   /* every description, out of sight, to be measured */
 .ski-how { margin-top: 30px; padding-top: 24px; border-top: 1px solid #ffffff1f; }

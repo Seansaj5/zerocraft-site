@@ -1,0 +1,98 @@
+/* The inside of a place: what a card in the home page's Places section opens (js/inside.js). The layer, the panel,
+   the sheet on a phone and the two panes of an open foldable are the trail map's own (css/ski.css): only what is
+   different is said here. The picture is a plan with marks on it, and the list is under the words, because a place
+   has more to choose from than a mountain has runs. */
+html.in-open { overflow: hidden; }
+
+/* the card: a link, as the Ski Resort's is */
+.place a.art.inside { display: block; color: inherit; border-radius: 22px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.place a.art.inside:focus-visible { outline-offset: 6px; }
+.place a.art.inside .open-map { position: absolute; left: 50%; bottom: -15px; z-index: 2; translate: -50% 0; display: inline-flex; align-items: center; min-height: 28px; padding: 0 13px; border: 1px solid #ffffff38; border-radius: 999px; background: #08050fd9; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--soft); transition: border-color .25s, color .25s; }
+.place a.art.inside .open-map::after { content: "\203A"; margin-left: .5em; letter-spacing: 0; color: var(--dim); }
+@media (hover: hover) { .place a.art.inside:hover .open-map { border-color: #fff; color: var(--ink); } }
+
+/* ---- the panel: the plan on the left, the words and then the list on the right ---- */
+.in-sheet { grid-template-rows: auto minmax(0, 1fr); }
+.in-stage { grid-row: 2; padding: 4px 18px 18px 22px; touch-action: manipulation; }
+.in-frame { position: relative; width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; border-radius: 18px; container-type: size; cursor: default; }
+.in-plan { --z: 1; position: relative; width: min(100cqw, 100cqh * var(--ar, 1)); aspect-ratio: var(--ar, 1); transform-origin: 0 0; transition: transform .7s var(--ease); will-change: transform; }
+/* light behind the plan, so that a build of black stone stands off the dark */
+.in-plan::before { content: ""; position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(closest-side, #8f5bff3d, #ff5fd21f 55%, #0000 78%); pointer-events: none; }
+.in-pic { position: relative; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; -webkit-user-drag: none; }
+.in-plan[data-drawn] .in-pic { opacity: 1; }
+/* Drawn in close, a block is a block: its edges are kept hard. */
+.in-stage[data-near="true"] .in-pic { image-rendering: pixelated; }
+.in-shapes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.in-ground { fill: #ff5fd214; stroke: #ffd9f6; stroke-width: 2px; stroke-dasharray: 5 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.in-spots { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s .15s; }
+.in-plan[data-drawn] .in-spots { opacity: 1; }
+
+/* a mark: a small light where a thing is. It keeps its size while the plan is drawn in on it. */
+.in-spot { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border: 1.5px solid #08050f; border-radius: 50%; background: #f4f1fa; box-shadow: 0 0 0 1px #ffffff59, 0 0 12px 1px #b98cff; scale: calc(1 / var(--z)); transition: scale .7s var(--ease), background .25s, box-shadow .25s, opacity .25s; }
+.in-spot[data-kind="chest"] { border-radius: 2.5px; }
+.in-spot[data-kind="fight"] { background: #08050f; border-color: #f4f1fa; }
+/* where a boss is woken: the mark a visitor is looking for, so it is the one that stands out before anything is chosen */
+.in-spot[data-kind="relic"] { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 3px; rotate: 45deg; background: #ff8fe0; box-shadow: 0 0 0 1px #ffffffa6, 0 0 16px 3px #ff5fd2; }
+.in-plan[data-on] .in-spot:not(.on) { opacity: .42; }
+.in-spot.on { background: #fff; box-shadow: 0 0 0 1px #fff, 0 0 0 6px #ff5fd247, 0 0 20px 5px #ff5fd2; scale: calc(1.35 / var(--z)); z-index: 1; }
+.in-spot.on[data-kind="relic"] { background: #ffd9f6; }
+.in-spot.on[data-kind="fight"] { background: #ff8fe0; border-color: #08050f; }
+@media (prefers-reduced-motion: no-preference) {
+  .in-spot[data-kind="relic"]:not(.on)::after { content: ""; position: absolute; inset: -5px; border: 1px solid #ff8fe0; border-radius: 4px; animation: in-call 2.6s var(--ease) infinite; }
+}
+@keyframes in-call { from { opacity: .9; transform: scale(.7); } to { opacity: 0; transform: scale(1.9); } }
+
+/* which plan, where a place has more than one; and the way back out to the whole of it */
+.in-views { position: absolute; left: 30px; top: 12px; z-index: 2; display: flex; gap: 4px; padding: 3px; border: 1px solid #ffffff24; border-radius: 999px; background: #08050fd9; }
+.in-views[hidden], .in-whole[hidden] { display: none; }
+.in-views button, .in-whole { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--dim); font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .25s, color .25s; }
+.in-views button[aria-pressed="true"] { background: #ffffff1f; color: var(--ink); }
+.in-whole { position: absolute; right: 26px; bottom: 26px; z-index: 2; border: 1px solid #ffffff38; background: #08050fd9; color: var(--soft); }
+@media (hover: hover) { .in-views button:hover, .in-whole:hover { color: var(--ink); } .in-whole:hover { border-color: #fff; } }
+/* The targets are 44 high to a finger, though they are drawn smaller. */
+.in-views button { position: relative; }
+.in-views button::before, .in-whole::before { content: ""; position: absolute; inset: -5px 0; }
+.in-stage .ski-hint { bottom: 0; }
+.in-stage[data-near="true"] .ski-hint, .in-plan[data-on] ~ .ski-hint { visibility: hidden; }
+
+.in-scroll { display: block; grid-column: 2; grid-row: 2; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 6px 30px 28px 14px; scrollbar-width: thin; scrollbar-color: #ffffff33 #0000; }
+.in-scroll .in-words { overflow: visible; padding: 0; }
+.in-words .ski-tag i { font-size: 12px; color: #ff8fe0; }
+.in-where { margin-top: 14px; color: var(--faint); font-size: 13.5px; }
+.in-links { margin-top: 6px; }
+.in-links .more { display: block; min-height: 44px; padding: 11px 0; font-size: 15.5px; }
+.in-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 22px; padding: 22px 0 0; border-top: 1px solid #ffffff1f; }
+.in-stops button { min-height: 54px; }
+.in-stops button i { font-size: 12px; }
+.in-stops button[data-kind="relic"] i { color: #ff8fe0; }
+.in-stops button small { display: block; letter-spacing: .1em; font-size: 10.5px; margin-top: 2px; }
+.in-stops button[aria-pressed="true"] { border-color: #ff8fe0b3; box-shadow: 0 0 22px -12px #ff5fd2; }
+
+/* A phone: the plan stays put at the top of the sheet, squarer than a mountain; the words and the list scroll under it. */
+@media (max-width: 860px) {
+  .in-stage { height: min(46vh, calc(100vw - 12px)); height: min(46dvh, calc(100vw - 12px)); padding: 0 8px 20px; }
+  .in-views { left: 14px; top: 6px; }
+  .in-whole { right: 14px; bottom: 28px; }
+  .in-scroll { grid-column: auto; padding: 18px 20px max(30px, calc(env(safe-area-inset-bottom, 0px) + 20px)); }
+  .in-scroll .in-words { padding: 0; }
+  .in-stops { padding: 20px 0 0; gap: 7px; }
+  .in-stops button { grid-template-columns: auto minmax(0, 1fr); justify-items: start; gap: 0 9px; min-height: 54px; padding: 7px 11px 8px; font-size: 14px; }
+  .in-stops button i { grid-row: 1 / span 2; width: 1.2em; }
+  .in-stops button small { display: block; }
+}
+
+/* An open foldable: the plan and the list on the left screen, the words on the right, nothing on the hinge. */
+html[data-duo="inner"] .in-sheet { grid-template-rows: auto auto minmax(0, 1fr); }
+html[data-duo="inner"] .in-stage { aspect-ratio: 1; padding: 0 0 20px; }
+html[data-duo="inner"] .in-views { left: 6px; top: 6px; }
+html[data-duo="inner"] .in-whole { right: 6px; bottom: 28px; }
+html[data-duo="inner"] .in-scroll { display: contents; }
+html[data-duo="inner"] .in-scroll .in-words { grid-column: 2; grid-row: 2 / span 2; overflow: hidden auto; overscroll-behavior: contain; padding: 4px 0 max(30px, calc(env(safe-area-inset-bottom, 0px) + 20px)); }
+html[data-duo="inner"] .in-stops { grid-column: 1; grid-row: 3; align-self: stretch; align-content: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 12px 0 max(24px, calc(env(safe-area-inset-bottom, 0px) + 16px)); border-top: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+html[data-duo="inner"] .in-stops button { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 50px; padding: 6px 10px 7px; font-size: 13.5px; }
+html[data-duo="inner"] .in-stops button i { display: none; }
+html[data-duo="inner"] .in-stops button small { display: block; grid-column: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .in-plan, .in-pic, .in-spots, .in-spot, .in-views button, .in-whole { transition: none; }
+}

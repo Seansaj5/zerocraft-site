@@ -20,6 +20,7 @@ import { ADDRESS, DISCORD, VERSION } from './config.js';
 import { mountCountdown } from './countdown.js';
 import { mountFold } from './fold.js';
 import { mountHero } from './hero.js';
+import { mountInside } from './inside.js';
 import { mountNav } from './nav.js';
 import { mountOrbit } from './orbit.js';
 import { mountPlanet } from './planet.js';
@@ -560,12 +561,17 @@ function drawPlaces(places) {
   list.append(...places.map((place, i) => {
     const view = place.map
       ? el('a', { class: 'art wide map', href: `#place/${place.id}`, 'data-lean': true, 'data-map': 'wait', 'aria-label': `${place.name}: open the trail map` }, el('span', { class: 'open-map', 'aria-hidden': 'true' }, 'Trail map'))
-      : place.art
-        ? el('div', { class: 'art wide', 'data-lean': true, 'data-live': true }, lit(place.art, `${place.name}, seen from above`, { pixel: true }))
+      : place.art && place.inside
+        // A build with a view of its inside: the picture is a link that opens it (js/inside.js).
+        ? el('a', { class: 'art wide inside', href: `#place/${place.id}`, 'data-lean': true, 'data-live': true, 'data-inside': place.id, 'aria-label': `${place.name}: look inside` },
+          lit(place.art, '', { pixel: true }), el('span', { class: 'open-map', 'aria-hidden': 'true' }, 'Look inside'))
+        : place.art
+          ? el('div', { class: 'art wide', 'data-lean': true, 'data-live': true }, lit(place.art, `${place.name}, seen from above`, { pixel: true }))
         : el('div', { class: 'art wide words', 'aria-hidden': 'true', 'data-lean': true }, el('span', {}, place.name));   // no picture: the name, set large, is the picture
     return el('li', { class: place.hidden ? 'place hidden-place' : 'place', 'data-place': place.id, 'data-reveal': true, style: `--i: ${i % 3}; --n: ${i}` },
       view,
-      el('span', { class: 'how' }, place.hidden ? 'Hidden' : 'On the warp list'),
+      // A hidden place says so, unless the site says where it is: the Hollow is under the Ski Resort.
+      el('span', { class: 'how' }, place.where ?? (place.hidden ? 'Hidden' : 'On the warp list')),
       el('h3', { class: place.art || place.map ? null : 'sr' }, place.name),
       el('p', {}, linked(place.tagline)));
   }));
@@ -581,7 +587,12 @@ function drawPlaces(places) {
     });
     view.addEventListener('animationend', (e) => { if (e.animationName === 'place-ping') view.classList.remove('ping'); });
   }
+  // The inside of a build: one layer for all of them, made when one is first asked for. It listens to the address
+  // before the trail map does (which is mounted later), so each closes before the other opens.
+  const inside = places.filter((p) => p.inside && p.art);
+  if (inside.length) mountInside({ places: inside, links: new Map(inside.map((place) => [place.id, $(`[data-place="${place.id}"] a.inside`, list)])) });
   // A map is drawn when its card is near, or at once when the address asks for it.
+  const begins = new Map();
   for (const place of places.filter((p) => p.map)) {
     const link = $(`[data-place="${place.id}"] a.map`, list);
     let begun = false;
@@ -596,9 +607,11 @@ function drawPlaces(places) {
           console.error(error);
         });
     };
+    begins.set(place.id, begin);
     if (placeAsked() === place.id) begin(); else whenSeen(link, begin, '80% 0px');
   }
-  addEventListener('hashchange', () => goToPlace());
+  // An address that asks for a map whose card has not been near yet (a link out of another place's view) draws it now.
+  addEventListener('hashchange', () => { begins.get(placeAsked())?.(); goToPlace(); });
 }
 
 /** The place the address asks for (index.html#place/ski-resort), or null. */
@@ -610,7 +623,7 @@ function goToPlace() {
   card.classList.add('in');
   card.scrollIntoView({ block: 'center', behavior: 'instant' });
   const view = $('[data-lean]', card);
-  if (view && !calm && !view.matches('.map')) { view.classList.remove('ping'); void view.offsetWidth; view.classList.add('ping'); }
+  if (view && !calm && !view.matches('a')) { view.classList.remove('ping'); void view.offsetWidth; view.classList.add('ping'); }
   return true;
 }
 

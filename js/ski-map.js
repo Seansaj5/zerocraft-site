@@ -11,6 +11,8 @@
 //
 // The full map answers a tap, the pointer or a key: choose a run, the lift, the lodge or the summit (on the map or
 // in the list) for what it is, how long, how steep and what is on it. Choosing a run sends a skier down it.
+// Under the mountain it shows the Abominable's Hollow: the cavern, the chute down to it and the old mine the chute
+// starts at. Choosing it says how to get down there, with a link to the Hollow's own view (js/inside.js).
 // Dragging across the map (or moving the pointer over it) turns the mountain a little, to look round its back.
 // Its address is index.html#place/ski-resort; Escape, the cross, a tap outside, a pull down on a phone, or the
 // browser's Back closes it, and the card gets the focus back.
@@ -54,7 +56,7 @@ function light(hex) {
 // ---- the picture --------------------------------------------------------------------------------------------------
 
 export function drawMap(data, { mini = false } = {}) {
-  const { mountain, runs, lift, summit, foot } = data;
+  const { mountain, runs, lift, summit, foot, hollow } = data;
   const { flat: FLAT, tall: TALL, side, over, under } = mini ? VIEWS.mini : VIEWS.full;
   // The window onto the picture: the mountain's width, from just over its summit to the front of the flat ground at its foot.
   const frameTop = -(summit.up + over) * TALL, frameFoot = foot.apron.b[1] * FLAT + under;
@@ -178,6 +180,19 @@ export function drawMap(data, { mini = false } = {}) {
     path('cabin', () => cabin(summit.hut, 0.012, 0.008)),
     !mini && path('hit', () => dot([0, 0, summit.up]), { 'data-hit': 'summit' }));
 
+  // Under the mountain: the Abominable's Hollow. A cavern seen through the hill (its floor, and its dome over it),
+  // the chute that drops to it from the old mine on the mountainside, and the mine's mouth. It is drawn in dashes:
+  // none of it can be seen from the snow. The small map on the card leaves it out.
+  const round = (c, r) => { const q = P(c), rx = (r * UNIT).toFixed(1), ry = (r * FLAT * UNIT).toFixed(1); return `M${(q[0] - r * UNIT).toFixed(1)} ${q[1].toFixed(1)}A${rx} ${ry} 0 1 0 ${(q[0] + r * UNIT).toFixed(1)} ${q[1].toFixed(1)}A${rx} ${ry} 0 1 0 ${(q[0] - r * UNIT).toFixed(1)} ${q[1].toFixed(1)}`; };
+  const vault = (c, r, high) => { const q = P(c); return `M${(q[0] - r * UNIT).toFixed(1)} ${q[1].toFixed(1)}A${(r * UNIT).toFixed(1)} ${(high * TALL * UNIT).toFixed(1)} 0 0 1 ${(q[0] + r * UNIT).toFixed(1)} ${q[1].toFixed(1)}`; };
+  const wayDown = () => [hollow.mouth, ...hollow.chute, hollow.chamber, hollow.gate];
+  const hollowLayer = hollow && !mini ? svg('g', { class: 'sm-hollow', 'data-stop': 'hollow' },
+    path('floor', () => round(hollow.floor, hollow.radius)),
+    path('vault', () => vault(hollow.floor, hollow.radius, hollow.roof)),
+    path('chute', () => line(wayDown())),
+    path('mouth', () => { const p = hollow.mouth, w = 0.014, tall = 0.02; return `M${xy([p[0] - w, p[1], p[2]])}L${xy([p[0] - w, p[1], p[2] + tall])}L${xy([p[0] + w, p[1], p[2] + tall])}L${xy([p[0] + w, p[1], p[2]])}`; }),
+    path('hit', () => round(hollow.floor, hollow.radius) + line(wayDown()), { 'data-hit': 'hollow' })) : null;
+
   // Where a warp sets you down, and the skier.
   const arrive = path('sm-arrive', () => dot(foot.arrival));
   const trail = path('sm-trail', () => trailD()), skier = path('sm-skier', () => skierD());
@@ -185,7 +200,7 @@ export function drawMap(data, { mini = false } = {}) {
   const trailD = () => (skiing && skiing.tail.length > 1 ? line(skiing.tail) : '');
   const skierD = () => (skiing && skiing.tail.length ? dot(skiing.tail.at(-1)) : '');
 
-  root.append(apron, dome, rings, edge, forest, footLayer, runLayer, liftLayer, summitLayer, arrive);
+  root.append(...[apron, dome, rings, edge, forest, hollowLayer, footLayer, runLayer, liftLayer, summitLayer, arrive].filter(Boolean));
   // What moves all the time (the chairs, the skier) is a picture of its own over the first: the mountain, with its
   // thousand trees, is then not drawn again for every step a chair takes.
   const live = svg('svg', { class: mini ? 'sm mini sm-live' : 'sm sm-live', ...onto }, svg('g', { class: 'sm-lift', 'data-stop': 'lift' }, chairs), trail, skier);
@@ -211,6 +226,11 @@ export function drawMap(data, { mini = false } = {}) {
     spots.lift = () => raised(between(lift.cable, 0.13), lift.high);
     spots.foot = () => [foot.lodge.a[0] - 0.1, (foot.lodge.a[1] + foot.lodge.b[1]) / 2, 0.02];
     spots.summit = () => [0, 0, summit.up + 0.07];
+    if (hollow) {
+      // The badge sits on the cavern's floor, clear of the mine's mouth above it, which is named: it is where the way down starts.
+      spots.hollow = () => hollow.floor;
+      pin(el('span', { class: 'sm-word mine' }, 'Old mine'), () => [hollow.mouth[0] - 0.024, hollow.mouth[1], hollow.mouth[2] + 0.012]);
+    }
     pin(el('span', { class: 'sm-word arrive' }, data.warp), () => [foot.arrival[0], foot.arrival[1] + 0.085, 0]);
   }
 
@@ -308,6 +328,9 @@ export function mountSkiPlace({ link, place, data }) {
     { id: 'lift', kind: 'lift', name: data.lift.name, mark: '↑', tag: 'The way up', about: data.lift.about, on: data.lift.on, facts: [['Length', `${data.lift.length} blocks`], ['Ride', `${data.lift.seconds} seconds`]] },
     { id: 'foot', kind: 'foot', name: data.foot.name, mark: '⌂', tag: 'The bottom', about: data.foot.about, on: data.foot.on, facts: [] },
     { id: 'summit', kind: 'summit', name: data.summit.name, mark: '▲', tag: 'The top', about: data.summit.about, on: data.summit.on, facts: [['Height', `${data.mountain.drop} blocks above the lodge`]] },
+    // What is under the mountain: the boss's cavern, which has a view of its own (js/inside.js) that the link opens.
+    ...(data.hollow ? [{ id: 'hollow', kind: 'hollow', name: data.hollow.name, mark: '◆', tint: '#ff8fe0', tag: data.hollow.tag, about: data.hollow.about, on: data.hollow.on, link: data.hollow.link,
+      facts: [['Depth', `${data.hollow.deep} blocks`], ['Cavern', `${data.hollow.wide} blocks across`], ['The chute', `${data.hollow.drop} blocks down`]] }] : []),
   ];
   const byId = new Map(stops.map((stop) => [stop.id, stop]));
 
@@ -324,11 +347,11 @@ export function mountSkiPlace({ link, place, data }) {
     }
     const hint = el('p', { class: 'ski-hint', 'aria-hidden': 'true' }, calm ? 'Tap a run, the lift or the lodge' : 'Tap a run. Drag to look round the mountain.');
     const north = el('span', { class: 'ski-north', 'aria-hidden': 'true' }, 'N');
-    stage = el('div', { class: 'ski-stage', role: 'group', 'aria-label': `Trail map of the ${place.name}, seen from the lodge side: north is at the top. Choose a run, the lift, the lodge or the summit from the list for what is there.` }, big.node, north, hint);
+    stage = el('div', { class: 'ski-stage', role: 'group', 'aria-label': `Trail map of the ${place.name}, seen from the lodge side: north is at the top. Choose a run, the lift, the lodge, the summit or the Hollow under the mountain from the list for what is there.` }, big.node, north, hint);
 
     const list = el('ul', { class: 'ski-stops' }, stops.map((stop) => {
       const button = el('button', { type: 'button', 'aria-pressed': 'false', 'data-stop': stop.id, style: stop.tint ? `--c: ${stop.tint}` : null },
-        el('i', { 'aria-hidden': 'true' }, stop.mark), el('span', {}, stop.name), stop.kind === 'run' && el('small', {}, stop.tag));
+        el('i', { 'aria-hidden': 'true' }, stop.mark), el('span', {}, stop.name), (stop.kind === 'run' || stop.kind === 'hollow') && el('small', {}, stop.tag));
       buttons.set(stop.id, button);
       return el('li', {}, button);
     }));
@@ -392,11 +415,13 @@ export function mountSkiPlace({ link, place, data }) {
     const again = stop.kind === 'run' && !calm && el('button', { class: 'btn quiet ski-send', type: 'button', 'data-send': stop.id }, 'Send a skier down');
     if (again) again.addEventListener('click', () => sendSkier(stop));
     return [
-      el('p', { class: 'how ski-tag', style: stop.tint ? `--c: ${stop.tint}` : null }, stop.kind === 'run' && el('i', { 'aria-hidden': 'true' }, stop.mark), stop.tag),
+      el('p', { class: 'how ski-tag', style: stop.tint ? `--c: ${stop.tint}` : null }, (stop.kind === 'run' || stop.kind === 'hollow') && el('i', { 'aria-hidden': 'true' }, stop.mark), stop.tag),
       el('h3', {}, stop.name),
       stop.facts.length > 0 && el('dl', { class: 'ski-facts' }, stop.facts.map(([label, value]) => el('div', {}, el('dt', {}, label), el('dd', {}, value)))),
       el('p', { class: 'ski-about' }, stop.about),
       el('ul', { class: 'ski-on' }, stop.on.map((text) => el('li', {}, text))),
+      // A stop that is a place of its own: the way to its view. (The address changes, this map closes, that opens.)
+      stop.link && el('p', { class: 'ski-go' }, el('a', { class: 'btn quiet', href: stop.link.href, 'data-go': stop.id }, stop.link.text)),
       again].filter(Boolean);
   }
   function fill(stop) {
