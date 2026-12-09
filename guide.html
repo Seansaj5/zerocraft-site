@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Field guide · ZeroCraft</title>
-<meta name="description" content="The ZeroCraft Field guide: say what you want to do and get the command for it, see exactly how each one is typed, try them in a practice chat, and read up on the three resource packs, voice chat and the rules.">
+<meta name="description" content="The ZeroCraft Field guide: say what you want to do and get the command for it, build each one a tap at a time, try them in a practice chat that suggests as the game does, learn the basics in a quick game, and read up on the resource packs, voice chat and the rules.">
 <meta name="theme-color" content="#020106">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
@@ -89,16 +89,40 @@
         <!-- A practice chat: type a command as you would in game and see what it does. Nothing is sent anywhere.
              It never changes height (the replies scroll inside it), so the page holds still under a phone's keyboard. -->
         <div class="chat" data-chat>
-          <p class="chat-cap"><span class="how">Practice chat</span><span>Nothing here is sent to the server.</span></p>
-          <div class="chat-log" role="log" aria-label="What each command does in game" tabindex="0" data-chat-log>
-            <p class="chat-empty" data-chat-empty>Type a command below, or tap one, and see what it does in game. &ldquo;Try it&rdquo; on any command sends it here.</p>
+          <div class="chat-cap" data-chat-cap>
+            <p><span class="how">Practice chat</span><span>Nothing here is sent to the server.</span></p>
+            <!-- The basics game: a task at a time, answered by typing the command into the chat (js/guide-learn.js). -->
+            <button class="learn-go" type="button" data-learn-go hidden><span>Learn the basics</span><small data-learn-go-best></small></button>
           </div>
-          <ul class="chat-list" id="chat-list" role="listbox" aria-label="Commands that match" data-chat-list></ul>
+          <div class="learn" role="group" aria-label="Learn the basics" data-learn hidden>
+            <p class="learn-meta"><span class="how" data-learn-n></span><span class="learn-score">Streak <b data-learn-streak>0</b></span><span class="learn-score">Best <b data-learn-best>0</b></span></p>
+            <p class="learn-ask" role="status" data-learn-ask></p>
+          </div>
+          <div class="chat-log" role="log" aria-label="What each command does in game" tabindex="0" data-chat-log>
+            <p class="chat-empty" data-chat-empty>Type a slash below and the game's own suggestions open, or tap a command, and see what it does. &ldquo;Try it&rdquo; on any command sends it here.</p>
+          </div>
+          <!-- What chat offers. A row of the usual commands before anything is typed; typing a slash, a list above the bar, as in game. -->
+          <div class="chat-offer">
+            <ul class="chat-list" id="chat-list" role="listbox" aria-label="Suggestions" data-chat-list></ul>
+            <p class="learn-acts" data-learn-acts hidden><button type="button" data-learn-skip>Skip this one</button><button type="button" data-learn-stop>Stop</button></p>
+          </div>
           <form class="chat-bar" action="#commands" data-chat-form>
             <label class="sr" for="chat">Type a command to see what it does</label>
-            <input id="chat" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="chat-list" placeholder="Try /warp" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="80" data-chat-input>
+            <span class="chat-field">
+              <!-- What is still to come, greyed after the cursor: the rest of the word, then what the command takes. -->
+              <span class="chat-ghost" aria-hidden="true" data-chat-ghost></span>
+              <input id="chat" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="chat-list" placeholder="Try /warp" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="80" data-chat-input>
+            </span>
             <button class="chat-send" type="submit"><span class="sr">Send</span><i aria-hidden="true"></i></button>
           </form>
+        </div>
+        <!-- The /warp menu's postcards: the places anyone can go (data/practice.json). A tap warps you there in the practice chat. -->
+        <div class="cards" data-postcards hidden>
+          <div class="cards-head">
+            <p class="how" id="cards-h">Places to go</p>
+            <p>In game, <b class="cmd">/warp</b> opens a set of postcards. Tap one here and the practice chat takes you there, five seconds and all.</p>
+          </div>
+          <ul class="postcards" aria-labelledby="cards-h" data-postcard-list></ul>
         </div>
         <div class="still" data-teleport-note>
           <b class="figure" aria-hidden="true">5</b>
@@ -133,6 +157,11 @@
           <p class="sr" role="status" data-pick-say></p>
         </div>
         <div class="packs" data-packs></div>
+        <!-- The fourth pack: the songs. Never a choice and never required (the plugin's pack service). -->
+        <div class="pack-music" data-pack-music>
+          <span class="pack-music-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <p><span class="how">And a fourth, for the music</span> The Christmas songs at spawn come in a small pack of their own. You do not choose it: it is sent along with whichever of the three you use, and downloads only once. It is optional. Turn it down and everything else is the same; you just hear no music. <b class="cmd">/music</b> switches the songs off for you, and <b class="cmd">/radio</b> plays them wherever you are.</p>
+        </div>
       </section>
 
       <section class="part" id="voice" aria-labelledby="voice-h">

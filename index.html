@@ -13,6 +13,7 @@
 <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/ski.css">
 <script>
 (function () {
   var root = document.documentElement;
@@ -71,7 +72,19 @@
 
   <section class="band about" id="about" aria-labelledby="about-h">
     <h2 class="eyebrow" id="about-h" data-reveal>What this is</h2>
-    <p class="statement display" data-statement>ZeroCraft is a survival world with <span data-count="relics">ten</span> relics in it, and only one of each. <span data-count="bosses" data-cap>Three</span> bosses stand between you and some of them. <span data-count="hidden" data-cap>Three</span> places stay hidden until you find them. And everyone can see who is holding what.</p>
+    <p class="statement display" data-statement>ZeroCraft is a survival world with <span data-count="relics">ten</span> relics in it, and only one of each. <span data-count="bosses" data-cap>Four</span> bosses stand between you and some of them. <span data-count="hidden" data-cap>Four</span> places stay hidden until you find them. And everyone can see who is holding what.</p>
+  </section>
+
+  <!-- What changed lately (data/news.json). Each item opens here and links to where it lives; the ones this visitor has
+       not looked at yet are lit, and that is remembered on this device. -->
+  <section class="band news" id="new" aria-labelledby="new-h">
+    <p class="eyebrow" data-reveal>New on ZeroCraft</p>
+    <h2 class="display" id="new-h" data-reveal>The world keeps <i class="lit-word">moving.</i></h2>
+    <p class="lede" data-news-count aria-live="polite" data-reveal>Here is what has changed lately.</p>
+    <div class="signals" data-news data-reveal>
+      <ol class="signal-list" data-news-list></ol>
+      <button class="signal-clear" type="button" data-news-clear hidden>Mark them all as seen</button>
+    </div>
   </section>
 
   <section class="band relics" id="relics" aria-labelledby="relics-h">
@@ -102,15 +115,15 @@
 
   <section class="band bosses" id="bosses" aria-labelledby="bosses-h">
     <p class="eyebrow" data-reveal>Bosses</p>
-    <h2 class="display" id="bosses-h" data-reveal><span data-count="bosses" data-cap>Three</span> bosses. Each is keeping something.</h2>
-    <p class="lede" data-reveal>Win the fight and what it guards goes to a victor, if nobody is holding it already. Then the boss rests, and waits for the next party.</p>
+    <h2 class="display" id="bosses-h" data-reveal><span data-count="bosses" data-cap>Four</span> bosses. Each is keeping something.</h2>
+    <p class="lede" data-reveal>Win the fight and what it guards goes to a victor, if nobody is holding it already. Then the boss rests for half an hour before it can be woken again. <b class="cmd">/bosses</b> shows which of the ones you have found are ready.</p>
     <ul class="trio" data-bosses></ul>
   </section>
 
   <section class="band places" id="places" aria-labelledby="places-h">
     <p class="eyebrow" data-reveal>Places</p>
     <h2 class="display" id="places-h" data-reveal>Somewhere to be.</h2>
-    <p class="lede" data-reveal><span data-count="places" data-cap>Six</span> places were built for this world. <span data-count="hidden" data-cap>Three</span> of them are hidden: nothing points the way, and their warp unlocks when you find them on foot.</p>
+    <p class="lede" data-reveal><span data-count="places" data-cap>Seven</span> places were built for this world. <span data-count="hidden" data-cap>Four</span> of them are hidden: nothing points the way, and their warp unlocks when you find them on foot. The chests in a hidden place fill again, for you alone, every six hours.</p>
     <ul class="atlas" data-places></ul>
     <div class="warps" data-reveal>
       <p>The places on the warp list are one command away. <b class="cmd">/warp</b> opens a postcard of everywhere you can travel, and like every teleport it asks you to stand still for five seconds. A hidden place adds its own postcard when you find it on foot.</p>
@@ -171,7 +184,7 @@
         <div class="what">
           <div class="head"><h3>Accept the resource pack</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 4 done"></button></div>
           <div class="body">
-            <p>The loading screen asks to download the server's pack. Say yes: it is required, and it is how the relics, crystals and bosses get their look. There are three versions, Full, Low and PvP, and you can switch any time with <b class="cmd">/packs</b>.</p>
+            <p>The loading screen asks to download the server's pack. Say yes: it is required, and it is how the relics, crystals and bosses get their look. There are three versions, Full, Low and PvP, and you can switch any time with <b class="cmd">/packs</b>. A small fourth pack rides along with the Christmas music for spawn. That one is optional: say no to it and all you miss is the songs.</p>
             <p class="links"><a class="more" href="guide.html#packs">What each pack is for</a></p>
           </div>
         </div>

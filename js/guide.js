@@ -1,10 +1,14 @@
 // The Field guide: commands (say what you want and get the command for it, the ones you will use most, a card for each
-// that says exactly how it is typed, a search that knows the words players use, and a practice chat to try them in),
-// the three resource packs (and a few questions that pick one for you), voice chat, the rules, the modpack.
-// The commands, the goals and the rules are drawn from data/*.json: change the data and the page follows.
+// that says exactly how it is typed and builds it a tap at a time, a search that knows the words players use, a
+// practice chat that suggests as the game does, a short game to learn the basics in it, and the /warp menu's
+// postcards), the three resource packs (and a few questions that pick one for you), voice chat, the rules, the modpack.
+// The commands, the goals, the game's tasks, the postcards and the rules are drawn from data/*.json: change the data
+// and the page follows.
 //
-//   js/guide-find.js   finding a command from what was typed      js/guide-card.js   a command's card
-//   js/guide-chat.js   the practice chat                          js/guide-kit.js    small shared things
+//   js/guide-find.js     finding a command from what was typed    js/guide-card.js    a command's card, and its builder
+//   js/guide-grammar.js  what can be typed next in a line         js/guide-chat.js    the practice chat
+//   js/guide-learn.js    the basics game                          js/guide-warps.js   the postcards
+//   js/guide-kit.js      small shared things
 import { VERSION } from './config.js';
 import { DUO, copyText, mountNav } from './nav.js';
 import { mountReveals } from './reveal.js';
@@ -13,6 +17,9 @@ import { baseOf, holesOf, makeIndex, nameOf, search } from './guide-find.js';
 import { $, $$, calm, el, flip, glyph, mountGlow, mountToast, root, typedNodes, word } from './guide-kit.js';
 import { mountChat } from './guide-chat.js';
 import { cardInHash, mountCard } from './guide-card.js';
+import { makeGrammar } from './guide-grammar.js';
+import { mountLearn } from './guide-learn.js';
+import { mountPostcards } from './guide-warps.js';
 
 // The groups, in the order they are shown: [id in the data, its name, what is in it].
 const GROUPS = [
@@ -63,8 +70,9 @@ let cards = null;
 // ---- the data ----
 const load = (path) => fetch(path).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); });
 try {
-  const [commands, goals, rules, art] = await Promise.all(['data/commands.json', 'data/goals.json', 'data/rules.json', 'img/art.json'].map(load));
-  drawCommands(commands, goals);
+  // (What the page plays with, data/practice.json, is not needed to read it: without it there is no game and there are no postcards.)
+  const [commands, goals, rules, art, practice] = await Promise.all([...['data/commands.json', 'data/goals.json', 'data/rules.json', 'img/art.json'].map(load), load('data/practice.json').catch(() => ({}))]);
+  drawCommands(commands, goals, practice ?? {});
   drawPacks(art);
   mountPick();
   drawRules(rules);
@@ -81,7 +89,7 @@ try {
 // (Marked here, not in the page, so that everything can be read if this script never runs; and marked with the
 // transitions off for a moment, so that what is waiting is simply gone, not seen fading out.)
 root.classList.add('setting');
-for (const node of $$('.part > .eyebrow, .part > .display, .part > .lede, .want, .starters > .how, .chat, .still, .browse-head, .group, .pick, .packs, .near, .soon-card')) node.setAttribute('data-reveal', '');
+for (const node of $$('.part > .eyebrow, .part > .display, .part > .lede, .want, .starters > .how, .chat, .cards, .still, .browse-head, .group, .pick, .packs, .pack-music, .near, .soon-card')) node.setAttribute('data-reveal', '');
 for (const list of $$('.ways, .rules')) [...list.children].forEach((li, i) => { li.setAttribute('data-reveal', ''); li.style.setProperty('--i', i % 3); });
 $$('.tiles > li').forEach((li, i) => { li.setAttribute('data-reveal', ''); li.style.setProperty('--i', i % 4); });
 for (const group of $$('.group')) $$('.cmd-row', group).forEach((row, i) => row.style.setProperty('--r', Math.min(i, 9)));
@@ -165,7 +173,7 @@ function keptCommands(byName, changed) {
   };
 }
 
-function drawCommands(commands, goals) {
+function drawCommands(commands, goals, practice) {
   const section = $('#commands'), holder = $('[data-commands]'), results = $('[data-results]'), pills = $('[data-pills]');
   const input = $('[data-find]'), clear = $('[data-find-clear]'), found = $('[data-find-count]'), none = $('[data-find-none]'), live = $('[data-copy-live]');
   const about = new Map(GROUPS.map(([id, title, text]) => [id, { title, text }]));
@@ -193,8 +201,13 @@ function drawCommands(commands, goals) {
 
   // ---- the cards and the practice chat ----
   let chat = null;
-  cards = mountCard({ commands, groups: GROUPS, stars, tryLine: (line) => chat.run(line) });
-  chat = mountChat({ commands, spy, open: (name, from) => cards.open(name, from) });
+  const grammar = makeGrammar(commands, practice.names ?? {});
+  cards = mountCard({ commands, groups: GROUPS, grammar, stars, tryLine: (line) => chat.run(line) });
+  chat = mountChat({ commands, grammar, spy, open: (name, from) => cards.open(name, from) });
+  mountLearn({ lessons: practice.lessons, grammar, chat });
+  // The postcards: only of places the practice chat can warp to (the ones that are never hidden).
+  const arrive = byName.get('/warp')?.arrive;
+  mountPostcards({ warps: practice.warps, locked: practice.locked, places: new Set(arrive && typeof arrive === 'object' ? Object.keys(arrive) : []), run: (line) => chat.run(line) });
 
   // ---- "I want to..." ----
   mountWant(goals, byName);
@@ -632,7 +645,10 @@ function drawRules(rules) {
 function mountIndex() {
   const side = $('[data-side]'), list = $('[data-index]'), input = $('[data-find]');
   const links = $$('a', list), parts = links.map((a) => document.getElementById(a.hash.slice(1)));
-  let current = -1, queued = false, forced = false;
+  let current = -1, queued = false, forced = false, place = null;
+  // While a foldable is half-way between its two layouts (the screen has changed, the page not yet), nothing here is
+  // where it will be: the section you are in, and how far, are then kept as they last were.
+  const between = matchMedia(DUO), midFold = () => root.classList.contains('duo') !== between.matches;
 
   const isBar = () => getComputedStyle(side).getPropertyValue('--bar').trim() === '1';
   const fold = $('.finder-fold', side);
@@ -648,10 +664,15 @@ function mountIndex() {
 
   function update() {
     queued = false;
+    if (midFold()) return;
     const at = line() + 60;
     let now = 0;
     parts.forEach((part, i) => { if (part.getBoundingClientRect().top <= at) now = i; });
     if (innerHeight + scrollY >= root.scrollHeight - 2) now = Math.max(now, parts.findLastIndex((part) => part.getBoundingClientRect().top < innerHeight));
+    // Where you are, for a fold to come: how far into the section (as a share of its height, which a fold changes), or,
+    // where it has only just come up to the bars, how far below them its top is.
+    const box = parts[now].getBoundingClientRect(), under = at - 60;
+    place = { now, into: box.top < under ? (under - box.top) / Math.max(1, box.height) : null, gap: scrollY > 0 && box.top - under <= 60 ? box.top - under : null };
     // Stuck under the top bar (a phone, scrolled past the title)? Then the two bars are one solid header.
     const bar = isBar();
     root.classList.toggle('index-stuck', bar && side.getBoundingClientRect().top <= parseFloat(getComputedStyle(side).top) + 1);
@@ -671,7 +692,7 @@ function mountIndex() {
   addEventListener('scroll', () => { forced = false; ask(); }, { passive: true });
   addEventListener('resize', ask);
   update();
-  return { update, line, openFinder: () => { forced = true; update(); }, current: () => current, parts };
+  return { update, line, openFinder: () => { forced = true; update(); }, current: () => current, place: () => place, parts };
 }
 
 // ---- an open foldable ----
@@ -685,10 +706,9 @@ function mountIndex() {
 function mountFold() {
   const fold = matchMedia(DUO);
   const apply = () => {
-    // Where you are: which section, and how far into it (as a share of its height, since its height is about to change).
-    const now = Math.max(0, spy.current()), part = spy.parts[now], box = part.getBoundingClientRect(), line = spy.line();
-    // (Or, where the section has only just come up to the bars, how far below them its top is.)
-    const into = box.top < line ? (line - box.top) / Math.max(1, box.height) : null, gap = scrollY > 0 && box.top - line <= 60 ? box.top - line : null;
+    // Where you were when the page last stood still in one layout (the index keeps it: by now the screen has changed
+    // under the page, and what is on it is no longer what was being read).
+    const { now, into, gap } = spy.place() ?? { now: 0, into: null, gap: null }, part = spy.parts[now];
     root.classList.toggle('duo', fold.matches);
     drawPacks.reserve?.();
     if (into !== null || gap !== null) {

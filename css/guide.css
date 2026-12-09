@@ -253,15 +253,32 @@ html:not(.js) .want, html:not(.js) .starters, html:not(.js) .browse-head { displ
   .cmd-what { grid-column: 1 / -1; grid-row: 2; font-size: 15.5px; }
 }
 
-/* ---- the practice chat: a box that never changes height. Replies scroll inside it; suggestions are one row. ---- */
+/* ---- the practice chat: a box that never changes height. Replies scroll inside it; suggestions are one row, or (typing a slash) a list that lies over them. ---- */
 html:not(.js) .chat, html:not(.js) .pick { display: none; }
-.chat { margin-top: clamp(26px, 3.4vw, 40px); border: 1px solid #ffffff2b; border-radius: 22px; overflow: hidden; transition: border-color .3s, box-shadow .5s; }
+.chat [hidden], .cards[hidden] { display: none !important; }
+.chat { position: relative; margin-top: clamp(26px, 3.4vw, 40px); border: 1px solid #ffffff2b; border-radius: 22px; overflow: hidden; transition: border-color .3s, box-shadow .5s; }
 /* In use, it is lit from below: the one place on the page where the void answers back. */
 .js .chat[data-reveal] { transition: opacity 1s var(--ease), transform 1.1s var(--ease), border-color .3s, box-shadow .5s; }
 .chat:focus-within { border-color: #ffffff66; box-shadow: 0 22px 70px -34px #b24bff, 0 6px 30px -18px #ff5fd2; }
 /* Typing in it, the whole box is the focus ring. */
 .chat:has(.chat-bar input:focus-visible) { border-color: var(--ink); }
-.chat-cap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 14px 18px 0; font-size: 13.5px; color: var(--dim); }
+.chat-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; padding: 8px 10px 0 18px; }
+.chat-cap p { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; min-width: 0; font-size: 13.5px; color: var(--dim); }
+/* The way into the basics game, and (once there is one) the best streak on this device. */
+.learn-go { flex: none; display: inline-flex; align-items: baseline; gap: 9px; min-height: 44px; padding: 0 17px; border: 1px solid #ffffff3d; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; line-height: 42px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s, color .2s, border-color .2s; }
+.learn-go small { font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); transition: color .2s; }
+.learn-go small:empty { display: none; }
+.learn-go:focus-visible { outline-offset: -3px; }
+@media (hover: hover) { .learn-go:hover { background: var(--ink); color: #0b0714; border-color: var(--ink); } .learn-go:hover small { color: #3b3348; } }
+/* The game itself: which task, the streak and the best, and the task in plain words. Two lines are kept for the task, so the box is the same height for every one of them. */
+.learn { display: grid; gap: 8px; padding: 16px 18px 0; }
+.learn-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+.learn-meta .how { margin-right: auto; }
+.learn-score { font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+.learn-score b { display: inline-block; min-width: 1.3em; margin-left: 3px; font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.learn-score b.bump { animation: bump .9s var(--ease) both; }
+@keyframes bump { 0% { scale: 1; text-shadow: 0 0 0 #fff0; } 30% { scale: 1.5; text-shadow: 0 0 18px #ff5fd2, 0 0 34px #8000ff; } 100% { scale: 1; text-shadow: 0 0 0 #fff0; } }
+.learn-ask { min-height: 2.4em; font-family: var(--display, var(--sans)); font-weight: 600; font-size: clamp(19px, 2.2vw, 23px); line-height: 1.2; letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
 .chat-log { height: 190px; overflow: hidden auto; overscroll-behavior: contain; padding: 22px 18px 14px; -webkit-mask-image: linear-gradient(#0000, #000 26px); mask-image: linear-gradient(#0000, #000 26px); display: flex; flex-direction: column; gap: 14px; outline-offset: -4px; scrollbar-width: thin; scrollbar-color: #ffffff33 #0000; }
 /* (The first reply sits at the bottom, by the bar, as chat does in game.) */
 .chat-log > :first-child { margin-top: auto; }
@@ -277,6 +294,12 @@ html:not(.js) .chat, html:not(.js) .pick { display: none; }
 .chat-more code { font-size: 13.5px; color: var(--ink); white-space: nowrap; }
 .chat-more code i { font-style: normal; font-weight: 400; color: var(--dim); }
 [data-kind="unknown"] .chat-what { color: var(--ink); font-weight: 600; }
+/* What the basics game says about an answer: right is the one bright line, with a drawn tick; a miss is a quiet hint. */
+.chat-verdict { display: flex; align-items: baseline; gap: 10px; margin-top: 7px; color: var(--soft); font-size: 15px; line-height: 1.45; text-wrap: pretty; }
+.chat-verdict b { font-weight: 600; color: var(--ink); }
+.chat-verdict code { font-size: 13.5px; color: var(--ink); white-space: nowrap; }
+.chat-verdict[data-right] { color: var(--ink); font-weight: 600; text-shadow: 0 0 22px #ff5fd299; }
+.chat-verdict .tick { flex: none; width: 6px; height: 11px; margin: 0 2px 0 4px; border: solid var(--blush); border-width: 0 2px 2px 0; rotate: 45deg; filter: drop-shadow(0 0 5px #ff5fd2); }
 /* Standing still: the count is the one bright thing, then the line settles. */
 /* (The count sits in a ring that closes as the five seconds pass; then a light goes down the line to where you are going.) */
 .chat-wait { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; min-height: 30px; }
@@ -298,14 +321,39 @@ html:not(.js) .chat, html:not(.js) .pick { display: none; }
 .chat-try { min-height: 44px; margin: -8px 0; padding: 0 3px; border: 0; background: none; color: var(--ink); font-size: 14px; text-decoration: underline; text-decoration-color: #ffffff59; text-underline-offset: 4px; cursor: pointer; }
 @media (hover: hover) { .chat-copy:hover, .chat-card:hover, .chat-try:hover { color: #fff; text-decoration-color: currentColor; } }
 /* The suggestions: one row, always there, scrolling sideways. */
-.chat-list { display: flex; align-items: center; gap: 6px; height: 58px; padding: 0 12px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; border-top: 1px solid #ffffff17; }
+.chat-offer { position: relative; height: 58px; border-top: 1px solid #ffffff17; }
+.chat-list { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 12px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .chat-list::-webkit-scrollbar { display: none; }
 .chat-list li { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; border: 1px solid #ffffff29; border-radius: 999px; font-size: 13px; color: var(--ink); white-space: nowrap; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: border-color .2s, background .2s, box-shadow .3s; }
-.chat-list li i { margin-left: .6em; font-style: normal; font-weight: 400; color: var(--dim); }
+.chat-list li i { font-style: normal; font-weight: 400; color: var(--dim); }
 .chat-list li[aria-selected="true"] { border-color: var(--ink); box-shadow: 0 0 18px -6px #ff5fd2, inset 0 0 14px -8px #b24bff; }
 .chat-list li:active { background: #ffffff1f; }
 @media (hover: hover) { .chat-list li:hover { border-color: #ffffff80; } }
 .chat-list .chat-none { border: 0; padding: 0 6px; font-family: var(--sans); font-stretch: normal; font-weight: 400; font-size: 14.5px; letter-spacing: 0; color: var(--dim); cursor: default; }
+.chat-list .chat-none code { margin-left: .5em; font-size: 13px; color: var(--ink); }
+/* Typing a slash: the list the game shows, above the bar and lying over the log, under the word being finished
+   (--x from js/guide-chat.js: how far along the bar that word starts). The first is the one Tab takes. */
+.chat-list[data-shape="list"] { --w: min(340px, calc(100% - 10px)); position: absolute; z-index: 3; left: clamp(5px, calc(var(--x, 0px) + 5px), calc(100% - var(--w) - 5px)); bottom: 5px; display: block; width: max-content; min-width: min(190px, var(--w)); max-width: var(--w); height: auto; max-height: 226px; padding: 4px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ffffff33 #0000; border: 1px solid #ffffff3d; border-radius: 13px; background: #0b0714; box-shadow: 0 -16px 46px -24px #b24bff, 0 10px 30px -12px #000; }
+.chat-list[data-shape="list"] li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 14px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 9px; font-size: 13.5px; box-shadow: none; }
+.chat-list[data-shape="list"]:not(:has([aria-selected="true"])) li:first-child, .chat-list[data-shape="list"] li[aria-selected="true"] { background: #ffffff1c; }
+.chat-list[data-shape="list"] li[aria-selected="true"] { box-shadow: inset 0 0 0 1px #ffffff8c, 0 0 18px -6px #ff5fd2; }
+.opt { white-space: nowrap; }
+.opt-what { font-family: var(--sans); font-stretch: normal; font-weight: 400; font-size: 13px; letter-spacing: 0; color: var(--dim); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (pointer: coarse) { .chat-list[data-shape="list"] li { min-height: 44px; } .chat-list[data-shape="list"] { max-height: 190px; } }
+@media (hover: hover) { .chat-list[data-shape="list"] li:hover { background: #ffffff1c; } }
+/* In the basics game the row is the game's own two buttons, and the list names commands without saying what they are for. */
+.chat[data-learn] .chat-list[data-shape="row"], .chat[data-learn] .opt-what { display: none; }
+.chat[data-learn] .chat-list[data-shape="list"] li { grid-template-columns: minmax(0, 1fr); }
+.learn-acts { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 12px; }
+.learn-acts button { min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid #ffffff29; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .2s, background .2s; }
+.learn-acts button:active { background: #ffffff1f; }
+.learn-acts button:focus-visible { outline-offset: -3px; }
+@media (hover: hover) { .learn-acts button:hover { border-color: #ffffff80; } }
+/* What is still to come, greyed after the cursor: set exactly as the bar's own text is, over it, so it starts where the cursor stands. */
+.chat-field { position: relative; display: block; min-width: 0; }
+.chat-ghost { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 6px 0 18px; overflow: hidden; white-space: pre; pointer-events: none; font-family: var(--mono); font-stretch: 87.5%; font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
+.ghost-typed { visibility: hidden; }
+.ghost-rest { font-weight: 400; color: var(--faint); }
 .chat-bar { display: grid; grid-template-columns: minmax(0, 1fr) 56px; border-top: 1px solid #ffffff17; background: #ffffff08; }
 /* 16px, so a phone does not zoom in on it. */
 .chat-bar input { display: block; width: 100%; height: 56px; margin: 0; padding: 0 6px 0 18px; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: 16px; caret-color: var(--pink); -webkit-appearance: none; appearance: none; outline: 0; }
@@ -320,8 +368,38 @@ html:not(.js) .chat, html:not(.js) .pick { display: none; }
 .chat-send i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -8px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; rotate: 45deg; }
 @container guide (max-width: 620px) {
   .chat-log { height: 168px; padding: 20px 16px 12px; }
-  .chat-cap { padding: 12px 16px 0; }
-  .chat-bar input { padding-left: 16px; }
+  .chat-cap { padding: 10px 10px 0 16px; }
+  .chat-bar input, .chat-ghost { padding-left: 16px; }
+  .chat-list[data-shape="list"] { left: clamp(4px, calc(var(--x, 0px) + 3px), calc(100% - var(--w) - 4px)); }
+  /* (In the game on a narrow screen the log gives up some of its height to the task, so the whole of it still fits above a phone's keyboard.) */
+  .learn { padding: 14px 16px 0; }
+  .chat[data-learn] .chat-log { height: 132px; }
+}
+
+/* ---- the postcards of the /warp menu: the pack's own cards, a name on the plate of each, and a tap to go ---- */
+.cards { margin-top: clamp(30px, 4vw, 46px); }
+.cards-head p:last-child { margin-top: 8px; color: var(--dim); font-size: 16px; max-width: 36em; text-wrap: pretty; }
+.postcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.postcard { display: grid; align-content: start; justify-items: start; gap: 2px; min-width: 0; }
+.postcard-go { display: grid; align-content: start; gap: 8px; width: 100%; padding: 0 0 6px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.postcard-frame { position: relative; display: block; width: 100%; container-type: inline-size; border-radius: 5px; overflow: hidden; box-shadow: 0 16px 40px -24px #b24bff; transition: transform .5s var(--ease), box-shadow .5s; }
+.postcard-art, .postcard-art img { display: block; width: 100%; }
+.postcard-art img { height: auto; aspect-ratio: 54 / 36; image-rendering: pixelated; }
+/* (The name goes where the game writes it: on the dark plate along the foot of the card.) */
+.postcard-name { position: absolute; left: 5%; right: 5%; bottom: 5.6%; height: 22%; display: grid; place-items: center; font-weight: 600; font-size: clamp(11px, 7.4cqw, 17px); line-height: 1; letter-spacing: .01em; color: var(--ink); white-space: nowrap; }
+.postcard-about { font-size: 14px; line-height: 1.4; color: var(--dim); text-wrap: pretty; }
+.postcard code { font-size: 12.5px; font-weight: 600; color: var(--soft); transition: color .2s; }
+.postcard-go:active .postcard-frame { transform: scale(.97); }
+@media (hover: hover) {
+  .postcard-go:hover .postcard-frame { transform: translateY(-4px) rotate(-.7deg); box-shadow: 0 26px 50px -24px #ff5fd2, 0 14px 44px -22px #8000ff; }
+  .postcard-go:hover code { color: #fff; }
+}
+.postcard-more { display: inline-flex; align-items: center; min-height: 44px; font-size: 14.5px; color: var(--ink); text-decoration: underline; text-decoration-color: #ffffff59; text-underline-offset: 4px; }
+@media (hover: hover) { .postcard-more:hover { text-decoration-color: currentColor; } }
+.postcard.locked { gap: 8px; }
+.postcard.locked .postcard-name { color: var(--dim); letter-spacing: .12em; }
+@container guide (max-width: 620px) {
+  .postcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
 }
 
 /* ---- which pack is for me? One question at a time, all in the same place, so the box never changes height. ---- */
@@ -380,6 +458,14 @@ html:not(.js) .chat, html:not(.js) .pick { display: none; }
   .pack-tabs { justify-self: stretch; }
   .pack-tabs button { min-width: 0; padding: 0 8px; }
 }
+
+/* The fourth pack, for the music: a line under the three, with four bars of sound for a mark. */
+.pack-music { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 clamp(16px, 2.4vw, 28px); align-items: center; margin-top: clamp(26px, 3.4vw, 40px); padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pack-music p { color: var(--dim); font-size: 16px; max-width: 37em; text-wrap: pretty; }
+.pack-music .how { margin-bottom: 6px; }
+.pack-music-mark { display: flex; align-items: flex-end; gap: 5px; width: 31px; height: 38px; }
+.pack-music-mark i { flex: 1; border-radius: 2px; background: var(--ink); box-shadow: 0 0 12px #ff5fd2, 0 0 26px #8000ff; }
+.pack-music-mark i:nth-child(1) { height: 42%; } .pack-music-mark i:nth-child(2) { height: 100%; } .pack-music-mark i:nth-child(3) { height: 64%; } .pack-music-mark i:nth-child(4) { height: 82%; }
 
 /* ---- voice chat: move the other player and hear the difference ---- */
 .near { margin-top: clamp(28px, 3.6vw, 44px); }
@@ -483,6 +569,29 @@ html.card-open { overflow: hidden; }
 .card-still .how { margin-bottom: 3px; }
 .card-args + .card-still, .card-bare + .card-still { border-top: 0; margin-top: 0; }
 .card-args + .card-still { margin-top: -1px; }
+/* "Build it": the line you are making, and under it what can come next, a step at a time, each a thing to tap. */
+.build-line { display: grid; gap: 5px; padding: 13px 15px 13px; border: 1px solid #ffffff38; border-radius: 14px; background: #ffffff0a; overflow-wrap: anywhere; }
+.build-line code { font-size: 16px; font-weight: 500; line-height: 1.4; color: var(--soft); }
+.build-line code::before { content: ">"; margin-right: 9px; font-weight: 600; color: var(--dim); }
+.build-line code b { font-weight: 700; color: var(--ink); }
+.build-line .built { font-weight: 700; color: var(--ink); text-shadow: 0 0 18px #ff5fd2b3, 0 0 40px #8000ff99; }
+.build-line code i { font-weight: 400; color: var(--faint); }
+.build-what { min-height: 1.4em; font-size: 14.5px; line-height: 1.4; color: var(--dim); }
+.build-steps { display: grid; margin-top: 6px; }
+.build-step { display: grid; grid-template-columns: minmax(0, 6.6em) minmax(0, 1fr); gap: 4px 16px; align-items: start; padding: 10px 0; border-bottom: 1px solid #ffffff14; }
+.build-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; padding-top: 3px; }
+.build-label b { font-family: var(--mono); font-stretch: 87.5%; font-size: 14px; font-weight: 600; color: var(--blush); }
+.build-label span { font-size: 10.5px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+.build-picks { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 7px; min-width: 0; }
+.build-pick { min-width: 44px; min-height: 44px; padding: 4px 14px; border: 1px solid #ffffff2e; border-radius: 12px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s, color .2s, border-color .2s, box-shadow .3s; }
+.build-pick code { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.build-pick[aria-pressed="true"] { background: var(--ink); color: #0b0714; border-color: var(--ink); box-shadow: 0 0 24px -6px #ff5fd2, 0 0 40px -12px #8000ff; }
+.build-pick:focus-visible, .build-own:focus-visible { outline-offset: 2px; }
+@media (hover: hover) { .build-pick:not([aria-pressed="true"]):hover { border-color: #ffffff80; } }
+/* 16px, so a phone does not zoom in on it. */
+.build-own { flex: 1 1 150px; min-width: 0; height: 44px; margin: 0; padding: 0 13px; border: 1px dashed #ffffff47; border-radius: 12px; background: none; color: var(--ink); font-family: var(--mono); font-stretch: 87.5%; font-size: 16px; font-weight: 600; letter-spacing: -.01em; -webkit-appearance: none; appearance: none; }
+.build-own::placeholder { font-family: var(--sans); font-stretch: normal; font-weight: 400; letter-spacing: 0; font-size: 14.5px; color: var(--dim); opacity: 1; }
+.build-fine { grid-column: 2; font-size: 13px; line-height: 1.4; color: var(--dim); }
 .card-part { margin-top: 22px; }
 .card-part > .how { margin-bottom: 9px; }
 .card-lines { display: grid; gap: 8px; }
@@ -519,12 +628,16 @@ button.card-line:focus-visible { outline-offset: -2px; }
 /* (There, the star keeps its name for a screen reader only: the top of the card has room for one line.) */
 html.duo .card-star span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html.duo .card-kind { letter-spacing: .14em; }
+html.duo .build-step { grid-template-columns: minmax(0, 1fr); }
+html.duo .build-fine { grid-column: 1; }
 html.duo .cmd-card { --sheet: 1; left: calc(var(--fold-b) + var(--fold-gap)); right: var(--fold-gap); top: auto; bottom: 0; translate: none; width: auto; max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); border-width: 1px 1px 0; border-radius: 26px 26px 0 0; }
 @media (max-width: 760px) {
   .card-top { padding: 16px 8px 0 18px; touch-action: none; }
   .card-grab { display: block; position: absolute; left: 50%; top: 8px; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: #ffffff47; }
   .card-scroll { padding: 2px 18px 22px; }
   .card-args > div { grid-template-columns: minmax(0, 1fr); }
+  .build-step { grid-template-columns: minmax(0, 1fr); }
+  .build-fine { grid-column: 1; }
   .card-acts { padding-inline: 18px; }
   .card-acts .btn { flex: 1 1 0; padding: 0 16px; }
   .card-note { flex-basis: 100%; }
@@ -557,8 +670,10 @@ html.folding .guide-head { view-transition-name: guide-head; }
 
 @media (prefers-reduced-motion: reduce) {
   .finder-fold, .index ol::before, .index a, .pack-tabs::before, .pack-hand, .pack-motes i, .near-bars i, .pick-panel, .chat,
-  .want-fold, .want-panel, .want-goals button, .tile, .use, .yours-chip, .card-related button, .tile::before, .tile::after, .use::before, .use::after, .cmd-row::before, .pills button, .toast { transition: none !important; }
+  .want-fold, .want-panel, .want-goals button, .tile, .use, .yours-chip, .card-related button, .tile::before, .tile::after, .use::before, .use::after, .cmd-row::before, .pills button, .toast,
+  .postcard-frame, .postcard code, .build-pick, .chat-list li, .learn-go, .learn-go small, .learn-acts button, .chat-send { transition: none !important; }
+  .postcard-go:hover .postcard-frame, .postcard-go:active .postcard-frame { transform: none; }
   .js .group[data-reveal] .cmd-row { opacity: 1; transform: none; transition: none; }
-  .chat-turn, .chat-wait.there, .still.in .figure, .ways li.in .n, .rules li.in .n, .near.live .near-you::after, .packs.picked .pack-tabs,
+  .learn-score b.bump, .chat-turn, .chat-wait.there, .still.in .figure, .ways li.in .n, .rules li.in .n, .near.live .near-you::after, .packs.picked .pack-tabs,
   .js .want-line b::after, .group.in .group-mark, .cmd-row[data-state="done"] .cmd-hit { animation: none; }
 }

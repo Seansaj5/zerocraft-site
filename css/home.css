@@ -285,10 +285,34 @@
 .readout .more { margin-top: 10px; font-size: 15px; }
 .crystals > .more { color: var(--dim); }
 
-/* ---- places: the builds float on the sky. One without a picture is set in type instead. ---- */
+/* ---- places: the builds float on the sky. One with a map has it for a picture; one with neither is set in type. ---- */
 .atlas { max-width: 1240px; margin: clamp(46px, 6vw, 90px) auto 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(50px, 6vw, 90px) clamp(24px, 3.4vw, 54px); }
 .place { display: flex; flex-direction: column; align-items: center; }
-.place .art { width: 100%; aspect-ratio: 1.75; margin-bottom: 28px; }
+.place .art { position: relative; width: 100%; aspect-ratio: 1.75; margin-bottom: 28px; }
+/* The builds drift a little while they are on screen, each in its own time, and their light breathes with them. */
+.place .art.live > .lit { animation: place-drift 5.6s ease-in-out infinite alternate; animation-delay: calc(var(--n, 0) * -1.9s); }
+.place .art.live > .lit > .halo { animation: place-breathe 5.6s ease-in-out infinite alternate; animation-delay: calc(var(--n, 0) * -1.9s); }
+@keyframes place-drift { from { translate: 0 -5px; } to { translate: 0 6px; } }
+@keyframes place-breathe { from { opacity: 1; } to { opacity: .7; } }
+/* A press sends a ring of light out from the build (js/home.js adds .ping). */
+.place .art::after { content: ""; position: absolute; left: 50%; top: 58%; width: 46%; aspect-ratio: 2.6; border: 1px solid #fff; border-radius: 50%; opacity: 0; translate: -50% -50%; pointer-events: none; }
+.place .art.ping::after { animation: place-ping .95s var(--ease); }
+@keyframes place-ping { from { opacity: .7; scale: .3; } to { opacity: 0; scale: 2.3; } }
+/* A hidden place keeps a little in the dark until it is pointed at or pressed. (Only where things move: with reduced
+   motion nothing would ever light it, so it is simply lit.) */
+@media (prefers-reduced-motion: no-preference) {
+  .hidden-place .lit > .cut { opacity: .72; transition: opacity .7s; }
+  .hidden-place .art:is(.leaning, .found) .lit > .cut { opacity: 1; transition-duration: .25s; }
+}
+/* The Ski Resort's picture is its trail map (js/ski-map.js, css/ski.css), and a link that opens the whole map. */
+.place .art.map { color: inherit; border-radius: 22px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.place .art.map .sm-box { width: min(100cqw, 100cqh * var(--ar, 1.5)); opacity: 0; transition: opacity .9s; }
+.place .art.map[data-map="ready"] .sm-box { opacity: 1; }
+.place .art.map .open-map { position: absolute; left: 50%; bottom: -15px; translate: -50% 0; display: inline-flex; align-items: center; min-height: 28px; padding: 0 13px; border: 1px solid #ffffff38; border-radius: 999px; background: #08050fd9; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); white-space: nowrap; transition: border-color .25s, color .25s, background .25s; }
+.place .art.map .open-map::after { content: "\203A"; margin-left: .5em; letter-spacing: 0; color: var(--dim); }
+.place .art.map:focus-visible { outline-offset: 6px; }
+@media (hover: hover) { .place .art.map:hover .open-map { border-color: #fff; color: var(--ink); } }
+.place .art.map::after { display: none; }
 .place .art.words { border: 1px solid var(--line); border-radius: 50%; }
 .place .art.words span { font-family: var(--display); font-weight: 600; font-size: clamp(30px, 3.4vw, 48px); letter-spacing: -.03em; line-height: 1.05; background: linear-gradient(#fff 20%, #cfc3ea 80%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .1em .08em; }
 .place h3 { font-size: clamp(23px, 2.1vw, 30px); margin-top: 10px; text-wrap: balance; }
@@ -541,6 +565,104 @@ html[data-duo="inner"] .modpack { grid-column: 1; max-width: none; margin: 64px 
 /* the footer (js/nav.js): its two halves either side of the hinge */
 html[data-duo="inner"] .foot-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); align-items: start; }
 html[data-duo="inner"] .foot .fine { max-width: calc(50% - var(--gap) / 2); }
+
+/* ==== new on ZeroCraft (js/home.js drawNews): a list of what changed, one of them open ==== */
+/* One layout with the detail under its own line (a phone), one with the detail in a pane beside the list (a wide
+   window, the open screen of a folding phone): js/home.js says which with data-panes, and keeps room for the pane. */
+.news > .display { max-width: 12ch; }
+.news > .lede { min-height: 1.55em; }
+.signals { --pane: 44%; --pane-gap: clamp(30px, 4.6vw, 76px); --body: calc(127.27% - var(--pane-gap)); max-width: 1080px; margin: clamp(40px, 5vw, 70px) auto 0; text-align: left; }
+.signal-list { position: relative; }
+/* The light that marks the open one: it slides from line to line (--y and --h are the open line's place and height). */
+.signal-list::before { content: ""; position: absolute; left: -14px; right: -14px; top: 0; height: var(--h, 0); transform: translateY(var(--y, 0)); border-radius: 18px; pointer-events: none;
+  background: linear-gradient(90deg, #ffffff14, #ffffff08 55%, #ffffff00); box-shadow: inset 0 0 0 1px #ffffff14, inset 2px 0 0 -1px #ffe3f7, -8px 0 26px -14px #ff5fd2;
+  transition: transform .55s var(--ease), height .3s var(--ease); }
+.signal-list > li { border-top: 1px solid #ffffff14; }
+.signal-list > li:first-child { border-top-color: #0000; }
+.signal-list h3 { font: inherit; letter-spacing: 0; }
+.signal { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; width: 100%; min-height: 74px; padding: 14px 6px 14px 2px; border: 0; border-radius: 16px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .3s var(--ease); }
+.signal:active { transform: scale(.985); }
+.signal .dot { grid-row: 1 / span 2; justify-self: center; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff66; transition: background 1s, box-shadow 1s; }
+.signal .how { grid-column: 2; font-size: 11px; letter-spacing: .18em; }
+.signal .name { grid-column: 2; font-family: var(--display); font-weight: 600; font-size: clamp(19px, 1.7vw, 23px); letter-spacing: -.015em; line-height: 1.2; color: var(--dim); text-wrap: balance; transition: color .3s; }
+.signal .tag { grid-column: 3; grid-row: 1 / span 2; padding: 4px 10px 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px #ff9de680, 0 0 18px -4px #ff5fd2; font-size: 10.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #ffe3f7; }
+.signal .tag[hidden] { display: none; }
+@media (hover: hover) { .signal:hover .name { color: var(--ink); } }
+.signal-list > li.current .name, .signal-list > li.fresh .name { color: var(--ink); }
+.signal-list > li.fresh .dot { background: #ffe3f7; box-shadow: inset 0 0 0 1px #ffe3f7, 0 0 12px 2px #ff5fd2cc, 0 0 30px 6px #b24bff80; animation: beacon 2.6s ease-in-out infinite; }
+@keyframes beacon { 50% { box-shadow: inset 0 0 0 1px #ffe3f7, 0 0 16px 4px #ff5fd2, 0 0 42px 12px #b24bff99; } }
+.signal-body { position: relative; padding: 2px 6px 26px 36px; }
+.signal-body[hidden] { display: none; }
+.signal-body.arriving > * { animation: signal-in .6s var(--ease) both; }
+.signal-body.arriving > :nth-child(n + 3) { animation-delay: 60ms; }
+@keyframes signal-in { from { opacity: 0; transform: translateY(10px); } }
+.signal-body .how, .signal-body .title { display: none; }
+.signal-body .text { color: var(--dim); max-width: 34em; text-wrap: pretty; }
+.signal-body .more { margin-top: 8px; font-size: 15px; }
+.signal-art { display: flex; align-items: center; gap: 4%; height: clamp(150px, 42vw, 210px); margin: 4px 0 18px; }
+.signal-art .art { flex: 1 1 0; min-width: 0; height: 100%; max-width: 330px; }
+.signal-art[data-n="1"] .art { max-width: 400px; }
+/* Something with no picture is shown as its own light. */
+.signal-art.glow { height: 120px; }
+.signal-art.glow i { width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, #fff 0, var(--light, #ff9de6) 14%, color-mix(in srgb, var(--light, #ff9de6) 34%, #0000) 38%, #0000 68%); animation: signal-breathe 5s ease-in-out infinite; }
+@keyframes signal-breathe { 50% { transform: scale(1.08); opacity: .82; } }
+.signal-clear { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; padding: 0 4px; border: 0; background: none; color: var(--dim); font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .24em; text-decoration-color: #ffffff3d; transition: color .2s, text-decoration-color .2s; }
+.signal-clear[hidden] { display: none; }
+@media (hover: hover) { .signal-clear:hover { color: var(--ink); text-decoration-color: currentColor; } }
+
+/* the pane beside the list */
+.signals[data-panes="2"] .signal-list { width: var(--pane); }
+.signals[data-panes="2"] .signal-body, .signals[data-panes="2"] .signal-list.measuring .signal-body { display: block; position: absolute; left: calc(100% + var(--pane-gap)); top: 0; width: var(--body); padding: 0; }
+.signals[data-panes="2"] .signal-body[hidden] { display: none; }
+.signals[data-panes="2"] .signal-list.measuring .signal-body { display: block; visibility: hidden; }
+/* its own light, which follows the pointer across it (--px, --py) */
+.signals[data-panes="2"] .signal-body::before { content: ""; position: absolute; inset: -70px -60px; z-index: -1; border-radius: 40px; pointer-events: none; opacity: .55;
+  background: radial-gradient(420px circle at var(--px, 50%) var(--py, 26%), color-mix(in srgb, var(--light, #b24bff) 26%, #0000), #0000 70%);
+  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 30%, #0000); mask-image: radial-gradient(ellipse closest-side, #000 30%, #0000); }
+.signals[data-panes="2"] .signal-art { height: clamp(210px, 21vw, 290px); margin: 0 0 26px; justify-content: center; }
+.signals[data-panes="2"] .signal-art.glow { height: clamp(210px, 21vw, 290px); }
+.signals[data-panes="2"] .signal-art.glow i { width: 190px; height: 190px; }
+.signals[data-panes="2"] .signal-body .how { display: block; }
+.signals[data-panes="2"] .signal-body .title { display: block; margin: 8px 0 12px; font-family: var(--display); font-weight: 600; font-size: clamp(26px, 2.5vw, 36px); letter-spacing: -.025em; line-height: 1.1; text-wrap: balance; }
+.signals[data-panes="2"] .signal-body .text { font-size: clamp(16px, 1.25vw, 18px); }
+.signals[data-panes="2"] .signal-body .more { margin-top: 12px; font-size: 16px; }
+.signals[data-panes="2"] .signal { min-height: 70px; }
+@media (prefers-reduced-motion: reduce) {
+  .signal-list::before, .signal, .signal .dot, .signal .name { transition: none; }
+}
+/* a folding phone: closed, the phone layout a little tighter; open, the list in the left screen and the detail in the right */
+html[data-duo="outer"] .signals { margin-top: 30px; }
+html[data-duo="outer"] .signal-art { height: 170px; }
+html[data-duo="inner"] .signals { --pane: calc(50% - var(--gap) / 2); --pane-gap: var(--gap); --body: 100%; max-width: none; margin: 40px 0 0; }
+html[data-duo="inner"] .signal-list::before { left: -10px; right: -6px; }
+html[data-duo="inner"] .signal { min-height: 62px; padding-block: 10px; }
+html[data-duo="inner"] .signal .name { font-size: 18px; }
+html[data-duo="inner"] .signals[data-panes="2"] .signal-art, html[data-duo="inner"] .signals[data-panes="2"] .signal-art.glow { height: 190px; margin-bottom: 20px; }
+html[data-duo="inner"] .signals[data-panes="2"] .signal-body .title { font-size: 26px; }
+html[data-duo="inner"] .signals[data-panes="2"] .signal-body .text { font-size: 15.5px; }
+html[data-duo="inner"] .signals[data-panes="2"] .signal-body::before { inset: -24px -12px; }
+
+/* ==== four bosses: four across on a wide window, two by two under that, one to a row on a phone ==== */
+.trio[data-n="4"] { max-width: 1400px; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(20px, 2.6vw, 44px); }
+.trio[data-n="4"] .art.tall { height: clamp(240px, 23vw, 350px); }
+@media (max-width: 1180px) {
+  .trio[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 860px; column-gap: clamp(24px, 4vw, 60px); }
+  .trio[data-n="4"] .art.tall { height: clamp(260px, 34vw, 380px); }
+}
+@media (max-width: 860px) {
+  .trio[data-n="4"] { grid-template-columns: minmax(0, 1fr); max-width: 440px; }
+  .trio[data-n="4"] .art.tall { height: clamp(280px, 80vw, 400px); }
+}
+html[data-duo] .trio[data-n="4"] { max-width: none; }
+html[data-duo="outer"] .trio[data-n="4"] .art.tall { height: 290px; }
+html[data-duo="inner"] .trio[data-n="4"] .art.tall { height: 350px; }
+/* What a boss with nothing to give yet keeps: a shape that has not been made. */
+.unmade { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1.5px dashed #ffffff38; font-style: normal; }
+.unmade::before { content: "?"; font-family: var(--display); font-weight: 600; font-size: 17px; line-height: 1; color: #ffffff52; }
+.loot .icon .unmade { width: 46px; height: 46px; border-color: #ffffff70; }
+.loot .icon .unmade::before { color: var(--ink); }
+/* A lone last place sits in the middle of its row of three (wide windows only: narrower, the rows are two or one). */
+@media (min-width: 861px) { html:not([data-duo]) .atlas > li:last-child:nth-child(3n + 1) { grid-column: 2; } }
 
 /* ==== the unfold (js/fold.js): the void opens from the hinge ==== */
 /* --x is where the hinge is. Two dark halves part from it, each carrying a lit edge, and a seam of light is struck first. */

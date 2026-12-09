@@ -54,31 +54,33 @@
     ]
   },
   {
-    "id": "yeti-hammer",
-    "plugin": "yeti_hammer",
-    "name": "Yeti Hammer",
+    "id": "stormbell",
+    "plugin": "stormbell",
+    "name": "Stormbell",
     "tier": "santa",
     "status": "live",
-    "art": "art/codex/yeti_hammer.png",
-    "render": "img/cut/yeti-hammer.png",
-    "model": "yeti-hammer",
-    "tagline": "The mountain swings it.",
-    "about": "The Abominable's own hammer: granite bound in iron, iced over. It is a mace, and it hits like one.",
-    "obtain": { "kind": "boss", "text": "Defeat the Abominable, the hardest boss on the server. Bring friends." },
+    "art": "art/codex/mace.png",
+    "render": "img/cut/stormbell.png",
+    "model": "stormbell",
+    "tagline": "Ring it, and the sky answers.",
+    "about": "A great frozen bell hung on a mace. It has two modes, Mace and Stormbreaker, and a different set of powers in each.",
+    "obtain": { "kind": "shop", "text": "It appears in /shop once a day, some time between 2 and 10 pm EST, for 15,000 candy canes." },
     "moves": [
-      { "name": "Roaring Jump", "how": "Right-click", "what": "A roar stuns everyone near you. Then you leap, and come down too fast to dodge." },
-      { "name": "Ice Age", "how": "Crouch + right-click", "what": "The ground around you turns to snow and everyone in it starts to freeze. While it lasts the hammer becomes the Yeti Club." },
-      { "name": "Ice Impale", "how": "Yeti Club · right-click", "what": "Everyone in your Ice Age is impaled from below." },
-      { "name": "Blizzard", "how": "Yeti Club · crouch + right-click", "what": "A whiteout. It hurts everyone inside, and nobody can see you." }
+      { "name": "Ring the Change", "how": "Drop key or swap hands", "what": "Switch between Mace and Stormbreaker." },
+      { "name": "Ice Launch", "how": "Mace · right-click", "what": "Throw ice up and grapple to it. You are launched, and everyone below is slowed." },
+      { "name": "Ice Spikes", "how": "Mace · crouch + right-click", "what": "Spikes burst through the ground in a line, piercing and freezing." },
+      { "name": "Electric Dash", "how": "Stormbreaker · right-click", "what": "Through them at lightning speed. Everyone you pass is struck and stunned." },
+      { "name": "Storm Slam", "how": "Stormbreaker · crouch + right-click", "what": "Charge, leap, and come down in shockwaves of electricity." },
+      { "name": "Electric Fence", "how": "Stormbreaker · crouch + swap hands", "what": "A square of electric ice that no enemy crosses, in or out." }
     ],
     "flow": {
-      "name": "True Yeti",
-      "what": "You rise out of the steam as the yeti: twice the size, ten more hearts, bare fists. Punch, slam, boulder toss, frost breath, and one frost beam that freezes all it touches."
+      "name": "Godkiller",
+      "what": "Wings of ice and lightning: you fly. Every power lands bigger, harder and longer, and the ground breaks under them."
     },
     "passives": [
-      { "name": "Mountain Born", "what": "Strength II, Speed II, Resistance I. No fall hurts you." },
-      { "name": "The Yeti's Blessing", "what": "Now and then a blow on you is turned back on whoever threw it." },
-      { "name": "Burnout", "what": "Fire the frost beam again before it cools and the hammer weakens. Do it three times and it is nearly useless until it has rested." }
+      { "name": "Thor's Blessing", "what": "Mace mode: each hit of a combo adds a charge, and the fifth stuns everyone near you." },
+      { "name": "Thor's Grace", "what": "Stormbreaker mode: at 3 hearts you are back to full health with Speed III, Strength III and Resistance II for a while." },
+      { "name": "Stormborne", "what": "No fall hurts you." }
     ]
   },
   {
@@ -107,33 +109,31 @@
     ]
   },
   {
-    "id": "stormbell",
-    "plugin": "stormbell",
-    "name": "Stormbell",
+    "id": "yeti-hammer",
+    "plugin": "yeti_hammer",
+    "name": "Yeti Hammer",
     "tier": "mythic",
     "status": "live",
-    "art": "art/codex/mace.png",
-    "render": "img/cut/stormbell.png",
-    "model": "stormbell",
-    "tagline": "Ring it, and the sky answers.",
-    "about": "A great frozen bell hung on a mace. It has two modes, Mace and Stormbreaker, and a different set of powers in each.",
-    "obtain": { "kind": "shop", "text": "It appears in /shop once a day, some time between 2 and 10 pm EST, for 15,000 candy canes." },
+    "art": "art/codex/yeti_hammer.png",
+    "render": "img/cut/yeti-hammer.png",
+    "model": "yeti-hammer",
+    "tagline": "The mountain swings it.",
+    "about": "The Abominable's own hammer: granite bound in iron, iced over. It is a mace, and it hits like one.",
+    "obtain": { "kind": "boss", "text": "Defeat the Abominable in his hollow. The first victor to his pedestal takes it. Bring friends." },
     "moves": [
-      { "name": "Ring the Change", "how": "Drop key or swap hands", "what": "Switch between Mace and Stormbreaker." },
-      { "name": "Ice Launch", "how": "Mace · right-click", "what": "Throw ice up and grapple to it. You are launched, and everyone below is slowed." },
-      { "name": "Ice Spikes", "how": "Mace · crouch + right-click", "what": "Spikes burst through the ground in a line, piercing and freezing." },
-      { "name": "Electric Dash", "how": "Stormbreaker · right-click", "what": "Through them at lightning speed. Everyone you pass is struck and stunned." },
-      { "name": "Storm Slam", "how": "Stormbreaker · crouch + right-click", "what": "Charge, leap, and come down in shockwaves of electricity." },
-      { "name": "Electric Fence", "how": "Stormbreaker · crouch + swap hands", "what": "A square of electric ice that no enemy crosses, in or out." }
+      { "name": "Roaring Jump", "how": "Right-click", "what": "A roar stuns everyone near you. Then you leap, and come down too fast to dodge." },
+      { "name": "Ice Age", "how": "Crouch + right-click", "what": "The ground around you turns to snow and everyone in it starts to freeze. While it lasts the hammer becomes the Yeti Club." },
+      { "name": "Ice Impale", "how": "Yeti Club · right-click", "what": "Everyone in your Ice Age is impaled from below." },
+      { "name": "Blizzard", "how": "Yeti Club · crouch + right-click", "what": "A whiteout. It hurts everyone inside, and nobody can see you." }
     ],
     "flow": {
-      "name": "Godkiller",
-      "what": "Wings of ice and lightning: you fly. Every power lands bigger, harder and longer, and the ground breaks under them."
+      "name": "True Yeti",
+      "what": "You rise out of the steam as the yeti: twice the size, ten more hearts, bare fists. Punch, slam, boulder toss, frost breath, and one frost beam that freezes all it touches."
     },
     "passives": [
-      { "name": "Thor's Blessing", "what": "Mace mode: each hit of a combo adds a charge, and the fifth stuns everyone near you." },
-      { "name": "Thor's Grace", "what": "Stormbreaker mode: at 3 hearts you are back to full health with Speed III, Strength III and Resistance II for a while." },
-      { "name": "Stormborne", "what": "No fall hurts you." }
+      { "name": "Mountain Born", "what": "Strength II, Speed II, Resistance I. No fall hurts you." },
+      { "name": "The Yeti's Blessing", "what": "Now and then a blow on you is turned back on whoever threw it." },
+      { "name": "Burnout", "what": "Fire the frost beam again before it cools and the hammer weakens. Do it three times and it is nearly useless until it has rested." }
     ]
   },
   {

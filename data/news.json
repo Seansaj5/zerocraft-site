@@ -1,0 +1,68 @@
+[
+  {
+    "id": "emberclaus",
+    "kind": "A new boss",
+    "title": "Emberclaus, the Yule Wyrm",
+    "text": "A fourth boss: a great red dragon in a Santa hat, asleep on a nest of gold. He fights from the air and on the ground, in three phases, and marks every big move on the floor before it lands. He drops no relic yet. His is still being made.",
+    "href": "codex.html#emberclaus",
+    "link": "Meet him in the Codex",
+    "art": ["img/cut/emberclaus.png"],
+    "light": "#ff6a3c"
+  },
+  {
+    "id": "emberfrost-caldera",
+    "kind": "A new hidden place",
+    "title": "The Emberfrost Caldera",
+    "text": "A dragon's hall of fire and frost, with eight chests in it and Emberclaus asleep in the middle. Nothing points the way. Find it on foot, and it joins your warp list.",
+    "href": "#places",
+    "link": "See the places",
+    "art": ["img/cut/place-caldera.png"],
+    "light": "#ff6a3c"
+  },
+  {
+    "id": "tier-swap",
+    "kind": "Relics",
+    "title": "Stormbell and the Yeti Hammer change places",
+    "text": "Stormbell is now Santa tier, the highest there is. The Yeti Hammer is now Mythic.",
+    "href": "codex.html#stormbell",
+    "link": "Open Stormbell in the Codex",
+    "art": ["img/cut/stormbell.png", "img/cut/yeti-hammer.png"],
+    "light": "#ff5468"
+  },
+  {
+    "id": "bossboard",
+    "kind": "Bosses",
+    "title": "A board for the bosses",
+    "text": "/bosses shows every boss whose place you have found: ready, resting, or being fought right now. A beaten boss rests 30 minutes. And the chests of a hidden place fill again, for you alone, every six hours.",
+    "href": "guide.html#cmd/bosses",
+    "link": "/bosses in the Field guide",
+    "art": ["img/cut/krampus.png", "img/cut/ice-queen.png", "img/cut/abominable.png"]
+  },
+  {
+    "id": "arena-matches",
+    "kind": "Frostfire Arena",
+    "title": "The arena is for matches now",
+    "text": "1v1, 2v2, or four players in a free-for-all. Leave your pack at the cloakroom, hold a pad in a chamber for three seconds, and the match is sealed: nobody outside can reach in. You fight in the arena's own gear and come out exactly as you went in. Outside a match, nobody in the arena can be hit.",
+    "href": "guide.html#cmd/arena",
+    "link": "/arena in the Field guide",
+    "art": ["img/cut/place-arena.png"]
+  },
+  {
+    "id": "spawn-music",
+    "kind": "Spawn",
+    "title": "Christmas music, and a radio",
+    "text": "A Christmas playlist plays all around spawn, one song after another. /music switches it off or on for you, and /radio on plays it wherever you go. The songs come in an extra pack that downloads once, alongside the one you chose.",
+    "href": "guide.html#cmd/radio",
+    "link": "/radio in the Field guide",
+    "art": ["img/cut/place-spawn.png"]
+  },
+  {
+    "id": "frostfire",
+    "kind": "The look",
+    "title": "Lava burns blue",
+    "text": "Lava is frostfire now: ice-blue in every world, and exactly as hot as before. The Nether portal is a swirl of frost to match. Both come with the resource pack, whichever of the three you use.",
+    "href": "guide.html#packs",
+    "link": "The packs in the Field guide",
+    "light": "#7fd4ff"
+  }
+]

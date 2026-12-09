@@ -9,5 +9,6 @@
   { "goal": "trade", "say": "Type /trade and a player's name while you stand near them. You both put things in, both say ready, and it is done.", "use": ["/trade", "/ah"] },
   { "goal": "message someone", "say": "/msg and their name for a private message. /mail leaves a note if they are offline.", "use": ["/msg", "/mail"] },
   { "goal": "see the relics", "say": "The relics hall shows every relic, its tier, and who holds it right now.", "use": ["/relics", "/null"] },
-  { "goal": "fight in the arena", "say": "/warp arena takes you to the Frostfire Arena, and /arena says what is on. Lose a match and you lose nothing.", "use": ["/arena", "/warp", "/tiers"] }
+  { "goal": "fight in the arena", "say": "/warp arena takes you to the Frostfire Arena, and /arena says what is on. Lose a match and you lose nothing.", "use": ["/arena", "/warp", "/tiers"] },
+  { "goal": "hear the Christmas songs", "say": "They play while you are at spawn. /radio on plays them wherever you are, and /music off switches them off.", "use": ["/radio", "/music"] }
 ]

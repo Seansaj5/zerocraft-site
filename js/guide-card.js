@@ -2,6 +2,11 @@
 // example or two, its other forms and other names, what is worth knowing, and the commands it goes with. Copy copies
 // it; "Try it" sends it into the practice chat.
 //
+// A command that takes anything can be built on its card: "Build it" lists what can come next a step at a time (a
+// place, a made-up player, "on" or "off"), each a thing to tap, and the exact line forms above them as they are
+// chosen. Copy and "Try it" then take that line. What can come next is asked of js/guide-grammar.js, which chat's
+// suggestions ask too, so the two never disagree.
+//
 // One card for the whole page, opened from anywhere a command is shown (a row, one of the eight, a goal's answer,
 // "Yours", the chat, another card) and addressed by the page's own address: guide.html#cmd/tpa opens /tpa's.
 // On a desktop it is a panel in the middle that grows out of whatever was pressed; on a phone a sheet that rises from
@@ -9,8 +14,8 @@
 // and says so with --sheet). While it is open the page behind is inert and does not scroll, Tab stays inside it,
 // and Escape, the cross, a tap outside, a pull down on a phone, or the browser's Back closes it.
 //
-//   mountCard({ commands, groups, stars, tryLine })
-//     commands   data/commands.json; groups [[id, title], ...]
+//   mountCard({ commands, groups, grammar, stars, tryLine })
+//     commands   data/commands.json; groups [[id, title], ...]; grammar js/guide-grammar.js made from the same commands
 //     stars      { has(name), toggle(name) } the visitor's kept commands
 //     tryLine    (line) => sends a line into the practice chat
 //   returns { open(name, from, { push, instant }), close(), current() }
@@ -22,7 +27,7 @@ const HASH = '#cmd/';
 /** The command a page address asks for: "tpa" for guide.html#cmd/tpa, or null. */
 export const cardInHash = (hash = location.hash) => (hash.startsWith(HASH) ? decodeURIComponent(hash.slice(HASH.length)).toLowerCase().replace(/^\//, '') : null);
 
-export function mountCard({ commands, groups, stars, tryLine }) {
+export function mountCard({ commands, groups, grammar, stars, tryLine }) {
   const titles = new Map(groups);
   const byName = new Map(commands.map((command) => [nameOf(command.cmd), command]));
   const live = $('[data-copy-live]');
@@ -44,6 +49,16 @@ export function mountCard({ commands, groups, stars, tryLine }) {
   document.body.append(layer);
 
   let now = null, opener = null, pushed = false, inerted = [], noteTimer = 0, syntax = null;
+
+  // ---- the builder: the line you are making, and what can come next ----
+  const buildLine = el('code', {}), buildWhat = el('span', { class: 'build-what' });
+  const buildOut = el('p', { class: 'build-line', role: 'status' }, el('span', { class: 'sr' }, 'Your line: '), buildLine, buildWhat);
+  const buildSteps = el('div', { class: 'build-steps' });
+  /** What has been chosen after the command's name, a step at a time ("records", "1v1"). A message is one step, however many words. */
+  let built = [];
+  const wordsBuilt = (upTo = built.length) => built.slice(0, upTo).flatMap((value) => value.split(' '));
+  /** What a hole's own field takes: one word, or for a message, the words as they are. */
+  const tidy = (text, many) => (many ? text.replace(/\s+/g, ' ').trim() : text.replace(/\s+/g, '')).slice(0, 60);
   const isSheet = () => getComputedStyle(panel).getPropertyValue('--sheet').trim() === '1';
   const isOpen = () => layer.dataset.open === 'true';
 
@@ -70,8 +85,9 @@ export function mountCard({ commands, groups, stars, tryLine }) {
       every.length > 0 && el('dl', { class: 'card-args' }, every.map((hole) => el('div', {},
         el('dt', {}, el('code', {}, hole.text), el('span', {}, hole.needed ? 'Needed' : 'Optional')),
         el('dd', {}, explained.get(hole.name) ?? '')))),
-      !every.length && el('p', { class: 'card-bare' }, 'Nothing to add: type it exactly as it is.'),
+      !every.length && el('p', { class: 'card-bare' }, canBuild(name) ? 'It works just as it is. It can take more, too: build it below.' : 'Nothing to add: type it exactly as it is.'),
       command.still && el('p', { class: 'card-still' }, el('b', { class: 'figure', 'aria-hidden': 'true' }, '5'), el('span', {}, el('span', { class: 'how' }, 'Seconds, standing still'), ' It is a teleport, so stand still for 5 seconds. Move, and it is called off.')),
+      canBuild(name) && el('section', { class: 'card-part build', 'data-build': true }, el('h4', { class: 'how' }, 'Build it'), buildOut, buildSteps),
       command.examples?.length > 0 && part('For example', el('ul', { class: 'card-lines' }, command.examples.map((e) => tryRow(e.line, e.what)))),
       command.forms?.length > 0 && part('Also', el('ul', { class: 'card-lines' }, command.forms.map((f) => (holesOf(f.use).length
         ? el('li', {}, el('p', { class: 'card-line' }, el('code', {}, typedNodes(f.use)), el('span', { class: 'card-line-what' }, f.what), formHoles(f.use)))
@@ -80,18 +96,84 @@ export function mountCard({ commands, groups, stars, tryLine }) {
       command.aliases?.length > 0 && part('Same command, other names', el('p', { class: 'card-names' }, command.aliases.map((a) => el('code', {}, a)))),
       command.related?.length > 0 && part('Goes with', el('ul', { class: 'card-related' }, command.related.filter((r) => byName.has(r)).map((r) => el('li', {},
         el('button', { type: 'button', 'data-open': r, 'data-glow': true }, el('code', {}, baseOf(byName.get(r).cmd)), el('span', {}, byName.get(r).title ?? ''))))))].filter(Boolean));
-    // "Try it" sends a whole line: the command itself, or its first example when it cannot be typed bare.
-    const line = holes.some((h) => h.needed) ? command.examples?.[0]?.line ?? base : base;
-    tryIt.dataset.try = line;
-    tryIt.setAttribute('aria-label', `Try ${line} in the practice chat`);
-    copy.dataset.copy = holes.length ? `${base} ` : base;
-    copy.setAttribute('aria-label', `Copy ${base}`);
+    built = [];
+    drawBuilder(0);
     copy.textContent = 'Copy';
     note.textContent = '';
     paintStar(name);
     panel.dataset.cmd = command.cmd;
     $('.card-scroll', panel).scrollTop = 0;
   }
+  /** Whether there is anything to build: something can follow the command's name. */
+  function canBuild(name) {
+    const entry = grammar?.resolve(name);
+    if (!entry) return false;
+    const first = grammar.step(entry, []);
+    return first.options.length > 0 || !!first.hole;
+  }
+
+  /** One step of the builder: what it is, whether the line needs it, and the things to tap for it. */
+  function stepRow(i, step) {
+    const hole = step.hole, label = hole ? hole.name : i === 0 ? 'add' : 'then';
+    const picks = hole?.many ? hole.examples : step.options.map((o) => o.text);
+    const own = hole?.open ? el('input', { class: 'build-own', type: 'text', 'data-step': i, 'data-many': hole.many, maxlength: '60', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done',
+      placeholder: picks.length ? 'or type your own' : 'type it here', 'aria-label': `${hole.name}: type your own` }) : null;
+    return el('div', { class: 'build-step', role: 'group', 'aria-label': `${label}, ${step.complete ? 'optional' : 'needed'}`, 'data-step': i },
+      el('p', { class: 'build-label' }, el('b', {}, label), el('span', {}, step.complete ? 'Optional' : 'Needed')),
+      el('p', { class: 'build-picks' }, picks.map((text) => el('button', { class: 'build-pick', type: 'button', 'aria-pressed': 'false', 'data-step': i, 'data-pick': text }, el('code', {}, text))), own),
+      hole?.from === 'players' && el('p', { class: 'build-fine' }, 'Made-up names, to practise with. In game, type the real one.'));
+  }
+
+  /**
+   * Draws the builder from step `from` on (the steps before it stay as they are, so a field being typed in keeps its
+   * cursor), marks what is chosen, writes the line, and points Copy and "Try it" at it.
+   */
+  function drawBuilder(from = 0) {
+    const command = byName.get(now), entry = grammar?.resolve(now);
+    if (!command) return;
+    const base = baseOf(command.cmd), holes = holesOf(command.cmd);
+    if (entry && canBuild(now)) {
+      while (buildSteps.children.length > from) buildSteps.lastElementChild.remove();
+      for (let i = from; i <= built.length; i++) {
+        const step = grammar.step(entry, wordsBuilt(i));
+        if ((!step.options.length && !step.hole) || step.hole?.inside) break;
+        buildSteps.append(stepRow(i, step));
+      }
+      for (const pick of $$('.build-pick', buildSteps)) pick.setAttribute('aria-pressed', String(built[Number(pick.dataset.step)] === pick.dataset.pick));
+      for (const field of $$('.build-own', buildSteps)) {
+        const value = built[Number(field.dataset.step)], listed = $$('.build-pick', field.parentElement).some((p) => p.dataset.pick === value);
+        if (document.activeElement !== field) field.value = value !== undefined && !listed ? value : '';
+      }
+      const last = grammar.step(entry, wordsBuilt());
+      buildLine.replaceChildren(el('b', {}, now), ...built.flatMap((value) => [' ', el('span', { class: 'built' }, value)]), ...(last.hint && !last.hole?.inside ? [' ', el('i', {}, last.hint)] : []));
+      buildWhat.textContent = built.length ? (last.complete ? grammar.wayOf(entry, wordsBuilt()).what : `Still needs ${last.hole ? last.hole.text : 'one of these'}.`) : '';
+      panel.dataset.built = built.length ? [now, ...built].join(' ') : '';
+    }
+    // "Try it" sends a whole line: the one that was built; or, with nothing built, the command itself (its first
+    // example when it cannot be typed bare). Copy takes the same, with a space after it where more has to follow.
+    if (built.length && entry) {
+      const line = [now, ...built].join(' '), whole = grammar.step(entry, wordsBuilt()).complete;
+      tryIt.dataset.try = line;
+      copy.dataset.copy = whole ? line : `${line} `;
+      copy.setAttribute('aria-label', `Copy ${line}`);
+    } else {
+      tryIt.dataset.try = holes.some((h) => h.needed) ? command.examples?.[0]?.line ?? base : base;
+      copy.dataset.copy = holes.length ? `${base} ` : base;
+      copy.setAttribute('aria-label', `Copy ${base}`);
+    }
+    tryIt.setAttribute('aria-label', `Try ${tryIt.dataset.try} in the practice chat`);
+  }
+
+  /** A step is chosen, or (with no value) let go: everything after it starts again. */
+  function choose(i, value) {
+    built = value ? [...built.slice(0, i), value] : built.slice(0, i);
+    drawBuilder(i + 1);
+    clearTimeout(noteTimer);
+    copy.textContent = 'Copy';
+    note.textContent = '';
+    if (!calm && built.length) buildLine.animate([{ textShadow: '0 0 18px #ff5fd2' }, { textShadow: '0 0 0 #ff5fd200' }], { duration: 700, easing: EASE });
+  }
+
   function paintStar(name) {
     const kept = stars.has(name);
     star.setAttribute('aria-pressed', String(kept));
@@ -217,7 +299,7 @@ export function mountCard({ commands, groups, stars, tryLine }) {
     if (!calm) star.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 420, easing: EASE });
   });
   copy.addEventListener('click', async () => {
-    const base = copy.dataset.copy.trim(), result = await copyText(copy.dataset.copy, $('b', syntax));
+    const base = copy.dataset.copy.trim(), result = await copyText(copy.dataset.copy, built.length ? buildLine : $('b', syntax));
     clearTimeout(noteTimer);
     copy.textContent = result.state === 'done' ? 'Copied' : 'Selected';
     note.textContent = result.state === 'done' ? 'Paste it into chat in game.' : result.say;
@@ -225,14 +307,21 @@ export function mountCard({ commands, groups, stars, tryLine }) {
     if (result.state === 'done') noteTimer = setTimeout(() => { copy.textContent = 'Copy'; note.textContent = ''; }, 2400);
   });
   panel.addEventListener('click', (event) => {
-    const go = event.target.closest('[data-try]'), other = event.target.closest('[data-open]');
-    if (go) { const line = go.dataset.try; close({ then: () => tryLine(line) }); } else if (other) open(other.dataset.open);
+    const go = event.target.closest('[data-try]'), other = event.target.closest('[data-open]'), pick = event.target.closest('.build-pick');
+    if (pick) { const i = Number(pick.dataset.step); choose(i, built[i] === pick.dataset.pick ? '' : pick.dataset.pick); }   // tapped again, a choice is let go
+    else if (go) { const line = go.dataset.try; close({ then: () => tryLine(line) }); } else if (other) open(other.dataset.open);
   });
+  // A field of the builder: what is typed in it is that step, as it is typed.
+  buildSteps.addEventListener('input', (event) => {
+    const field = event.target.closest('.build-own');
+    if (field) choose(Number(field.dataset.step), tidy(field.value, field.dataset.many !== undefined));
+  });
+  buildSteps.addEventListener('keydown', (event) => { if (event.key === 'Enter' && event.target.closest('.build-own')) { event.preventDefault(); tryIt.focus(); } });
   document.addEventListener('keydown', (event) => {
     if (!isOpen()) return;
     if (event.key === 'Escape') { event.preventDefault(); close(); return; }
     if (event.key !== 'Tab') return;
-    const stops = $$('button, [href], [tabindex="0"]', panel).filter((node) => node.getClientRects().length > 0), first = stops[0], last = stops.at(-1), at = document.activeElement;
+    const stops = $$('button, input, [href], [tabindex="0"]', panel).filter((node) => node.getClientRects().length > 0), first = stops[0], last = stops.at(-1), at = document.activeElement;
     if (!stops.includes(at)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
     else if (event.shiftKey && at === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && at === last) { event.preventDefault(); first.focus(); }

@@ -6,10 +6,13 @@
 //   arrival   the wordmark: a tap decides, a hold collapses it (js/hero.js); the planet's sunrise is dragged along the rim
 //             (js/planet.js); the countdown's orbit spins (js/orbit.js); shooting stars can be caught and a
 //             constellation traced (js/sky-fx.js)
+//   new       what changed lately: choose one and it opens beside the list (under it on a phone), with a link to where it
+//             lives; the ones not looked at yet are lit, and looking is remembered (localStorage)
 //   relics    a reel of the showcased relics: swipe, drag, arrow keys, arrows, or their names; each opens its Codex entry
 //   crystals  choose a crystal or a tier; the readout links to its Codex entry
-//   bosses    what each one is keeping stays sealed until you ask
-//   places    the build views lean under the pointer
+//   bosses    what each one is keeping stays sealed until you ask (one keeps nothing yet, and says so)
+//   places    the build views drift, lean under the pointer and answer a press; the Ski Resort's is its trail map,
+//             which opens (js/ski-map.js)
 //   server    the numbers count up the first time they are seen
 //   join      tick the six steps off (remembered), a line fills, and the last tick is a welcome
 //   a folding phone gets its own two layouts and an unfold (js/fold.js)
@@ -37,6 +40,7 @@ const TIER = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legenda
 const OBTAIN = { boss: 'Won from a boss', 'rare-drop': 'A rare drop', recipe: 'Forged from crystals', shop: 'In the shop, once a day', present: 'Found in a present', chosen: 'It chooses you' };
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const SAVED = 'zerocraft.join';   // localStorage: the join steps already ticked off
+const NEWS_SEEN = 'zerocraft.news';   // localStorage: the ids of the news items this visitor has already looked at
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -117,10 +121,13 @@ if (!stand) {
   // ---- the data ----
   const load = (path) => fetch(path).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); });
   try {
-    const [relics, crystals, bosses, places, commands, server, art] = await Promise.all(
-      ['data/relics.json', 'data/crystals.json', 'data/bosses.json', 'data/places.json', 'data/commands.json', 'data/server.json', 'img/art.json'].map(load));
+    // (The news is an extra: without it the page is whole, and the section steps aside.)
+    const [relics, crystals, bosses, places, commands, server, art, news] = await Promise.all([
+      ...['data/relics.json', 'data/crystals.json', 'data/bosses.json', 'data/places.json', 'data/commands.json', 'data/server.json', 'img/art.json'].map(load),
+      load('data/news.json').catch(() => [])]);
     ART = art;
     THINGS = new Map([...relics.map((r) => [r.name, { ...r, kind: 'relic' }]), ...crystals.map((c) => [c.name, { ...c, kind: 'crystal' }])]);
+    drawNews(news);
     drawRelics(relics);
     drawCrystals(crystals);
     drawBosses(bosses);
@@ -134,6 +141,7 @@ if (!stand) {
     $('main').dataset.ready = '1';
   } catch (error) {
     // Say so on the page, where the missing parts would have been. The join steps do not need the data and still work.
+    $('#new')?.remove();
     for (const hole of $$('[data-reel], [data-crystals], [data-bosses], [data-places], [data-server]')) {
       hole.replaceChildren(el(hole.tagName === 'UL' ? 'li' : 'p', { class: 'failed' }, 'This part did not load. Refresh the page to try again.'));
     }
@@ -146,10 +154,156 @@ if (!stand) {
   mountReveals();
   fold.settle();
   // The sections grew after the page loaded: if the address asked for one (index.html#join), go to it now.
-  if (location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  // (index.html#place/<id> is a place's card: see drawPlaces.)
+  if (location.hash.length > 1 && !goToPlace()) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
 }
 
 // ---- sections ----
+
+/** `text` as nodes: every /command in it set as a command, and every relic and crystal named in it a link to its entry. */
+function commanded(text) {
+  return linked(text).flatMap((piece) => (typeof piece === 'string'
+    ? piece.split(/(\/[a-z]+(?: on\b)?)/).map((part, i) => (i % 2 ? el('b', { class: 'cmd' }, part) : part)).filter(Boolean)
+    : [piece]));
+}
+
+/**
+ * New on ZeroCraft: a list of what changed lately, one of them open. On a wide window or the open screen of a
+ * folding phone the open one's detail is a pane beside the list; on a phone it unfolds under its own line.
+ * Choose with a tap, a click, the arrow keys, or (with a mouse, beside the list) by moving over one.
+ *
+ * An item this visitor has not looked at yet is lit. Looking is: choosing it, following its link, or having it open
+ * on screen for a moment. That is kept on this device (localStorage), so the next visit lights only what came since.
+ *
+ * The pictures of the ones that are shut are not asked for until the list is nearly on screen.
+ */
+function drawNews(news) {
+  const section = $('#new'), box = $('[data-news]'), list = $('[data-news-list]'), count = $('[data-news-count]'), clear = $('[data-news-clear]');
+  if (!section || !list) return;
+  if (!Array.isArray(news) || !news.length) { section.remove(); return; }
+  let seen = new Set();
+  try { seen = new Set(JSON.parse(localStorage.getItem(NEWS_SEEN) ?? '[]')); } catch { /* private mode, or nothing saved: all of it is new */ }
+  const save = () => { try { localStorage.setItem(NEWS_SEEN, JSON.stringify(news.map((item) => item.id).filter((id) => seen.has(id)))); } catch { /* it still works for this visit */ } };
+
+  const items = news.map((item) => {
+    const headId = `new-${item.id}-h`, bodyId = `new-${item.id}`;
+    const tag = el('span', { class: 'tag' }, 'New');
+    const head = el('button', { class: 'signal', type: 'button', id: headId, 'aria-expanded': 'false', 'aria-controls': bodyId },
+      el('span', { class: 'dot', 'aria-hidden': 'true' }), el('span', { class: 'how' }, item.kind), el('span', { class: 'name' }, item.title), tag);
+    const link = el('a', { class: 'more', href: item.href }, item.link.split(/(\/[a-z]+)/).map((part, i) => (i % 2 ? el('b', { class: 'cmd' }, part) : part)).filter(Boolean));
+    const art = item.art?.length
+      ? el('div', { class: 'signal-art', 'data-n': String(item.art.length) })
+      : el('div', { class: 'signal-art glow', 'aria-hidden': 'true' }, el('i'));   // nothing to picture: its light
+    const body = el('div', { class: 'signal-body', id: bodyId, role: 'region', 'aria-labelledby': headId },
+      art,
+      el('p', { class: 'how', 'aria-hidden': 'true' }, item.kind),
+      el('p', { class: 'title', 'aria-hidden': 'true' }, item.title),
+      el('p', { class: 'text' }, commanded(item.text)),
+      link);
+    const li = el('li', { 'data-news': item.id, style: item.light ? `--light: ${item.light}` : null }, el('h3', {}, head), body);
+    return { item, li, head, body, link, tag, art, drawn: false };
+  });
+  list.append(...items.map((it) => it.li));
+  /** Puts an item's pictures in. `now`: ask for them at once, even while the item is shut. */
+  const picture = (it, now = true) => {
+    if (it.drawn) return;
+    it.drawn = true;
+    it.art.append(...(it.item.art ?? []).map((src) => el('div', { class: 'art' }, lit(src, '', { pixel: src.includes('/place-'), eager: now }))));
+  };
+
+  const two = () => inner() || (!document.documentElement.dataset.duo && innerWidth >= 900);
+  let current = Math.max(0, items.findIndex((it) => !seen.has(it.item.id)));
+  let onScreen = false, timer = 0;
+
+  const paint = () => {
+    const fresh = items.filter((it) => !seen.has(it.item.id)).length;
+    items.forEach((it, i) => {
+      const on = i === current, isNew = !seen.has(it.item.id);
+      it.li.classList.toggle('current', on);
+      it.li.classList.toggle('fresh', isNew);
+      it.head.setAttribute('aria-expanded', String(on));
+      it.body.hidden = !on;
+      it.tag.hidden = !isNew;
+    });
+    // The light that marks the open one slides to it.
+    const head = items[current].head.parentElement;
+    list.style.setProperty('--y', `${head.offsetTop}px`);
+    list.style.setProperty('--h', `${head.offsetHeight}px`);
+    section.dataset.fresh = String(fresh);
+    clear.hidden = fresh === 0;
+    const say = fresh === 0 ? `You have seen all ${word(items.length)}.` : fresh === items.length ? `${word(fresh, true)} things are new. Choose one.` : `${word(fresh, true)} you have not looked at yet.`;
+    if (count.textContent !== say) count.textContent = say;
+  };
+  /** The pane beside the list keeps room for the tallest detail, so choosing never moves the page. */
+  const panes = () => {
+    box.dataset.panes = two() ? '2' : '1';
+    list.style.minHeight = '';
+    if (two()) {
+      list.classList.add('measuring');
+      const tallest = Math.max(...items.map((it) => it.body.offsetHeight));
+      list.classList.remove('measuring');
+      list.style.minHeight = `${tallest}px`;
+    }
+    paint();
+  };
+  const mark = (ids) => {
+    const before = seen.size;
+    for (const id of ids) seen.add(id);
+    if (seen.size !== before) { save(); paint(); }
+  };
+  /** The open one, on screen for a moment, has been looked at. */
+  const look = () => {
+    clearTimeout(timer);
+    const id = items[current].item.id;
+    if (onScreen && !seen.has(id)) timer = setTimeout(() => { if (onScreen && items[current].item.id === id) mark([id]); }, 1400);
+  };
+  const choose = (i, { chosen = false, from = null } = {}) => {
+    const to = clamp(i, 0, items.length - 1), moved = to !== current;
+    // On a phone the detail is under its line: when one above closes, the page is held where the finger is.
+    const before = from && !two() ? from.getBoundingClientRect().top : null;
+    current = to;
+    picture(items[to]);
+    if (chosen) mark([items[to].item.id]);
+    if (moved || chosen) paint();
+    if (before !== null) { const after = from.getBoundingClientRect().top; if (Math.abs(after - before) > 1) scrollBy({ top: after - before, behavior: 'instant' }); }
+    if (moved && !calm) { const body = items[to].body; body.classList.remove('arriving'); void body.offsetWidth; body.classList.add('arriving'); }
+    look();
+  };
+
+  items.forEach((it, i) => {
+    it.head.addEventListener('click', () => choose(i, { chosen: true, from: it.head }));
+    it.li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && two() && i !== current) choose(i); });
+    it.head.addEventListener('keydown', (e) => {
+      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+      if (to === undefined || e.altKey || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      const next = clamp(to, 0, items.length - 1);
+      items[next].head.focus({ preventScroll: two() });
+      choose(next, { chosen: true, from: items[next].head });
+    });
+    it.link.addEventListener('click', () => mark([it.item.id]));
+    // The detail's own light follows the pointer across it.
+    if (!calm) {
+      let queued = false, x = 50, y = 30;
+      it.body.addEventListener('pointermove', (e) => {
+        const r = it.body.getBoundingClientRect();
+        x = (e.clientX - r.left) / r.width * 100; y = (e.clientY - r.top) / r.height * 100;
+        if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; it.body.style.setProperty('--px', `${x.toFixed(1)}%`); it.body.style.setProperty('--py', `${y.toFixed(1)}%`); }); }
+      });
+    }
+  });
+  clear.addEventListener('click', () => { mark(items.map((it) => it.item.id)); items[current].head.focus({ preventScroll: true }); });
+
+  picture(items[current], false);
+  whenSeen(list, () => items.forEach((it) => picture(it)), '600px 0px');
+  panes();
+  let wide = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; panes(); } });
+  addEventListener('zc:duo', panes);
+  document.fonts?.ready.then(panes);
+  if ('IntersectionObserver' in window) new IntersectionObserver((entries) => { onScreen = entries.at(-1).isIntersecting; look(); }, { threshold: 0.3 }).observe(list);
+  else { onScreen = true; look(); }
+}
 
 function drawRelics(relics) {
   const byId = new Map(relics.map((r) => [r.id, r]));
@@ -346,24 +500,31 @@ function drawCrystals(crystals) {
  * The room they need is always there, so nothing moves when they open.
  */
 function drawBosses(bosses) {
-  $('[data-bosses]').append(...bosses.map((boss, i) => {
+  const list = $('[data-bosses]');
+  list.dataset.n = String(bosses.length);   // the row is laid out for how many there are (css/home.css)
+  list.append(...bosses.map((boss, i) => {
     const id = `drops-${boss.id}`, things = boss.drops.map((drop) => THINGS.get(drop));
+    // A boss that drops nothing yet (`pending` says so) keeps one unlit, unnamed shape, and behind the seal the truth.
+    const none = !boss.drops.length;
     const seal = el('button', { class: 'seal', type: 'button', 'aria-expanded': 'false', 'aria-controls': id },
-      el('span', { class: 'shapes', 'aria-hidden': 'true' }, things.map((thing) => thing && el('img', { class: 'pixel', src: thing.art, alt: '', loading: 'lazy', decoding: 'async' }))),
+      el('span', { class: 'shapes', 'aria-hidden': 'true' }, none ? el('i', { class: 'unmade' }) : things.map((thing) => thing && el('img', { class: 'pixel', src: thing.art, alt: '', loading: 'lazy', decoding: 'async' }))),
       el('span', { class: 'label' }, 'See what it drops'));
-    const loot = el('ul', { class: 'loot' }, boss.drops.map((drop, n) => {
-      const thing = things[n];
-      return el('li', { style: `--n: ${n}` }, thing
-        ? el('a', { href: codex(thing.id), tabindex: '-1' }, el('span', { class: 'icon' }, lit(thing.art, '', { pixel: true })), el('b', {}, drop), el('span', { class: 'how' }, `${TIER[thing.tier]} ${thing.kind}`))
-        : el('span', {}, el('b', {}, drop)));
-    }));
-    const notes = el('ul', { class: 'terms' }, (boss.notes ?? []).map((note) => el('li', {}, linked(note))));
+    const loot = el('ul', { class: 'loot' }, none
+      ? el('li', { style: '--n: 0' }, el('a', { href: codex(boss.id), tabindex: '-1' }, el('span', { class: 'icon' }, el('i', { class: 'unmade' })), el('b', {}, 'No relic yet'), el('span', { class: 'how' }, 'Still being made')))
+      : boss.drops.map((drop, n) => {
+        const thing = things[n];
+        return el('li', { style: `--n: ${n}` }, thing
+          ? el('a', { href: codex(thing.id), tabindex: '-1' }, el('span', { class: 'icon' }, lit(thing.art, '', { pixel: true })), el('b', {}, drop), el('span', { class: 'how' }, `${TIER[thing.tier]} ${thing.kind}`))
+          : el('span', {}, el('b', {}, drop)));
+      }));
+    // Three lines under what it keeps, on every card: the fuller list is the Codex's.
+    const notes = el('ul', { class: 'terms' }, [boss.pending, ...(boss.notes ?? [])].filter(Boolean).slice(0, 3).map((note) => el('li', {}, linked(note))));
     const kept = el('div', { class: 'kept', id, 'aria-hidden': 'true' }, loot, notes);
     const card = el('li', { class: 'boss', 'data-boss': boss.id, ...reveal(i) },
       el('div', { class: 'art tall' }, lit(boss.art, boss.name)),
       el('div', { class: 'told' },
         el('span', { class: 'how' }, boss.home),
-        el('h3', {}, boss.name),
+        el('h3', {}, el('a', { href: codex(boss.id) }, boss.name)),
         el('p', {}, boss.tagline),
         el('div', { class: 'drops' }, el('span', { class: 'how' }, 'Drops'), el('div', { class: 'vault' }, seal, kept))));
     let pinned = false, since = 0;
@@ -388,15 +549,69 @@ function drawBosses(bosses) {
   }));
 }
 
+/**
+ * The places. Each is a view that floats on the sky and leans to the pointer; a press sends a ring of light out from
+ * it, and a hidden place sits a little in the dark until it is pointed at. Nothing is said that the data does not say.
+ * A place with a "map" (the Ski Resort: data/ski.json) has its map for a picture, and the picture opens the whole
+ * map (js/ski-map.js). index.html#place/<id> goes to a place's card, and opens its map if it has one.
+ */
 function drawPlaces(places) {
-  $('[data-places]').append(...places.map((place, i) => el('li', { class: place.hidden ? 'place hidden-place' : 'place', 'data-place': place.id, ...reveal(i % 3) },
-    place.art
-      ? el('div', { class: 'art wide', 'data-lean': true }, lit(place.art, `${place.name}, seen from above`, { pixel: true }))
-      : el('div', { class: 'art wide words', 'aria-hidden': 'true', 'data-lean': true }, el('span', {}, place.name)),   // no picture: the name, set large, is the picture
-    el('span', { class: 'how' }, place.hidden ? 'Hidden' : 'On the warp list'),
-    el('h3', { class: place.art ? null : 'sr' }, place.name),
-    el('p', {}, linked(place.tagline)))));
-  if (!calm) for (const view of $$('[data-lean]')) mountLean(view);
+  const list = $('[data-places]');
+  list.append(...places.map((place, i) => {
+    const view = place.map
+      ? el('a', { class: 'art wide map', href: `#place/${place.id}`, 'data-lean': true, 'data-map': 'wait', 'aria-label': `${place.name}: open the trail map` }, el('span', { class: 'open-map', 'aria-hidden': 'true' }, 'Trail map'))
+      : place.art
+        ? el('div', { class: 'art wide', 'data-lean': true, 'data-live': true }, lit(place.art, `${place.name}, seen from above`, { pixel: true }))
+        : el('div', { class: 'art wide words', 'aria-hidden': 'true', 'data-lean': true }, el('span', {}, place.name));   // no picture: the name, set large, is the picture
+    return el('li', { class: place.hidden ? 'place hidden-place' : 'place', 'data-place': place.id, 'data-reveal': true, style: `--i: ${i % 3}; --n: ${i}` },
+      view,
+      el('span', { class: 'how' }, place.hidden ? 'Hidden' : 'On the warp list'),
+      el('h3', { class: place.art || place.map ? null : 'sr' }, place.name),
+      el('p', {}, linked(place.tagline)));
+  }));
+  for (const view of $$('[data-lean]', list)) {
+    if (!calm) mountLean(view);
+    // A press answers with a ring of light, and lights a hidden place for a moment.
+    let dim = 0;
+    view.addEventListener('pointerdown', () => {
+      if (calm) return;
+      view.classList.remove('ping'); void view.offsetWidth; view.classList.add('ping', 'found');
+      clearTimeout(dim);
+      dim = setTimeout(() => view.classList.remove('found'), 2600);
+    });
+    view.addEventListener('animationend', (e) => { if (e.animationName === 'place-ping') view.classList.remove('ping'); });
+  }
+  // A map is drawn when its card is near, or at once when the address asks for it.
+  for (const place of places.filter((p) => p.map)) {
+    const link = $(`[data-place="${place.id}"] a.map`, list);
+    let begun = false;
+    const begin = () => {
+      if (begun) return;
+      begun = true;
+      Promise.all([import('./ski-map.js'), fetch(place.map).then((r) => { if (!r.ok) throw new Error(`${place.map}: ${r.status}`); return r.json(); })])
+        .then(([maps, data]) => maps.mountSkiPlace({ link, place, data }))
+        .catch((error) => {
+          // No map: the name, set large, is the picture again, and the link is only a link to this card.
+          link.dataset.map = 'failed'; link.classList.add('words'); link.replaceChildren(el('span', {}, place.name));
+          console.error(error);
+        });
+    };
+    if (placeAsked() === place.id) begin(); else whenSeen(link, begin, '80% 0px');
+  }
+  addEventListener('hashchange', () => goToPlace());
+}
+
+/** The place the address asks for (index.html#place/ski-resort), or null. */
+function placeAsked() { return location.hash.startsWith('#place/') ? decodeURIComponent(location.hash.slice(7)) : null; }
+/** Brings the place the address asks for to the middle of the screen. True if there is one. */
+function goToPlace() {
+  const id = placeAsked(), card = id && $$('[data-place]').find((node) => node.dataset.place === id);
+  if (!card) return false;
+  card.classList.add('in');
+  card.scrollIntoView({ block: 'center', behavior: 'instant' });
+  const view = $('[data-lean]', card);
+  if (view && !calm && !view.matches('.map')) { view.classList.remove('ping'); void view.offsetWidth; view.classList.add('ping'); }
+  return true;
 }
 
 /** A build view leans a few degrees towards the pointer or the finger on it, and settles back when it leaves. */

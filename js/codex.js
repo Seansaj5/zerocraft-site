@@ -35,7 +35,7 @@ const RANK = { common: 1, rare: 2, epic: 3, legendary: 2, mythic: 3, santa: 4, b
 const KIND = { relic: 'relic', crystal: 'crystal', boss: 'boss' };
 const OBTAIN = { boss: 'Won from a boss', 'rare-drop': 'A rare drop', recipe: 'Crafted', shop: 'Sold in the shop', present: 'Found in a present', chosen: 'It chooses you' };
 // The bosses whose heads are in img/boss (tools/export-models.mjs), and whether there is an angrier one to swap to.
-const HEADS = { krampus: { rage: true }, 'ice-queen': {}, abominable: { rage: true } };
+const HEADS = { krampus: { rage: true }, 'ice-queen': {}, abominable: { rage: true }, emberclaus: { rage: true } };
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const EASE = 'cubic-bezier(.2, .7, .2, 1)';
 const COMPARE = 'compare=', RECIPE = '/recipe';
@@ -685,13 +685,16 @@ function write(entry) {
     parts.push(
       el('p', { class: 'tagline' }, entry.tagline),
       block('Where', el('div', {}, el('b', {}, entry.home), el('p', {}, whereIs(place)))),
-      block('Drops', el('ul', { class: 'drops' }, entry.drops.map((name) => {
+      // A boss that drops nothing yet says so (`pending`), where the others list what they keep.
+      block('Drops', entry.drops.length ? el('ul', { class: 'drops' }, entry.drops.map((name) => {
         const thing = entries.find((other) => other.name === name && other.kind !== 'boss');
         if (!thing) return el('li', {}, el('b', {}, name));
         return el('li', {}, el('a', { href: `#${thing.id}`, 'data-entry': thing.id, style: `--tier: ${lightOf(thing)}; --rank: ${RANK[thing.tier]}` },
           el('img', { class: 'pixel', src: thing.art, alt: '', width: 16, height: 16, decoding: 'async' }),
           el('b', {}, thing.name), el('span', { class: 'tier' }, `${TIER[thing.tier]} ${KIND[thing.kind]}`)));
-      }))),
+      })) : el('div', { class: 'no-drops' }, el('i', { class: 'unmade', 'aria-hidden': 'true' }), el('div', {}, el('b', {}, 'Nothing yet'), el('p', {}, entry.pending ?? 'It drops nothing yet.')))),
+      // What a player meets in the fight, move by move, where it has been written down.
+      entry.fight?.length ? block('The fight', el('ul', {}, entry.fight.map((move) => el('li', {}, el('span', { class: 'how' }, move.when), el('b', {}, move.name), el('p', {}, move.what)))), 'fight') : null,
       entry.notes?.length ? block('Know this', el('ul', { class: 'notes' }, entry.notes.map((note) => el('li', {}, el('p', {}, note))))) : null);
   } else {
     parts.push(el('p', { class: 'tagline' }, entry.tagline), entry.about && el('p', { class: 'about' }, entry.about));

@@ -20,6 +20,13 @@
   "mx": 0.6178,
   "my": 0.18
  },
+ "img/cut/emberclaus.png": {
+  "w": 891,
+  "h": 964,
+  "halo": "img/halo/emberclaus.webp",
+  "mx": 0.1947,
+  "my": 0.18
+ },
  "img/cut/ice-queen.png": {
   "w": 631,
   "h": 1008,
@@ -61,6 +68,13 @@
   "halo": "img/halo/place-arena.webp",
   "mx": 0.18,
   "my": 0.3098
+ },
+ "img/cut/place-caldera.png": {
+  "w": 990,
+  "h": 545,
+  "halo": "img/halo/place-caldera.webp",
+  "mx": 0.18,
+  "my": 0.327
  },
  "img/cut/place-hollow.png": {
   "w": 950,

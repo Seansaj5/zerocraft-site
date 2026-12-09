@@ -40,11 +40,69 @@
       "Yeti Hammer"
     ],
     "art": "img/cut/abominable.png",
-    "tagline": "The hardest of the three, and the one that wants a party. His frost armour only breaks while four braziers burn at once.",
+    "tagline": "One of the two hardest fights on the server, and the one that wants a party. His frost armour only breaks while four braziers burn at once.",
     "notes": [
       "Four phases: wolves, avalanches, a blizzard, then rage.",
       "The Yeti Hammer goes to the first victor to reach the pedestal, if nobody holds it.",
-      "The richest loot of any boss, and three times the chance of a crystal."
+      "A rich hoard, and three times the usual chance of a crystal."
+    ]
+  },
+  {
+    "id": "emberclaus",
+    "name": "Emberclaus",
+    "home": "The Emberfrost Caldera",
+    "drops": [],
+    "pending": "No relic yet. His is still being made, so for now he pays in treasure alone.",
+    "art": "img/cut/emberclaus.png",
+    "tagline": "The Yule Wyrm: a great red dragon in a Santa hat, asleep on a nest of gold until someone touches the pedestal. Then he fights everyone in the cavern, from the air and on the ground, in three phases.",
+    "notes": [
+      "Three phases: he flies and comes down to fight, then adds frost and wind, then his fire burns blue-white and he hits harder.",
+      "Every big move is marked on the floor before it lands.",
+      "He is stronger for every player in the cavern, and walking in late does not make him easier.",
+      "Everyone who does a fair share of the fight takes from his hoard, with three times the usual chance of a crystal.",
+      "Rests 30 minutes after every defeat."
+    ],
+    "fight": [
+      {
+        "name": "Flame Strafe",
+        "when": "From the start",
+        "what": "A line of arrows on the floor, then he flies low along it breathing fire, and the floor burns behind him. Step off the line and keep out of the flames."
+      },
+      {
+        "name": "Bauble Barrage",
+        "when": "From the start",
+        "what": "He shakes burning baubles off his harness. Each lands on a marked spot, and there is one under every player. Step off the marks."
+      },
+      {
+        "name": "Talon Dive",
+        "when": "From the start",
+        "what": "He screeches, marks where someone stands, and dives on it claws first. Get out of the ring. He comes down within reach of a sword."
+      },
+      {
+        "name": "Landing",
+        "when": "Every third move",
+        "what": "He lands on a marked spot and fights from the ground for a while, where a sword reaches him: a Claw Swipe at whatever is in front of him, a Tail Sweep behind."
+      },
+      {
+        "name": "Frost Breath",
+        "when": "Below two thirds health",
+        "what": "A fan of frost marks, then he sweeps his cold breath across it. It slows and freezes, and leaves the floor slick. Get behind him, or out of reach."
+      },
+      {
+        "name": "Wing Gale",
+        "when": "Below two thirds health",
+        "what": "He raises his wings over a ring on the floor, then beats them three times. Everyone in the ring is blown away."
+      },
+      {
+        "name": "Inferno Ring",
+        "when": "Below a third: enraged",
+        "what": "He lands in the middle and a wall of fire runs out to the edge of the floor, except along three frosted lanes. Stand on a lane."
+      },
+      {
+        "name": "Roar",
+        "when": "Each new phase",
+        "what": "Snow and ice come down off the roof onto marked spots. Nothing hurts him while he roars."
+      }
     ]
   }
 ]

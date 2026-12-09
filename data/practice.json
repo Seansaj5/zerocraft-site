@@ -1,0 +1,52 @@
+{
+  "note": "What the Field guide plays with. names: made-up players and home names lent to the commands that take one (data/commands.json, \"from\"). warps: the postcards of the in-game /warp menu, in its order; only the places that are never hidden. lessons: the tasks of the basics game; an answer is a line with holes, as a command is written.",
+
+  "names": {
+    "players": ["Alex", "Steve", "Tinsel", "Mittens"],
+    "homes": ["base", "farm", "mine"]
+  },
+
+  "warps": [
+    { "id": "spawn", "name": "Spawn", "art": "img/warps/spawn.png",
+      "about": "The Christmas Wonderland: the tree, the rides, Santa and the presents." },
+    { "id": "ski", "name": "Ski Resort", "art": "img/warps/ski.png",
+      "about": "A mountain with three runs, a chairlift and free skis and snowboards.",
+      "more": { "href": "index.html#place/ski-resort", "say": "See the trail map" } },
+    { "id": "arena", "name": "Arena", "art": "img/warps/arena.png",
+      "about": "Frostfire Arena: matches in its chambers, 1v1, 2v2 or free-for-all." }
+  ],
+  "locked": { "art": "img/warps/locked.png", "about": "A hidden place is a locked card until you find it on foot. Then its postcard appears, for you." },
+
+  "lessons": [
+    { "ask": "You are lost. Get back to spawn.", "answer": ["/spawn"], "show": "/spawn",
+      "hint": "The command is the name of the place you want." },
+    { "ask": "Open the guide to everything on the server.", "answer": ["/menu"], "show": "/menu",
+      "hint": "Think of a list you choose from. Four letters." },
+    { "ask": "See the postcards of the places you can travel to.", "answer": ["/warp"], "show": "/warp",
+      "hint": "It is the word for a jump through space." },
+    { "ask": "Travel straight to the Ski Resort.", "answer": ["/warp ski"], "show": "/warp ski",
+      "hint": "The travel command, then the place's short name." },
+    { "ask": "Find a fresh spot to build, far from everyone.", "answer": ["/rt"], "show": "/rt",
+      "hint": "Two letters, short for random teleport." },
+    { "ask": "You like this spot. Save it as your home.", "answer": ["/sethome [name]"], "show": "/sethome",
+      "hint": "You are setting a home. Say just that, as one word." },
+    { "ask": "Night is falling. Go home.", "answer": ["/home [name]"], "show": "/home",
+      "hint": "One word: the place where you live." },
+    { "ask": "Ask to teleport to your friend Alex.", "answer": ["/tpa Alex"], "show": "/tpa Alex",
+      "hint": "Short for teleport ask, then their name." },
+    { "ask": "Alex has asked to teleport to you. Say yes.", "answer": ["/tpaccept"], "show": "/tpaccept",
+      "hint": "You accept a tp. Join the two words." },
+    { "ask": "Send Alex a private message that says hi.", "answer": ["/msg Alex hi"], "show": "/msg Alex hi",
+      "hint": "Short for message, then who it is for, then what to say." },
+    { "ask": "Check how many candy canes you have.", "answer": ["/candycanes"], "show": "/candycanes",
+      "hint": "The name of the money here, as one word." },
+    { "ask": "Open the candy-cane shop.", "answer": ["/shop"], "show": "/shop",
+      "hint": "The plainest word for a place that sells things." },
+    { "ask": "See who is online right now.", "answer": ["/list"], "show": "/list",
+      "hint": "You want a list of the players." },
+    { "ask": "The spawn music is too much. Switch it off.", "answer": ["/music off", "/music"], "show": "/music off",
+      "hint": "Name what you are hearing, then say off." },
+    { "ask": "Switch to the PvP resource pack.", "answer": ["/packs pvp"], "show": "/packs pvp",
+      "hint": "The command for packs, then the pack you want." }
+  ]
+}

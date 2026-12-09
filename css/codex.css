@@ -55,6 +55,9 @@ html { scrollbar-gutter: stable; --left: 50vw; --right: 50vw; }
 .cards { --art-h: clamp(150px, 15.5vw, 224px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(26px, 3vw, 46px) clamp(12px, 1.6vw, 26px); margin-top: clamp(26px, 3vw, 44px); }
 .cards.small { --art-h: clamp(96px, 9vw, 124px); grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cards.tall { --art-h: clamp(190px, 20vw, 290px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Four bosses or more stand four to a row on a wide window, and two by two below that (a phone already does). */
+@media (min-width: 900px) { .cards.tall:has(> :nth-child(4)) { --art-h: clamp(180px, 17vw, 270px); grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 600px) and (max-width: 899px) { .cards.tall:has(> :nth-child(4)) { --art-h: clamp(190px, 26vw, 260px); grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cards > li[hidden] { display: none; }
 
 .card { --px: 50%; --py: 0px; --lit: 0; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; height: 100%; padding: 6px 6px 10px; border-radius: 22px; outline-offset: 6px; -webkit-tap-highlight-color: transparent; }
@@ -177,6 +180,10 @@ html { scrollbar-gutter: stable; --left: 50vw; --right: 50vw; }
 .drops .tier { align-self: start; margin-top: 4px; font-size: 10.5px; letter-spacing: .22em; color: var(--dim); }
 .block .drops li + li { margin-top: 10px; }
 .block .notes li + li { margin-top: 10px; }
+/* A boss that drops nothing yet: a shape that has not been made, and the sentence that says so. */
+.no-drops { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 14px; align-items: start; }
+.no-drops .unmade { display: grid; place-items: center; width: 34px; height: 34px; margin-top: 1px; border-radius: 50%; border: 1.5px dashed #ffffff70; font-style: normal; }
+.no-drops .unmade::before { content: "?"; font-family: var(--display, var(--sans)); font-weight: 600; font-size: 15px; line-height: 1; color: var(--ink); }
 /* The facts: a ruled table, label on the left, as on a museum card. */
 .block { display: grid; grid-template-columns: 8.6em minmax(0, 1fr); gap: 4px 22px; padding: 22px 0; border-top: 1px solid var(--line); }
 .block:first-of-type { margin-top: clamp(26px, 3vw, 40px); }

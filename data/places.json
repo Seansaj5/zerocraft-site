@@ -4,19 +4,20 @@
     "name": "Spawn",
     "hidden": false,
     "art": "img/cut/place-spawn.png",
-    "tagline": "Where everyone arrives: a sixty-block tree, a toy train, a sleigh ride, an ice rink, a hedge maze, a daily gift, and presents hidden all over it."
+    "tagline": "Where everyone arrives: a sixty-block tree, a toy train, a sleigh ride, an ice rink, a hedge maze, a daily gift, presents hidden all over it, and Christmas music playing wherever you walk."
   },
   {
     "id": "frostfire-arena",
     "name": "Frostfire Arena",
     "hidden": false,
     "art": "img/cut/place-arena.png",
-    "tagline": "A coliseum built for PvP. Fighting is on down in the pit and off on the ring around it, so you can watch in peace."
+    "tagline": "A coliseum of sealed matches: 1v1, 2v2, or four players in a free-for-all. Leave your pack at the cloakroom, hold a pad for three seconds, and fight in the arena's own gear. Lose, and you lose nothing."
   },
   {
     "id": "ski-resort",
     "name": "Ski Resort",
     "hidden": false,
+    "map": "data/ski.json",
     "tagline": "A mountain with three runs, green, blue and black, a chairlift, and free skis and snowboards at the lodge."
   },
   {
@@ -38,6 +39,13 @@
     "name": "The Abominable's Hollow",
     "hidden": true,
     "art": "img/cut/place-hollow.png",
-    "tagline": "A frozen cavern, and the hardest fight on the server. Bring friends."
+    "tagline": "A frozen cavern, and one of the two hardest fights on the server. Bring friends."
+  },
+  {
+    "id": "emberfrost-caldera",
+    "name": "The Emberfrost Caldera",
+    "hidden": true,
+    "art": "img/cut/place-caldera.png",
+    "tagline": "A dragon's hall of fire and frost: frozen lava falls down its walls, ribs of bone over its dome, eight braziers round its rim, and a nest lined with gold. Emberclaus sleeps in it. Bring friends, and something for the heat."
   }
 ]
