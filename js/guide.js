@@ -1,17 +1,26 @@
-// The Field guide: commands (searchable, tap to copy, and a practice chat to try them in), the three resource packs
-// (and a few questions that pick one for you), voice chat, the rules, the modpack.
-// The commands and the rules are drawn from data/*.json: change the data and the page follows.
+// The Field guide: commands (say what you want and get the command for it, the ones you will use most, a card for each
+// that says exactly how it is typed, a search that knows the words players use, and a practice chat to try them in),
+// the three resource packs (and a few questions that pick one for you), voice chat, the rules, the modpack.
+// The commands, the goals and the rules are drawn from data/*.json: change the data and the page follows.
+//
+//   js/guide-find.js   finding a command from what was typed      js/guide-card.js   a command's card
+//   js/guide-chat.js   the practice chat                          js/guide-kit.js    small shared things
 import { VERSION } from './config.js';
 import { DUO, copyText, mountNav } from './nav.js';
 import { mountReveals } from './reveal.js';
 import { mountSpace } from './space.js';
+import { baseOf, holesOf, makeIndex, nameOf, search } from './guide-find.js';
+import { $, $$, calm, el, flip, glyph, mountGlow, mountToast, root, typedNodes, word } from './guide-kit.js';
+import { mountChat } from './guide-chat.js';
+import { cardInHash, mountCard } from './guide-card.js';
 
+// The groups, in the order they are shown: [id in the data, its name, what is in it].
 const GROUPS = [
-  ['getting-around', 'Getting around'],
-  ['relics', 'Relics and crystals'],
-  ['economy', 'Candy canes'],
-  ['social', 'Other players'],
-  ['fun', 'For fun'],
+  ['getting-around', 'Getting around', 'Spawn, warps, homes, and going to your friends.'],
+  ['relics', 'Relics and crystals', 'The halls, the bosses, and looking after what you hold.'],
+  ['economy', 'Candy canes', 'The money here: earning it, spending it, trading.'],
+  ['social', 'Other players', 'Messages, mail, and who is online.'],
+  ['fun', 'For fun', 'Boards, the arena, and things to do in between.'],
 ];
 // What each pack does, from the plugin's own pack menu. `hand` is how big things are in your hand, `motes` how many
 // particles the picture shows and how big, `still` whether anything in it moves.
@@ -37,28 +46,8 @@ const VERDICTS = {
   low: ['low', 'The same look with the heavy parts taken out: less smoke, no clouds, nothing animated. That should stop the stutter.'],
   try: ['full', 'Start with everything. If the game stutters, switch to Low: it is the same look, only lighter.'],
 };
-// The practice chat. Commands that move you count down the five seconds of standing still, then say where you are.
-const ARRIVALS = { '/spawn': 'You are at spawn.', '/home': 'You are home.', '/back': 'You are back where you were.', '/rt': 'You are somewhere new, far from everyone.' };
-const STARTERS = ['/menu', '/spawn', '/warp', '/home', '/shop', '/relics', '/packs', '/tiers'];
-const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-
-const root = document.documentElement;
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const $ = (selector, scope = document) => scope.querySelector(selector);
-const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
-
-/** A small element builder: el('p', { class: 'x' }, 'text', child). Null and false children are left out. */
-function el(tag, attrs = {}, ...kids) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(attrs)) {
-    if (value === false || value == null) continue;
-    if (key === 'style') node.style.cssText = value; else node.setAttribute(key, value === true ? '' : value);
-  }
-  node.append(...kids.flat(Infinity).filter((kid) => kid !== null && kid !== false && kid !== undefined));
-  return node;
-}
-const word = (n) => (n < 20 ? ONES[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10]}` : '') : String(n));
+/** Where a visitor's kept commands are remembered: on this device, and nowhere else. */
+const KEPT = 'zc-guide-yours';
 
 // ---- the shell ----
 mountNav();
@@ -67,13 +56,15 @@ for (const node of $$('[data-version]')) node.textContent = VERSION;
 const spy = mountIndex();
 mountFold();
 mountNear();
+mountGlow();
+/** The commands' cards, once the commands are drawn. */
+let cards = null;
 
 // ---- the data ----
 const load = (path) => fetch(path).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); });
 try {
-  const [commands, rules, art] = await Promise.all(['data/commands.json', 'data/rules.json', 'img/art.json'].map(load));
-  drawCommands(commands);
-  mountChat(commands);
+  const [commands, goals, rules, art] = await Promise.all(['data/commands.json', 'data/goals.json', 'data/rules.json', 'img/art.json'].map(load));
+  drawCommands(commands, goals);
   drawPacks(art);
   mountPick();
   drawRules(rules);
@@ -82,6 +73,7 @@ try {
   for (const hole of $$('[data-commands], [data-packs], [data-rules]')) {
     hole.replaceChildren(el(hole.tagName === 'OL' ? 'li' : 'p', { class: 'failed' }, 'This part did not load. Refresh the page to try again.'));
   }
+  for (const node of $$('[data-want], [data-starters], [data-yours], .browse-head')) node.hidden = true;
   $('main').dataset.ready = 'error';
   console.error(error);
 }
@@ -89,24 +81,24 @@ try {
 // (Marked here, not in the page, so that everything can be read if this script never runs; and marked with the
 // transitions off for a moment, so that what is waiting is simply gone, not seen fading out.)
 root.classList.add('setting');
-for (const node of $$('.part > .eyebrow, .part > .display, .part > .lede, .chat, .still, .group, .pick, .packs, .near, .soon-card')) node.setAttribute('data-reveal', '');
+for (const node of $$('.part > .eyebrow, .part > .display, .part > .lede, .want, .starters > .how, .chat, .still, .browse-head, .group, .pick, .packs, .near, .soon-card')) node.setAttribute('data-reveal', '');
 for (const list of $$('.ways, .rules')) [...list.children].forEach((li, i) => { li.setAttribute('data-reveal', ''); li.style.setProperty('--i', i % 3); });
+$$('.tiles > li').forEach((li, i) => { li.setAttribute('data-reveal', ''); li.style.setProperty('--i', i % 4); });
 for (const group of $$('.group')) $$('.cmd-row', group).forEach((row, i) => row.style.setProperty('--r', Math.min(i, 9)));
 $('[data-near]')?.setAttribute('data-live', '');
 void root.offsetWidth;
 root.classList.remove('setting');
 mountReveals();
 spy.update();
-// The lists grew after the page loaded: if the address asked for a section (guide.html#rules), go to it now.
-if (location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+// The lists grew after the page loaded: if the address asked for a section (guide.html#rules), go to it now; and if it
+// asked for a command (guide.html#cmd/tpa), go to the commands and open its card.
+const asked = cardInHash();
+if (asked !== null) {
+  document.getElementById('commands')?.scrollIntoView();
+  cards?.open(`/${asked}`, null, { push: false, instant: true });
+} else if (location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
 
 // ---- commands ----
-
-/** What tapping a command copies: the command itself, and a space after it if it wants more ("/home " for "/home [name]"). */
-function splitCommand(cmd) {
-  const at = cmd.indexOf(' [');
-  return at < 0 ? { base: cmd, args: '', copy: cmd } : { base: cmd.slice(0, at), args: cmd.slice(at + 1), copy: `${cmd.slice(0, at)} ` };
-}
 
 /** `text` as nodes, with every part that matches one of `terms` wrapped in <mark>. */
 function marked(text, terms) {
@@ -128,84 +120,218 @@ function marked(text, terms) {
   return out;
 }
 
-function drawCommands(commands) {
-  const holder = $('[data-commands]'), input = $('[data-find]'), clear = $('[data-find-clear]'), found = $('[data-find-count]');
-  const none = $('[data-find-none]'), live = $('[data-copy-live]');
-  const known = new Map(GROUPS), order = [...GROUPS.map(([id]) => id), ...new Set(commands.map((c) => c.group).filter((g) => !new Map(GROUPS).has(g)))];
-  const rows = [];
-  let resetTimer = 0, lastRow = null;
+/**
+ * A sentence with the commands in it set as commands: "Type /home and stand still". A command that goes on for another
+ * word is set whole when the two together are something that can be typed (`lines`): "/warp arena takes you there".
+ */
+function withCommands(text, lines = new Set()) {
+  const out = [];
+  let done = 0;
+  for (const found of text.matchAll(/\/[a-z]+/g)) {
+    let line = found[0];
+    const more = text.slice(found.index + line.length).match(/^ [a-z]+/);
+    if (more && lines.has(line + more[0])) line += more[0];
+    if (found.index > done) out.push(text.slice(done, found.index));
+    out.push(el('b', { class: 'cmd' }, line));
+    done = found.index + line.length;
+  }
+  if (done < text.length) out.push(text.slice(done));
+  return out;
+}
+
+/**
+ * The commands a visitor has kept (the star on a card), remembered on this device. Only names of commands that are
+ * in the data are kept or shown; a browser that will not store anything simply forgets them when the page goes.
+ */
+function keptCommands(byName, changed) {
+  let list = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(KEPT) ?? '[]');
+    if (Array.isArray(stored)) list = [...new Set(stored.filter((name) => typeof name === 'string' && byName.has(name)))];
+  } catch { /* nothing kept */ }
+  const save = () => { try { localStorage.setItem(KEPT, JSON.stringify(list)); } catch { /* kept until the page goes */ } };
+  return {
+    list: () => [...list],
+    has: (name) => list.includes(name),
+    /** Keeps `name`, or lets it go if it is kept. Returns whether it is kept now. */
+    toggle(name) {
+      if (!byName.has(name)) return false;
+      const kept = !list.includes(name);
+      list = kept ? [...list, name] : list.filter((n) => n !== name);
+      save();
+      changed(name, kept);
+      return kept;
+    },
+  };
+}
+
+function drawCommands(commands, goals) {
+  const section = $('#commands'), holder = $('[data-commands]'), results = $('[data-results]'), pills = $('[data-pills]');
+  const input = $('[data-find]'), clear = $('[data-find-clear]'), found = $('[data-find-count]'), none = $('[data-find-none]'), live = $('[data-copy-live]');
+  const about = new Map(GROUPS.map(([id, title, text]) => [id, { title, text }]));
+  const order = [...GROUPS.map(([id]) => id), ...new Set(commands.map((c) => c.group).filter((g) => !about.has(g)))];
+  const byName = new Map(commands.map((command) => [nameOf(command.cmd), command]));
+  const index = makeIndex(commands, { groups: GROUPS, goals });
+  const say = mountToast();
 
   for (const node of $$('[data-count="commands"]')) node.textContent = `${word(commands.length)} commands`;
 
-  async function copy(row) {
-    const result = await copyText(row.copy, row.base);
-    clearTimeout(resetTimer);
-    if (lastRow && lastRow !== row) settle(lastRow);
-    lastRow = row;
-    row.li.dataset.state = result.state;
-    row.state.textContent = result.state === 'done' ? 'Copied' : 'Selected';
-    row.say.textContent = result.state === 'done' ? '' : result.say;
-    live.textContent = result.state === 'done' ? `Copied ${row.base.textContent}. Paste it into chat.` : `${row.base.textContent}: ${result.say}`;
-    if (result.state === 'done') resetTimer = setTimeout(() => settle(row), 2400);
-  }
-  function settle(row) {
-    delete row.li.dataset.state;
-    row.state.textContent = 'Copy';
-    row.say.textContent = '';
+  // ---- the ones you have kept ----
+  const yours = $('[data-yours]'), yoursList = $('[data-yours-list]');
+  const chipFor = new Map();
+  const chip = (name) => {
+    if (!chipFor.has(name)) {
+      const command = byName.get(name);
+      chipFor.set(name, el('li', {}, el('button', { class: 'yours-chip', type: 'button', 'data-open': name, 'data-glow': true, 'aria-label': `${baseOf(command.cmd)}: ${command.title}. How it works` },
+        glyph('star'), el('code', {}, baseOf(command.cmd)))));
+    }
+    return chipFor.get(name);
+  };
+  const drawYours = () => { yoursList.replaceChildren(...stars.list().map(chip)); yours.hidden = stars.list().length === 0; };
+  const stars = keptCommands(byName, () => flip(() => [...yoursList.children], drawYours, { duration: 380 }));
+  drawYours();
+
+  // ---- the cards and the practice chat ----
+  let chat = null;
+  cards = mountCard({ commands, groups: GROUPS, stars, tryLine: (line) => chat.run(line) });
+  chat = mountChat({ commands, spy, open: (name, from) => cards.open(name, from) });
+
+  // ---- "I want to..." ----
+  mountWant(goals, byName);
+
+  // ---- the ones you will use most ----
+  const starters = commands.filter((c) => Number.isInteger(c.starter)).sort((a, b) => a.starter - b.starter);
+  const startBox = $('[data-starters]');
+  if (!starters.length) startBox.hidden = true;
+  else {
+    $('[data-starters-h]').textContent = `The ${word(starters.length)} you will use most`;
+    $('[data-tiles]').append(...starters.map((command, i) => {
+      const base = baseOf(command.cmd);
+      return el('li', {}, el('button', { class: 'tile', type: 'button', 'data-open': nameOf(command.cmd), 'data-glow': true, 'aria-label': `${base}: ${command.title}. How it works` },
+        el('span', { class: 'tile-n' }, String(i + 1).padStart(2, '0')), glyph(command.group, 'glyph tile-glyph'),
+        el('code', {}, base), el('span', { class: 'tile-title' }, command.title)));
+    }));
   }
 
-  holder.append(...order.map((group) => {
+  // ---- every command, by group ----
+
+  /** A command's row: the whole of it opens its card, and the small button at its end copies it. */
+  function makeRow(command) {
+    const name = nameOf(command.cmd), base = baseOf(command.cmd);
+    const row = { command, name, base, text: el('code', { class: 'cmd-text' }, typedNodes(command.cmd)), what: el('p', { class: 'cmd-what' }, command.what) };
+    row.hit = el('button', { class: 'cmd-hit', type: 'button', 'data-open': name, 'aria-label': `${base}: ${command.title}. How it works` });
+    row.li = el('li', { class: 'cmd-row', 'data-cmd': command.cmd, 'data-glow': true }, row.hit, row.text, row.what,
+      el('button', { class: 'cmd-copy', type: 'button', 'data-copy': name, 'aria-label': `Copy ${base}` }, 'Copy'), el('p', { class: 'cmd-say' }));
+    return row;
+  }
+
+  const sections = order.map((group) => {
     const list = commands.filter((c) => c.group === group);
     if (!list.length) return null;
-    const title = known.get(group) ?? group, id = `group-${group}`;
-    const count = el('span', { class: 'group-n' }, String(list.length));
-    const section = el('section', { class: 'group', 'data-group': group, 'aria-labelledby': id },
-      el('h3', { id }, el('span', {}, title), count),
-      el('ul', { class: 'cmds' }, list.map((command) => {
-        const { base, args, copy: text } = splitCommand(command.cmd);
-        const row = {
-          command, copy: text,
-          base: el('b', {}, base), args: args ? el('i', {}, args) : null, what: el('p', { class: 'cmd-what' }, command.what),
-          state: el('span', { class: 'cmd-state', 'aria-hidden': 'true' }, 'Copy'), say: el('p', { class: 'cmd-say' }),
-          hay: `${command.cmd} ${command.what} ${title}`.toLowerCase(), cmdHay: command.cmd.toLowerCase(),
-        };
-        const hit = el('button', { class: 'cmd-hit', type: 'button', 'aria-label': `Copy ${base}` });
-        hit.addEventListener('click', () => copy(row));
-        row.li = el('li', { class: 'cmd-row', 'data-cmd': command.cmd }, hit, el('code', { class: 'cmd-text' }, row.base, row.args && ' ', row.args), row.what, row.state, row.say);
-        rows.push(row);
-        return row.li;
-      })));
-    return section;
-  }));
-  for (const row of rows) row.group = row.li.closest('.group');
+    const { title = group, text = '' } = about.get(group) ?? {}, id = `group-${group}`;
+    return el('section', { class: 'group', 'data-group': group, 'aria-labelledby': id },
+      el('header', { class: 'group-head' }, el('span', { class: 'group-mark', 'aria-hidden': 'true' }, glyph(group)),
+        el('h4', { id }, title), text && el('p', {}, text),
+        el('span', { class: 'group-n' }, String(list.length), el('span', { class: 'sr' }, list.length === 1 ? ' command' : ' commands'))),
+      el('ul', { class: 'cmds' }, list.map((command) => makeRow(command).li)));
+  }).filter(Boolean);
+  holder.append(...sections);
 
-  /** Shows the commands that match what is typed. Every word typed has to be somewhere in the command, what it does, or its group. */
-  function filter() {
-    const typed = input.value.trim().toLowerCase();
-    const slash = typed.startsWith('/');   // "/ho" looks only at the commands themselves
-    const terms = typed.split(/\s+/).filter(Boolean);
-    let shown = 0;
-    const perGroup = new Map();
-    for (const row of rows) {
-      const match = terms.every((term) => (slash ? row.cmdHay : row.hay).includes(term));
-      row.li.hidden = !match;
-      if (match) { shown += 1; perGroup.set(row.group, (perGroup.get(row.group) ?? 0) + 1); }
-      const { base, args } = splitCommand(row.command.cmd);
-      row.base.replaceChildren(...marked(base, terms));
-      row.args?.replaceChildren(...marked(args, terms));
-      row.what.replaceChildren(...marked(row.command.what, slash ? [] : terms));
-    }
-    for (const group of $$('.group', holder)) {
-      const n = perGroup.get(group) ?? 0;
-      group.hidden = n === 0;
-      $('.group-n', group).textContent = String(n);
-    }
-    clear.hidden = !typed;
-    root.classList.toggle('finding', !!typed);
-    none.hidden = shown > 0;
-    if (!none.hidden) $('[data-find-term]', none).textContent = input.value.trim();
-    found.textContent = !typed ? '' : shown === 0 ? '' : `${shown} of ${rows.length} commands match`;
+  // One kind at a time: the pills.
+  let kind = 'all';
+  const pill = (id, label, n) => el('button', { type: 'button', 'aria-pressed': String(id === kind), 'data-kind': id }, el('span', {}, label), el('b', {}, String(n)));
+  pills.append(pill('all', 'All', commands.length), ...sections.map((s) => pill(s.dataset.group, about.get(s.dataset.group)?.title ?? s.dataset.group, $$('.cmd-row', s).length)));
+  pills.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-kind]');
+    if (!button || button.dataset.kind === kind) return;
+    kind = button.dataset.kind;
+    for (const other of $$('[data-kind]', pills)) other.setAttribute('aria-pressed', String(other === button));
+    button.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm ? 'instant' : 'smooth' });
+    flip(() => sections.filter((s) => !s.hidden), () => {
+      for (const s of sections) { s.hidden = kind !== 'all' && s.dataset.group !== kind; s.classList.add('in'); }
+    });
     spy.update();
+  });
+
+  // ---- copying ----
+  let resetTimer = 0, lastRow = null;
+  const settle = (li) => { delete li.dataset.state; $('.cmd-copy', li).textContent = 'Copy'; $('.cmd-say', li).textContent = ''; };
+  async function copy(button) {
+    const command = byName.get(button.dataset.copy), li = button.closest('.cmd-row');
+    if (!command || !li) return;
+    const base = baseOf(command.cmd);
+    // What is copied: the command itself, and a space after it if it takes more ("/home " for "/home [name]").
+    const result = await copyText(holesOf(command.cmd).length ? `${base} ` : base, $('.cmd-text b', li));
+    clearTimeout(resetTimer);
+    if (lastRow && lastRow !== li && lastRow.isConnected) settle(lastRow);
+    lastRow = li;
+    li.dataset.state = result.state;
+    button.textContent = result.state === 'done' ? 'Copied' : 'Selected';
+    $('.cmd-say', li).textContent = result.state === 'done' ? '' : result.say;
+    live.textContent = result.state === 'done' ? `Copied ${base}. Paste it into chat.` : `${base}: ${result.say}`;
+    if (result.state === 'done') { say(`Copied ${base}`, 'Paste it into chat in game.'); resetTimer = setTimeout(() => settle(li), 2400); }
+  }
+  // Anything in the section that shows a command opens its card; the small buttons copy.
+  section.addEventListener('click', (event) => {
+    const on = event.target instanceof Element ? event.target : null;
+    const copier = on?.closest('[data-copy]'), opener = on?.closest('[data-open]');
+    if (copier) copy(copier); else if (opener) cards.open(opener.dataset.open, opener);
+  });
+
+  // ---- the search ----
+  const resultRows = new Map();
+  const resultRow = (entry) => {
+    if (!resultRows.has(entry.name)) resultRows.set(entry.name, makeRow(entry.command));
+    return resultRows.get(entry.name);
+  };
+  /**
+   * Why a command is among the results when what was typed cannot be seen in it and is not a word for it either:
+   * the word it was found by ("bal" finds /candycanes by "balance"). Null when there is nothing to explain.
+   */
+  function foundBy(entry, terms) {
+    const seen = `${entry.command.cmd} ${entry.command.what}`.toLowerCase();
+    for (const term of terms) {
+      if (term.startsWith('/')) {
+        // Typed as a command: it is one of this command's other names, or the start of one ("/sp" finds /music by /spawnmusic).
+        const typed = term.slice(1), other = entry.name.startsWith(typed) ? null : entry.others.find((o) => o.startsWith(typed));
+        if (other) return `/${other}`;
+        continue;
+      }
+      if (seen.includes(term) || entry.phrases.includes(term) || entry.others.includes(term)) continue;   // typed as it is known
+      const other = entry.others.find((o) => o.startsWith(term));
+      if (other) return `/${other}`;
+      const phrase = entry.phrases.find((p) => p.split(' ').some((w) => w.startsWith(term))) ?? (entry.command.title.toLowerCase().includes(term) ? entry.command.title : null);
+      if (phrase) return phrase;
+    }
+    return null;
+  }
+
+  /** Shows the commands that fit what is typed, best first, in place of the groups; with nothing typed, the groups. */
+  function filter() {
+    const typed = input.value.trim(), finding = !!typed;
+    const { terms, results: hits, loose, near } = search(index, typed);
+    const slash = typed.startsWith('/'), marks = terms.filter((t) => t.length > 1);
+    root.classList.toggle('finding', finding);
+    clear.hidden = !finding;
+    pills.hidden = finding;
+    holder.hidden = finding;
+    none.hidden = !finding || hits.length > 0;
+    if (!none.hidden) $('[data-find-term]', none).textContent = typed;
+    const draw = () => {
+      results.hidden = !finding || hits.length === 0;
+      results.replaceChildren(...(finding ? hits : []).map(({ entry }, i) => {
+        const row = resultRow(entry), why = foundBy(entry, terms);
+        row.text.replaceChildren(...typedNodes(entry.command.cmd, (text) => marked(text, marks)));
+        row.what.replaceChildren(...marked(entry.command.what, slash ? [] : marks), ...(why ? [el('span', { class: 'cmd-why' }, 'Found by ', el('q', {}, why))] : []));
+        if (i === 0) row.li.dataset.best = ''; else delete row.li.dataset.best;
+        return row.li;
+      }));
+    };
+    if (finding && !results.hidden) flip(() => [...results.children], draw, { duration: 360 }); else draw();
+    const n = hits.length, of = `${n} of ${commands.length} commands`;
+    found.textContent = !finding || !n ? '' : near ? `Nothing is called that. The closest: ${of}.` : loose ? `Nothing fits every word. ${of} fit some.` : `${of} match`;
+    spy.update();
+    return hits;
   }
 
   /** While something is typed, the results start right under the bars: bring them there if they are anywhere else. */
@@ -217,6 +343,13 @@ function drawCommands(commands) {
 
   input.addEventListener('input', () => { filter(); bringUp(); });
   input.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    if (event.key === 'Enter') {
+      // Enter opens the best match.
+      const best = $('.cmd-row .cmd-hit', results);
+      if (input.value.trim() && best && !results.hidden) { event.preventDefault(); cards.open(best.dataset.open, best); }
+      return;
+    }
     if (event.key !== 'Escape') return;
     if (input.value) { event.preventDefault(); input.value = ''; filter(); } else input.blur();
   });
@@ -227,7 +360,7 @@ function drawCommands(commands) {
   document.addEventListener('keydown', (event) => {
     if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
     const on = event.target instanceof Element ? event.target : null;
-    if (on?.closest('input, textarea, select, [contenteditable]') || root.classList.contains('menu-open')) return;
+    if (on?.closest('input, textarea, select, [contenteditable]') || root.classList.contains('menu-open') || root.classList.contains('card-open')) return;
     event.preventDefault();
     spy.openFinder();
     input.focus({ preventScroll: true });
@@ -237,6 +370,62 @@ function drawCommands(commands) {
   input.addEventListener('focus', () => spy.update());
   input.addEventListener('blur', () => spy.update());
   if (input.value) filter();   // the browser kept what was typed (a reload, or Back)
+}
+
+// ---- "I want to..." ----
+
+/**
+ * Players think in goals, not in command names: a row of things to want (data/goals.json), each a button. Choosing
+ * one finishes the sentence ("I want to go home"), says how in a line, and shows the command or commands for it; each
+ * of those opens its card. The answers all lie in the same place, one over another, each folded shut until it is
+ * asked for (css/guide.css), so the space is as tall as the answer in it and what lies below moves smoothly.
+ */
+function mountWant(goals, byName) {
+  const box = $('[data-want]'), list = $('[data-want-goals]'), stack = $('[data-want-stack]'), line = $('[data-want-goal]'), live = $('[data-want-live]');
+  const asks = goals.map((goal) => ({ ...goal, use: goal.use.filter((name) => byName.has(name)) })).filter((goal) => goal.use.length);
+  if (!box || !asks.length) { if (box) box.hidden = true; return; }
+  /** What can be typed whole, beyond a command's own name: its examples, and its other forms that take nothing. */
+  const lines = new Set([...byName.values()].flatMap((command) => [...(command.examples ?? []).map((e) => e.line), ...(command.forms ?? []).map((f) => f.use).filter((use) => !holesOf(use).length)]));
+  const buttons = asks.map((goal, i) => el('button', { type: 'button', 'aria-pressed': 'false', 'data-goal': i }, goal.goal));
+  const panels = asks.map((goal, i) => el('div', { class: 'want-panel', 'data-panel': i }, el('div', { class: 'want-in' },
+    el('p', { class: 'want-how' }, withCommands(goal.say, lines)),
+    el('ul', { class: 'want-use' }, goal.use.map((name) => {
+      const command = byName.get(name);
+      return el('li', {}, el('button', { class: 'use', type: 'button', 'data-open': name, 'data-glow': true, 'aria-label': `${baseOf(command.cmd)}: ${command.title}. How it works` },
+        el('code', {}, typedNodes(command.cmd)), el('span', {}, command.title)));
+    })))));
+  for (const panel of panels) panel.inert = true;
+  list.append(...buttons.map((button) => el('li', {}, button)));
+  stack.append(...panels);
+
+  let chosen = -1, typing = 0;
+  /** The goal is written into the sentence a letter at a time (at once, with reduced motion). */
+  function write(text) {
+    const mine = ++typing;
+    if (calm) { line.textContent = text; return; }
+    let i = 0;
+    line.textContent = '';
+    const step = () => {
+      if (mine !== typing) return;
+      line.textContent = text.slice(0, ++i);
+      if (i < text.length) setTimeout(step, 26);
+    };
+    step();
+  }
+  function choose(i) {
+    chosen = i === chosen ? -1 : i;
+    buttons.forEach((button, n) => button.setAttribute('aria-pressed', String(n === chosen)));
+    panels.forEach((panel, n) => { panel.classList.toggle('on', n === chosen); panel.inert = n !== chosen; });
+    box.dataset.open = String(chosen >= 0);
+    if (chosen < 0) { typing += 1; line.textContent = '…'; live.textContent = ''; return; }
+    const goal = asks[chosen];
+    write(goal.goal);
+    live.textContent = `To ${goal.goal}: ${goal.say}`;
+  }
+  list.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-goal]');
+    if (button) choose(Number(button.dataset.goal));
+  });
 }
 
 // ---- resource packs ----
@@ -393,204 +582,6 @@ function mountPick() {
     }
   });
   show('play', { focus: false });
-}
-
-// ---- the practice chat ----
-
-/** How many single-letter changes turn `a` into `b` (for "did you mean"). */
-function distance(a, b) {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const nextRow = [i];
-    for (let j = 1; j <= b.length; j++) nextRow[j] = Math.min(row[j] + 1, nextRow[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    row = nextRow;
-  }
-  return row[b.length];
-}
-
-/**
- * The practice chat: type a command as in game (suggestions follow what is typed; Tab or a tap completes one), press
- * Enter, and read what it would do. It only knows the commands in data/commands.json: anything else, whatever it is,
- * is "unknown". Nothing typed here leaves the page.
- * The box never changes height: replies scroll inside the log, suggestions are one row that scrolls sideways.
- */
-function mountChat(commands) {
-  const chat = $('[data-chat]'), log = $('[data-chat-log]'), list = $('[data-chat-list]'), form = $('[data-chat-form]'), input = $('[data-chat-input]'), live = $('[data-copy-live]');
-  if (!chat || !input) return;
-  const known = commands.map((command) => { const parts = splitCommand(command.cmd); return { command, ...parts, key: parts.base.toLowerCase(), hay: `${command.cmd} ${command.what}`.toLowerCase() }; });
-  const byLength = [...known].sort((a, b) => b.key.length - a.key.length);
-  const sent = [];
-  let options = [], active = -1, recall = -1, turns = 0;
-
-  /**
-   * The command a line of chat starts with (the longest that fits: "/mail send" before "/mail"), or null. A command
-   * of two words answers to its first word as well ("/mail read" is told about "/mail send", which says how to read).
-   */
-  const find = (typed) => {
-    const low = typed.toLowerCase(), first = low.split(' ')[0];
-    return byLength.find((k) => low === k.key || low.startsWith(`${k.key} `)) ?? byLength.find((k) => k.key.includes(' ') && k.key.split(' ')[0] === first) ?? null;
-  };
-
-  /** The commands to offer for what is typed so far. */
-  function matches(typed) {
-    const raw = typed.trimStart().toLowerCase(), low = raw.trimEnd();
-    if (!low) return STARTERS.map((base) => known.find((k) => k.key === base)).filter(Boolean);
-    const exact = byLength.find((k) => raw.startsWith(`${k.key} `));
-    if (exact) return [exact];   // already past the command and into what it takes
-    if (low.startsWith('/')) {
-      const word = low.slice(1);
-      return [...known.filter((k) => k.key.startsWith(low)), ...known.filter((k) => !k.key.startsWith(low) && word.length > 1 && k.key.includes(word))].slice(0, 8);
-    }
-    const words = low.split(/\s+/);
-    return [...known.filter((k) => k.key.includes(words[0])), ...known.filter((k) => !k.key.includes(words[0]) && words.every((w) => k.hay.includes(w)))].slice(0, 8);
-  }
-
-  function offer() {
-    options = matches(input.value);
-    active = -1;
-    list.replaceChildren(...(options.length
-      ? options.map((k, i) => el('li', { role: 'option', id: `chat-opt-${i}`, 'aria-selected': 'false', 'data-i': i }, el('b', {}, k.base), k.args && ' ', k.args && el('i', {}, k.args)))
-      : [el('li', { class: 'chat-none', role: 'presentation' }, 'No command like that. Try /menu.')]));
-    list.scrollLeft = 0;
-    input.setAttribute('aria-expanded', String(options.length > 0));
-    input.removeAttribute('aria-activedescendant');
-  }
-  function mark(i) {
-    active = i;
-    [...list.children].forEach((li, n) => li.setAttribute('aria-selected', String(n === i)));
-    if (i < 0) { input.removeAttribute('aria-activedescendant'); return; }
-    const li = list.children[i];
-    input.setAttribute('aria-activedescendant', li.id);
-    list.scrollTo({ left: li.offsetLeft - (list.clientWidth - li.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' });
-  }
-
-  /** A suggestion is taken: one that needs more (a name, a player) is finished for you to go on typing; any other is sent. */
-  function take(k) {
-    if (!k.args) { send(k.base); return; }
-    input.value = k.copy;
-    offer();
-    input.focus({ preventScroll: true });
-    keep();
-  }
-
-  /** What the game would do with a line of chat. Returns { kind, nodes, copy }. */
-  function answer(typed) {
-    const text = typed.replace(/\s+/g, ' ').trim();
-    const tryIt = (base) => el('button', { class: 'chat-try', type: 'button', 'data-try': base }, base);
-    if (!text.startsWith('/')) {
-      return { kind: 'say', nodes: [el('p', { class: 'chat-what' }, 'That is not a command: everyone online would read it. Commands start with a slash.'), el('p', { class: 'chat-near' }, 'Try ', tryIt('/menu'))] };
-    }
-    const k = find(text);
-    if (!k) {
-      const word = text.split(' ')[0].toLowerCase();
-      // Near misses: what it starts, what holds it, or what is a slip of the finger away. Nothing else is ever named.
-      const near = known.filter((x) => (word.length > 1 && x.key.startsWith(word)) || (word.length > 3 && x.key.includes(word.slice(1))) || distance(word, x.key) <= (word.length > 5 ? 2 : 1)).slice(0, 3);
-      return { kind: 'unknown', nodes: [el('p', { class: 'chat-what' }, 'Unknown command.'),
-        el('p', { class: 'chat-near' }, near.length ? ['Did you mean ', near.map((x, i) => [i ? ' or ' : '', tryIt(x.base)]), '?'] : ['Try ', tryIt('/menu'), ' to see everything.'])] };
-    }
-    const more = text.toLowerCase().startsWith(`${k.key} `);
-    const nodes = [el('p', { class: 'chat-what' }, k.command.what)];
-    if (k.args && !more) nodes.push(el('p', { class: 'chat-more' }, 'In full: ', el('code', {}, el('b', {}, k.base), ' ', el('i', {}, k.args))));
-    const arrive = ARRIVALS[k.key];
-    if (arrive) nodes.push(el('p', { class: 'chat-wait', 'data-arrive': arrive }, calm ? `Stand still for 5 seconds. ${arrive}` : ['Stand still. ', el('b', {}, '5')]));
-    // What Copy takes: the line as typed if it went past the command, and the command itself (ready to go on typing) if not.
-    return { kind: 'ok', nodes, copy: more || (text.includes(' ') && text.toLowerCase() !== k.key) ? text : k.copy, name: k.base };
-  }
-
-  function send(typed) {
-    const text = typed.replace(/\s+/g, ' ').trim();
-    if (!text) return;
-    if (sent.at(-1) !== text) sent.push(text);
-    recall = -1;
-    $('[data-chat-empty]', log)?.remove();
-    const { kind, nodes, copy, name } = answer(text);
-    const you = el('code', {}, text);
-    const turn = el('div', { class: 'chat-turn', 'data-kind': kind, 'data-n': ++turns },
-      el('p', { class: 'chat-you' }, el('span', { class: 'sr' }, 'You typed '), you),
-      el('div', { class: 'chat-reply' }, nodes,
-        copy && el('p', { class: 'chat-acts' }, el('button', { class: 'chat-copy', type: 'button', 'aria-label': `Copy ${copy.trim()}` }, 'Copy'), el('span', { class: 'chat-note' }))));
-    if (copy) {
-      const button = $('.chat-copy', turn), note = $('.chat-note', turn);
-      button.addEventListener('click', async () => {
-        const result = await copyText(copy, you);
-        button.textContent = result.state === 'done' ? 'Copied' : 'Selected';
-        note.textContent = result.state === 'done' ? 'Paste it into chat in game.' : result.say;
-        live.textContent = result.state === 'done' ? `Copied ${name}. Paste it into chat.` : `${name}: ${result.say}`;
-        if (result.state === 'done') setTimeout(() => { if (button.isConnected) { button.textContent = 'Copy'; note.textContent = ''; } }, 2400);
-      });
-    }
-    // The five seconds of standing still, counted down; then where you are.
-    const wait = $('.chat-wait b', turn);
-    if (wait) {
-      let left = 5;
-      const tick = setInterval(() => {
-        if (!turn.isConnected) { clearInterval(tick); return; }
-        left -= 1;
-        if (left > 0) { wait.textContent = String(left); return; }
-        clearInterval(tick);
-        const line = wait.parentElement;
-        line.textContent = line.dataset.arrive;
-        line.classList.add('there');
-      }, 1000);
-    }
-    log.append(turn);
-    while (log.children.length > 12) log.firstElementChild.remove();
-    log.scrollTop = log.scrollHeight;
-    input.value = '';
-    offer();
-  }
-
-  // Keeping the bar in sight on a phone: when the keyboard comes up (the visual viewport shrinks; nothing in the
-  // page changes size), the page is moved so the whole chat sits between the top bars and the keyboard; where there
-  // is not room for all of it, the bar you type in and the last reply win, just above the keyboard.
-  const view = window.visualViewport;
-  function keep() {
-    if (document.activeElement !== input) return;
-    const box = chat.getBoundingClientRect();
-    const top = view?.offsetTop ?? 0, bottom = top + (view?.height ?? innerHeight) - 8, line = top + spy.line(true);
-    const by = box.height > bottom - line || box.bottom > bottom ? box.bottom - bottom : box.top < line ? box.top - line : 0;
-    if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: 'instant' });
-  }
-  input.addEventListener('focus', () => { setTimeout(keep, 80); setTimeout(keep, 420); });
-  view?.addEventListener('resize', keep);
-
-  input.addEventListener('input', () => { recall = -1; offer(); });
-  input.addEventListener('keydown', (event) => {
-    if (event.isComposing) return;
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (step) {
-      // An empty bar and the up arrow: what you sent before, as in game. Otherwise the arrows walk the suggestions.
-      if (!input.value && step < 0 && active < 0 && sent.length) { event.preventDefault(); recall = recall < 0 ? sent.length - 1 : Math.max(0, recall - 1); input.value = sent[recall]; offer(); return; }
-      if (!options.length) return;
-      event.preventDefault();
-      mark(active + step < -1 ? options.length - 1 : active + step >= options.length ? -1 : active + step);
-    } else if (event.key === 'Tab' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
-      // Tab finishes the command, as in game; with nothing to finish it is an ordinary Tab, and moves on.
-      const k = options[Math.max(0, active)];
-      if (!input.value.trim() || !k || input.value === k.copy || input.value.toLowerCase().startsWith(`${k.key} `)) return;
-      event.preventDefault();
-      input.value = k.copy;
-      offer();
-    } else if (event.key === 'Escape') {
-      if (active >= 0) { event.preventDefault(); mark(-1); } else if (input.value) { event.preventDefault(); input.value = ''; offer(); }
-    }
-  });
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (active >= 0) take(options[active]); else send(input.value);
-  });
-  // A tap on a suggestion must not take the focus from the bar (a phone would drop its keyboard), nor give it.
-  list.addEventListener('pointerdown', (event) => { if (event.target.closest('[role="option"]')) event.preventDefault(); });
-  list.addEventListener('mousedown', (event) => { if (event.target.closest('[role="option"]')) event.preventDefault(); });
-  list.addEventListener('click', (event) => {
-    const li = event.target.closest('[role="option"]');
-    if (li) take(options[Number(li.dataset.i)]);
-  });
-  log.addEventListener('click', (event) => {
-    const again = event.target.closest('[data-try]');
-    if (again) send(again.dataset.try);
-  });
-  offer();
 }
 
 // ---- voice chat: how near is near ----

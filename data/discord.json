@@ -1,0 +1,33 @@
+{
+  "note": "What is inside the ZeroCraft Discord, for the list on discord.html. Every place marked \"placeholder\": true is a stand-in until the real channels are known: put the real name in name, what it is for in what, and a short made-up exchange in chat (from is you or them), then take the mark off. A place marked \"soon\": true is an empty slot that says more is coming. tools/check.mjs names every stand-in each time it runs.",
+  "places": [
+    {
+      "id": "whitelist",
+      "name": "Ask to be whitelisted",
+      "what": "ZeroCraft is whitelisted: only invited players can connect. The Discord is where you ask.",
+      "chat": [
+        { "from": "you", "text": "Hello. Could I be whitelisted?" },
+        { "from": "them", "text": "Welcome to ZeroCraft." }
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "talk",
+      "name": "Talk to everyone",
+      "what": "The players are here. Come in and say hello.",
+      "chat": [
+        { "from": "you", "text": "Hello, everyone." },
+        { "from": "them", "text": "Welcome in." },
+        { "from": "them", "text": "See you in the void." }
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "more",
+      "name": "More to come",
+      "what": "The rest of the Discord has not been shown here yet. It will be soon.",
+      "soon": true,
+      "placeholder": true
+    }
+  ]
+}

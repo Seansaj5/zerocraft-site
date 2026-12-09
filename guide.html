@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Field guide · ZeroCraft</title>
-<meta name="description" content="The ZeroCraft Field guide: every command a player can use (try them in a practice chat), the three resource packs, voice chat and the rules.">
+<meta name="description" content="The ZeroCraft Field guide: say what you want to do and get the command for it, see exactly how each one is typed, try them in a practice chat, and read up on the three resource packs, voice chat and the rules.">
 <meta name="theme-color" content="#020106">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
@@ -21,21 +21,30 @@
 <body>
 <div class="sky" aria-hidden="true"><canvas></canvas></div>
 <div class="grain" aria-hidden="true"></div>
+<!-- The guide's own drawings: one for each group of commands, and the star for the ones you keep. Lines, as the search glass is. -->
+<svg class="glyphs" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="g-getting-around" viewBox="0 0 24 24"><path d="M20.6 3.4 3.4 10.5l7 3.1 3.1 7Z"/><path d="m10.4 13.6 4.2-4.2"/></symbol>
+  <symbol id="g-relics" viewBox="0 0 24 24"><path d="M12 2.5 19 8.6 12 21.5 5 8.6Z"/><path d="M5 8.6h14M9.4 8.6 12 2.5l2.6 6.1L12 21.5Z"/></symbol>
+  <symbol id="g-economy" viewBox="0 0 24 24"><path d="M8.2 21.2V8.6a4.9 4.9 0 0 1 9.8 0v2.2h-3.3V8.6a1.6 1.6 0 0 0-3.2 0v12.6Z"/><path d="m8.2 17.6 3.3-2.2M8.2 13.2l3.3-2.2M9.6 5l2.6 2.3M15.6 4.6l-1.2 3.1"/></symbol>
+  <symbol id="g-social" viewBox="0 0 24 24"><path d="M4.2 4.5h9.1a2.2 2.2 0 0 1 2.2 2.2v4.1a2.2 2.2 0 0 1-2.2 2.2H8.8l-3.4 3v-3H4.2A2.2 2.2 0 0 1 2 10.8V6.7a2.2 2.2 0 0 1 2.2-2.2Z"/><path d="M18.4 9.2h1.4a2.2 2.2 0 0 1 2.2 2.2v4.1a2.2 2.2 0 0 1-2.2 2.2h-.6v3l-3.4-3h-3.6"/></symbol>
+  <symbol id="g-fun" viewBox="0 0 24 24"><path d="M10.5 3.2c.7 4.9 2.4 6.6 7.3 7.3-4.9.7-6.6 2.4-7.3 7.3-.7-4.9-2.4-6.6-7.3-7.3 4.9-.7 6.6-2.4 7.3-7.3Z"/><path d="M18.6 15.2c.3 2 .9 2.6 2.9 2.9-2 .3-2.6.9-2.9 2.9-.3-2-.9-2.6-2.9-2.9 2-.3 2.6-.9 2.9-2.9Z"/></symbol>
+  <symbol id="g-star" viewBox="0 0 24 24"><path d="M12 3.2c.9 5.8 3 7.9 8.8 8.8-5.8.9-7.9 3-8.8 8.8-.9-5.8-3-7.9-8.8-8.8 5.8-.9 7.9-3 8.8-8.8Z"/></symbol>
+</svg>
 
 <main id="main" class="guide">
   <header class="guide-head">
     <p class="eyebrow">Field guide</p>
     <h1 class="display">Find your way around.</h1>
-    <p class="lede">Every command you can use, the three resource packs, voice chat and the rules. Come back whenever you forget one.</p>
+    <p class="lede">Say what you want to do and get the command for it. Then the three resource packs, voice chat and the rules. Come back whenever you forget one.</p>
   </header>
 
   <div class="guide-body">
     <aside class="guide-side" data-side>
       <div class="finder-fold"><div class="finder-clip">
         <div class="finder" role="search">
-          <label class="sr" for="find">Search the commands</label>
+          <label class="sr" for="find">Search the commands by name or by what you want to do</label>
           <svg class="finder-glass" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12.8 12.8 17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <input id="find" type="search" placeholder="Search commands" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" data-find>
+          <input id="find" type="search" placeholder="Try tp, money, home" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" data-find>
           <kbd class="finder-key" aria-hidden="true">/</kbd>
           <button class="finder-clear" type="button" data-find-clear hidden><span class="sr">Clear the search</span><i aria-hidden="true"></i><i aria-hidden="true"></i></button>
         </div>
@@ -55,13 +64,34 @@
       <section class="part" id="commands" aria-labelledby="commands-h">
         <p class="eyebrow">Commands</p>
         <h2 class="display" id="commands-h">It all starts with a slash.</h2>
-        <p class="lede">Open chat in game and type any of these <span data-count="commands">commands</span>. Try one here first, or tap one in the list to copy it.</p>
+        <p class="lede">Say what you want to do, or look through all <span data-count="commands">the commands</span>. Tap one to see exactly how it is typed, then try it in the practice chat.</p>
+
+        <!-- "I want to...": players think in goals, not command names. A goal answers with the command for it (data/goals.json). -->
+        <div class="want" data-want>
+          <h3 class="want-say" id="want-h"><span class="how">Start with what you want</span><span class="want-line">I want to <b data-want-goal>&hellip;</b></span></h3>
+          <ul class="want-goals" aria-labelledby="want-h" data-want-goals></ul>
+          <div class="want-fold"><div class="want-stack" data-want-stack></div></div>
+          <p class="sr" role="status" data-want-live></p>
+        </div>
+
+        <!-- The ones a new player uses most (the commands marked "starter" in data/commands.json), as tiles. -->
+        <div class="starters" data-starters>
+          <p class="how" id="starters-h" data-starters-h>The ones you will use most</p>
+          <ol class="tiles" aria-labelledby="starters-h" data-tiles></ol>
+        </div>
+
+        <!-- The commands a visitor has kept (the star on a card). Remembered on this device only. -->
+        <div class="yours" data-yours hidden>
+          <p class="how" id="yours-h">Yours</p>
+          <ul class="yours-list" aria-labelledby="yours-h" data-yours-list></ul>
+        </div>
+
         <!-- A practice chat: type a command as you would in game and see what it does. Nothing is sent anywhere.
              It never changes height (the replies scroll inside it), so the page holds still under a phone's keyboard. -->
         <div class="chat" data-chat>
           <p class="chat-cap"><span class="how">Practice chat</span><span>Nothing here is sent to the server.</span></p>
           <div class="chat-log" role="log" aria-label="What each command does in game" tabindex="0" data-chat-log>
-            <p class="chat-empty" data-chat-empty>Type a command below, or tap one, and see what it does in game.</p>
+            <p class="chat-empty" data-chat-empty>Type a command below, or tap one, and see what it does in game. &ldquo;Try it&rdquo; on any command sends it here.</p>
           </div>
           <ul class="chat-list" id="chat-list" role="listbox" aria-label="Commands that match" data-chat-list></ul>
           <form class="chat-bar" action="#commands" data-chat-form>
@@ -74,12 +104,20 @@
           <b class="figure" aria-hidden="true">5</b>
           <p><span class="how">Seconds, standing still</span> Every teleport makes you stand still for 5 seconds first. Use a command that moves you, like <b class="cmd">/spawn</b>, <b class="cmd">/home</b>, <b class="cmd">/warp</b> or <b class="cmd">/tpa</b>, then stay where you are until the count ends.</p>
         </div>
-        <p class="found" data-find-count role="status"></p>
-        <div class="groups" data-commands></div>
-        <div class="none" data-find-none hidden>
-          <h3>Nothing matches <q data-find-term></q>.</h3>
-          <p>Try a shorter word, like <b>home</b> or <b>shop</b>.</p>
-          <button class="btn quiet" type="button" data-find-reset>Clear the search</button>
+        <!-- Every command: by group, one group at a time, or (while something is typed in the search) the ones that fit, best first. -->
+        <div class="browse" data-browse>
+          <div class="browse-head">
+            <h3 class="display" id="all-h">Every command</h3>
+            <div class="pills" role="group" aria-label="Show one kind of command" data-pills></div>
+          </div>
+          <p class="found" data-find-count role="status"></p>
+          <ul class="results cmds" aria-label="Commands that match your search" data-results hidden></ul>
+          <div class="groups" data-commands></div>
+          <div class="none" data-find-none hidden>
+            <h3>Nothing matches <q data-find-term></q>.</h3>
+            <p>Try a shorter word, like <b>home</b> or <b>shop</b>, or say what you want to do, like <b>send money</b>.</p>
+            <button class="btn quiet" type="button" data-find-reset>Clear the search</button>
+          </div>
         </div>
         <p class="sr" data-copy-live role="status"></p>
       </section>

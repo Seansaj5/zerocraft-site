@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discord · ZeroCraft</title>
+<meta name="description" content="The ZeroCraft Discord: where the players talk, and where you ask to be whitelisted. See who is online now, take the invite, and tick off what to do when you join.">
+<meta name="theme-color" content="#020106">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/discord.css">
+<script>document.documentElement.classList.add('js');</script>
+<!-- blocking="render": the top bar is in the first frame, so it holds still when you arrive from another page. -->
+<script type="module" src="js/discord.js" blocking="render"></script>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><canvas></canvas></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main id="main" class="discord">
+  <!-- The top: the words and the way in on one side, the logo with everyone in orbit round it on the other. -->
+  <section class="dc-top" aria-labelledby="top-h">
+    <div class="dc-words">
+      <p class="eyebrow">Discord</p>
+      <h1 class="display" id="top-h">Talk to <i>everyone.</i></h1>
+      <p class="lede">The ZeroCraft Discord is where the players are. It is also the way in: the server is whitelisted, and this is where you ask.</p>
+      <!-- How many are in the Discord and how many are online, asked of Discord itself (js/discord.js). Not there until it answers. -->
+      <p class="counts" data-counts>
+        <i class="beat" aria-hidden="true"></i>
+        <span aria-hidden="true"><b data-members>0</b> members <i class="sep">&middot;</i> <b data-online>0</b> online now</span>
+        <span class="sr" data-counts-say></span>
+      </p>
+      <div class="dc-actions">
+        <a class="btn dc-join" href="https://discord.gg/zerocraft" target="_blank" rel="noopener" data-discord data-join><span>Join the Discord</span><span class="sr"> (opens in a new tab)</span></a>
+        <span class="invite">
+          <code data-invite>discord.gg/zerocraft</code>
+          <button class="invite-copy" type="button" data-copy-invite aria-label="Copy the invite">Copy</button>
+        </span>
+      </div>
+      <p class="copy-note" role="status" data-invite-status></p>
+    </div>
+
+    <div class="dc-orbit">
+      <div class="system" data-system data-live>
+        <div class="spin" data-spin aria-hidden="true">
+          <div class="ring" data-ring style="--r: 33; --t: 120s"></div>
+          <div class="ring back" data-ring style="--r: 40.5; --t: 170s"></div>
+          <div class="ring" data-ring style="--r: 48; --t: 230s"></div>
+        </div>
+        <span class="wave" aria-hidden="true"></span>
+        <!-- THE LOGO FRAME. To change the picture, replace img/discord/logo.jpg, or put another file in img/discord/
+             and name it in src here. It is shown whole, whatever its shape. No file, and the frame waits, lit and empty. -->
+        <figure class="frame logo" data-frame="logo">
+          <img class="pic" src="img/discord/logo.jpg" alt="The ZeroCraft logo" decoding="async" data-pic>
+          <span class="rim" aria-hidden="true"></span>
+          <span class="empty" data-empty hidden><i aria-hidden="true"></i><b>The logo is on its way</b></span>
+          <button class="ping" type="button" data-ping aria-label="See who is online now"></button>
+        </figure>
+      </div>
+      <p class="legend" data-legend></p>
+      <p class="sr" role="status" data-system-say></p>
+    </div>
+  </section>
+
+  <!-- Inside: a window into the server, and a list of what is in there to choose from. -->
+  <section class="dc-inside" id="inside" aria-labelledby="inside-h">
+    <div class="inside-head">
+      <p class="eyebrow" data-reveal>Inside</p>
+      <h2 class="display" id="inside-h" data-reveal>A window into the server.</h2>
+    </div>
+    <!-- THE WINDOW FRAME. src is the still picture; data-moving, if it is there, is the animation that plays over it
+         (never with reduced motion, until it is asked for). To change it, replace the files in img/discord/, or name
+         others here. A plain screenshot needs only src: leave data-moving out. The frame takes the picture's own
+         shape, a tall phone screenshot or a wide desktop one. No file, and the frame waits, lit and empty. -->
+    <figure class="frame window" data-frame="window" data-reveal>
+      <div class="pane" data-pane>
+        <img class="pic" src="img/discord/space-still.png" data-moving="img/discord/space.gif" alt="A hand-drawn space animation from the ZeroCraft Discord" decoding="async" data-pic>
+        <span class="rim" aria-hidden="true"></span>
+        <span class="empty" data-empty hidden><i aria-hidden="true"></i><b>A picture is on its way</b></span>
+      </div>
+      <figcaption>
+        <span data-caption>From the ZeroCraft Discord.</span>
+        <button type="button" data-motion hidden>Pause</button>
+      </figcaption>
+      <p class="sr" role="status" data-window-say></p>
+    </figure>
+    <div class="inside-list">
+      <p class="lede" data-reveal>Choose a place to see what it is for.</p>
+      <!-- Drawn from data/discord.json (js/discord.js). Everything in it marked "placeholder" is a stand-in. -->
+      <ul class="places" data-places></ul>
+      <p class="fine" data-places-note hidden>The conversations here are examples, not real messages.</p>
+      <noscript><p class="fine">This list is drawn by a script, and scripts are turned off in this browser.</p></noscript>
+    </div>
+  </section>
+
+  <!-- What to do when you join: three steps to tick off. Two of them are steps of the home page's list too, and are ticked there as well. -->
+  <section class="dc-steps" id="steps" aria-labelledby="steps-h">
+    <div class="steps-head">
+      <p class="eyebrow" data-reveal>When you join</p>
+      <h2 class="display" id="steps-h" data-reveal>Start with these <span data-count="steps">three</span>.</h2>
+      <div class="progress" data-reveal>
+        <div class="track" data-progress role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span></span></div>
+        <p class="tally" data-progress-note>Tick each step off as you go.</p>
+      </div>
+    </div>
+    <ol class="todo" data-steps>
+      <li data-step="discord" data-reveal>
+        <span class="n" aria-hidden="true">1</span>
+        <div class="what">
+          <div class="head"><h3>Join the Discord</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 1 done"></button></div>
+          <div class="body">
+            <p>Open the invite, or copy it to send to a friend.</p>
+            <p class="links">
+              <a class="btn quiet" href="https://discord.gg/zerocraft" target="_blank" rel="noopener" data-discord><span>Open the invite</span><span class="sr"> (opens in a new tab)</span></a>
+              <button class="text-copy" type="button" data-copy-invite>Copy the invite</button>
+            </p>
+            <p class="copy-note" role="status" data-invite-status></p>
+          </div>
+        </div>
+      </li>
+      <li data-step="whitelist" data-reveal>
+        <span class="n" aria-hidden="true">2</span>
+        <div class="what">
+          <div class="head"><h3>Get on the whitelist</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 2 done"></button></div>
+          <div class="body">
+            <p>ZeroCraft is whitelisted: only invited players can connect. Ask in the Discord to be whitelisted.</p>
+          </div>
+        </div>
+      </li>
+      <li data-step="address" data-reveal>
+        <span class="n" aria-hidden="true">3</span>
+        <div class="what">
+          <div class="head"><h3>Copy the address</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 3 done"></button></div>
+          <div class="body">
+            <div class="address">
+              <code data-address>direct.seansaj.net</code>
+              <button class="btn" type="button" data-copy-address>Copy</button>
+            </div>
+            <p class="copy-note" role="status" data-address-status></p>
+            <p>In Minecraft, open Multiplayer, choose Add Server, and paste it in.</p>
+          </div>
+        </div>
+      </li>
+    </ol>
+    <div class="ready" data-ready hidden>
+      <p class="eyebrow">All <span data-count="steps">three</span> done</p>
+      <h3 class="display" tabindex="-1">That is the hard part.</h3>
+      <p>The rest of the way in is short: the right version, the resource pack, and your first five minutes.</p>
+      <a class="more" href="index.html#join">The other steps</a>
+    </div>
+  </section>
+
+  <p class="fine dc-mark">Discord is a trademark of Discord Inc. ZeroCraft is not part of it, and is not endorsed by it.</p>
+</main>
+</body>
+</html>

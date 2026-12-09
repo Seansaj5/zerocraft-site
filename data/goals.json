@@ -1,0 +1,13 @@
+[
+  { "goal": "go home", "say": "Type /home and stand still for 5 seconds. No home yet? Stand where you live and type /sethome first.", "use": ["/home", "/sethome"] },
+  { "goal": "set a home", "say": "Stand on the spot and type /sethome. Give it a name if you want more than one.", "use": ["/sethome", "/homes"] },
+  { "goal": "get back to spawn", "say": "/spawn takes you there from anywhere, after 5 seconds of standing still.", "use": ["/spawn"] },
+  { "goal": "find a friend", "say": "Ask to go to them with /tpa, or bring them to you with /tpahere. They have a minute to say yes.", "use": ["/tpa", "/tpahere", "/list"] },
+  { "goal": "find a place to build", "say": "/rt drops you somewhere random in the wild. When you like where you are, type /sethome.", "use": ["/rt", "/sethome"] },
+  { "goal": "buy something", "say": "/shop sells for candy canes. /ah is where players sell to each other.", "use": ["/shop", "/ah"] },
+  { "goal": "send money", "say": "Candy canes change hands in a trade. Stand near them, type /trade and their name, then add canes with the canes button.", "use": ["/trade", "/candycanes"] },
+  { "goal": "trade", "say": "Type /trade and a player's name while you stand near them. You both put things in, both say ready, and it is done.", "use": ["/trade", "/ah"] },
+  { "goal": "message someone", "say": "/msg and their name for a private message. /mail leaves a note if they are offline.", "use": ["/msg", "/mail"] },
+  { "goal": "see the relics", "say": "The relics hall shows every relic, its tier, and who holds it right now.", "use": ["/relics", "/null"] },
+  { "goal": "fight in the arena", "say": "/warp arena takes you to the Frostfire Arena, and /arena says what is on. Lose a match and you lose nothing.", "use": ["/arena", "/warp", "/tiers"] }
+]

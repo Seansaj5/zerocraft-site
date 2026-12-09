@@ -8,12 +8,13 @@
 //   PAGES, DUO          the pages of the site, and the media query for an open foldable (iPhone Duo).
 //
 // The flight between pages itself is CSS (css/base.css, "going from page to page"); the sky hands its clock on in js/space.js.
-import { ADDRESS, DISCORD, VERSION } from './config.js';
+import { ADDRESS, VERSION } from './config.js';
 
 export const PAGES = [
   { href: 'index.html', name: 'Home', about: 'What ZeroCraft is, and how to get in.' },
   { href: 'codex.html', name: 'Codex', about: 'Every relic and crystal, and what each one does.' },
   { href: 'guide.html', name: 'Field guide', about: 'Commands, resource packs, voice chat and the rules.' },
+  { href: 'discord.html', name: 'Discord', about: 'Ask to be whitelisted, and talk to everyone.' },
 ];
 /** An open foldable: two screens side by side with a hinge down the middle. The same query is in css/base.css. */
 export const DUO = '(horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px)';
@@ -217,7 +218,6 @@ export function mountNav() {
   const home = here === 'index';
   const current = (href) => (pageName(href) === here ? 'page' : false);
   const link = (href, text, cls) => el('a', { href, class: cls ?? false, 'aria-current': current(href) }, text);
-  const outside = (text) => el('a', { href: DISCORD, rel: 'noopener' }, text);
   const join = home ? '#join' : 'index.html#join';
 
   const toggle = el('button', { class: 'menu-toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'site-menu' },
@@ -229,7 +229,7 @@ export function mountNav() {
         el('li', { class: 'wide' }, link('index.html', 'Home')),
         el('li', { class: 'nav-pages' }, link('codex.html', 'Codex')),
         el('li', { class: 'nav-pages' }, link('guide.html', 'Field guide')),
-        el('li', { class: 'wide' }, outside('Discord')),
+        el('li', { class: 'wide' }, link('discord.html', 'Discord')),
         el('li', {}, el('a', { class: 'join', href: join }, 'Join')),
         el('li', { class: 'nav-menu' }, toggle))));
 
@@ -238,9 +238,7 @@ export function mountNav() {
   const sheetCode = el('code', {}, ADDRESS), sheetCopy = el('button', { class: 'btn', type: 'button' }, 'Copy'), sheetNote = el('p', { class: 'copy-note', role: 'status' });
   const sheet = el('div', { class: 'menu-sheet', id: 'site-menu' },
     el('nav', { class: 'menu-pages', 'aria-label': 'Menu' },
-      el('ul', {},
-        PAGES.map((page, i) => row(page.href, page.name, page.about, i)),
-        row(DISCORD, 'Discord', 'Ask to be whitelisted, and talk to everyone.', PAGES.length, { rel: 'noopener' }))),
+      el('ul', {}, PAGES.map((page, i) => row(page.href, page.name, page.about, i)))),
     el('div', { class: 'menu-end' },
       el('p', { class: 'eyebrow' }, 'Server address'),
       el('div', { class: 'menu-address' }, sheetCode, sheetCopy),
@@ -258,7 +256,7 @@ export function mountNav() {
         el('ul', {},
           el('li', {}, link('codex.html', 'Codex')),
           el('li', {}, link('guide.html', 'Field guide')),
-          el('li', {}, outside('Discord')),
+          el('li', {}, link('discord.html', 'Discord')),
           el('li', {}, el('a', { href: join }, 'How to join'))))),
     el('div', { class: 'foot-address' }, el('span', { class: 'eyebrow' }, 'Server address'), footCode, footCopy, footNote),
     el('p', { class: 'fine' }, 'A private survival server. Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft.')));
