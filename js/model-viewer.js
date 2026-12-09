@@ -515,8 +515,11 @@ class Viewer {
 
   resize() {
     if (!this.canvas) return false;
+    // Sized from the box's own layout size, not only its drawn size: a panel that grows in from scale(.3) would
+    // otherwise fix the canvas at a third of its size, and a transform never wakes the ResizeObserver to put it right.
     const box = this.host.getBoundingClientRect(), k = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.min(1600, Math.max(1, Math.round(box.width * k))), h = Math.min(1600, Math.max(1, Math.round(box.height * k)));
+    const bw = Math.max(box.width, this.host.offsetWidth || 0), bh = Math.max(box.height, this.host.offsetHeight || 0);
+    const w = Math.min(1600, Math.max(1, Math.round(bw * k))), h = Math.min(1600, Math.max(1, Math.round(bh * k)));
     if (w === this.width && h === this.height) return false;
     this.width = w; this.height = h; this.canvas.width = w; this.canvas.height = h;
     return true;
