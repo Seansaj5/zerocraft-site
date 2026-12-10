@@ -10,7 +10,7 @@
 //             lives; the ones not looked at yet are lit, and looking is remembered (localStorage)
 //   relics    a reel of the showcased relics: swipe, drag, arrow keys, arrows, or their names; each opens its Codex entry
 //   crystals  choose a crystal or a tier; the readout links to its Codex entry
-//   bosses    what each one is keeping stays sealed until you ask (one keeps nothing yet, and says so)
+//   bosses    what each one is keeping stays sealed until you ask (one has no relic yet, and says so)
 //   places    the build views drift, lean under the pointer and answer a press; the Ski Resort's is its trail map,
 //             which opens (js/ski-map.js)
 //   server    the numbers count up the first time they are seen
@@ -34,7 +34,7 @@ const SHOWCASE = [
   { id: 'timeless-dagger', move: 'Too Slow', behind: 'img/cut/timeless-clock.png' },
   { id: 'krampus-chain', move: 'Chain Drag' },
   { id: 'yeti-hammer', move: 'Roaring Jump' },
-  { id: 'stormbell', move: 'Storm Slam' },
+  { id: 'stormbell', move: 'Gravity Drop' },
 ];
 const SHOWCASE_TIERS = ['mythic', 'santa'];
 const TIER = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic', santa: 'Santa' };
@@ -209,7 +209,7 @@ function drawNews(news) {
   const picture = (it, now = true) => {
     if (it.drawn) return;
     it.drawn = true;
-    it.art.append(...(it.item.art ?? []).map((src) => el('div', { class: 'art' }, lit(src, '', { pixel: src.includes('/place-'), eager: now }))));
+    it.art.append(...(it.item.art ?? []).map((src) => el('div', { class: 'art' }, lit(src, '', { pixel: src.includes('/place-') || src.startsWith('art/codex/'), eager: now }))));
   };
 
   const two = () => inner() || (!document.documentElement.dataset.duo && innerWidth >= 900);
@@ -505,19 +505,22 @@ function drawBosses(bosses) {
   list.dataset.n = String(bosses.length);   // the row is laid out for how many there are (css/home.css)
   list.append(...bosses.map((boss, i) => {
     const id = `drops-${boss.id}`, things = boss.drops.map((drop) => THINGS.get(drop));
-    // A boss that drops nothing yet (`pending` says so) keeps one unlit, unnamed shape, and behind the seal the truth.
-    const none = !boss.drops.length;
+    // A boss whose relic is still being made (`pending` says so) keeps one unlit, unnamed shape for it, beside whatever
+    // it does drop already: alone, where it drops nothing yet.
+    const none = !boss.drops.length, unmade = none || !!boss.pending;
     const seal = el('button', { class: 'seal', type: 'button', 'aria-expanded': 'false', 'aria-controls': id },
-      el('span', { class: 'shapes', 'aria-hidden': 'true' }, none ? el('i', { class: 'unmade' }) : things.map((thing) => thing && el('img', { class: 'pixel', src: thing.art, alt: '', loading: 'lazy', decoding: 'async' }))),
+      el('span', { class: 'shapes', 'aria-hidden': 'true' },
+        things.map((thing) => thing && el('img', { class: 'pixel', src: thing.art, alt: '', loading: 'lazy', decoding: 'async' })),
+        unmade && el('i', { class: 'unmade' })),
       el('span', { class: 'label' }, 'See what it drops'));
-    const loot = el('ul', { class: 'loot' }, none
-      ? el('li', { style: '--n: 0' }, el('a', { href: codex(boss.id), tabindex: '-1' }, el('span', { class: 'icon' }, el('i', { class: 'unmade' })), el('b', {}, 'No relic yet'), el('span', { class: 'how' }, 'Still being made')))
-      : boss.drops.map((drop, n) => {
+    const loot = el('ul', { class: 'loot' },
+      boss.drops.map((drop, n) => {
         const thing = things[n];
         return el('li', { style: `--n: ${n}` }, thing
           ? el('a', { href: codex(thing.id), tabindex: '-1' }, el('span', { class: 'icon' }, lit(thing.art, '', { pixel: true })), el('b', {}, drop), el('span', { class: 'how' }, `${TIER[thing.tier]} ${thing.kind}`))
           : el('span', {}, el('b', {}, drop)));
-      }));
+      }),
+      unmade && el('li', { class: 'to-come', style: `--n: ${boss.drops.length}` }, el('a', { href: codex(boss.id), tabindex: '-1' }, el('span', { class: 'icon' }, el('i', { class: 'unmade' })), el('b', {}, 'No relic yet'), el('span', { class: 'how' }, 'Still being made'))));
     // Three lines under what it keeps, on every card: the fuller list is the Codex's.
     const notes = el('ul', { class: 'terms' }, [boss.pending, ...(boss.notes ?? [])].filter(Boolean).slice(0, 3).map((note) => el('li', {}, linked(note))));
     const kept = el('div', { class: 'kept', id, 'aria-hidden': 'true' }, loot, notes);

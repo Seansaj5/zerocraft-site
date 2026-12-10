@@ -180,9 +180,11 @@ html { scrollbar-gutter: stable; --left: 50vw; --right: 50vw; }
 .drops .tier { align-self: start; margin-top: 4px; font-size: 10.5px; letter-spacing: .22em; color: var(--dim); }
 .block .drops li + li { margin-top: 10px; }
 .block .notes li + li { margin-top: 10px; }
-/* A boss that drops nothing yet: a shape that has not been made, and the sentence that says so. */
+/* What a boss does not give yet (a relic still being made): a shape that has not been made, and the sentence that says so.
+   It stands alone where the boss drops nothing at all, and under the list of what it does drop otherwise. */
 .no-drops { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 14px; align-items: start; }
 .no-drops .unmade { display: grid; place-items: center; width: 34px; height: 34px; margin-top: 1px; border-radius: 50%; border: 1.5px dashed #ffffff70; font-style: normal; }
+.drops + .no-drops { margin-top: 12px; }
 .no-drops .unmade::before { content: "?"; font-family: var(--display, var(--sans)); font-weight: 600; font-size: 15px; line-height: 1; color: var(--ink); }
 /* The facts: a ruled table, label on the left, as on a museum card. */
 .block { display: grid; grid-template-columns: 8.6em minmax(0, 1fr); gap: 4px 22px; padding: 22px 0; border-top: 1px solid var(--line); }

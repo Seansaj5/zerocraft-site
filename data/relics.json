@@ -63,24 +63,21 @@
     "render": "img/cut/stormbell.png",
     "model": "stormbell",
     "tagline": "Ring it, and the sky answers.",
-    "about": "A great frozen bell hung on a mace. It has two modes, Mace and Stormbreaker, and a different set of powers in each.",
+    "about": "The great bell off a sleigh, frozen through and hung on a candy cane. It is a real mace, and it hits like one: harder from a height. One bell, three modes: Skyfall, Faultline and Gale, with two moves in each.",
     "obtain": { "kind": "shop", "text": "It appears in /shop once a day, some time between 2 and 10 pm EST, for 15,000 candy canes." },
     "moves": [
-      { "name": "Ring the Change", "how": "Drop key or swap hands", "what": "Switch between Mace and Stormbreaker." },
-      { "name": "Ice Launch", "how": "Mace · right-click", "what": "Throw ice up and grapple to it. You are launched, and everyone below is slowed." },
-      { "name": "Ice Spikes", "how": "Mace · crouch + right-click", "what": "Spikes burst through the ground in a line, piercing and freezing." },
-      { "name": "Electric Dash", "how": "Stormbreaker · right-click", "what": "Through them at lightning speed. Everyone you pass is struck and stunned." },
-      { "name": "Storm Slam", "how": "Stormbreaker · crouch + right-click", "what": "Charge, leap, and come down in shockwaves of electricity." },
-      { "name": "Electric Fence", "how": "Stormbreaker · crouch + swap hands", "what": "A square of electric ice that no enemy crosses, in or out." }
+      { "name": "Three modes", "how": "Crouch twice quickly, or swap hands", "what": "Skyfall: Density V and Wind Burst III. Faultline: Breach IV, and shockwaves. Gale: no enchantments, and Speed III. The bell looks the same in all three, and a switch never resets a cooldown." },
+      { "name": "Gravity Drop", "how": "Skyfall · right-click", "what": "Pull in everyone within 7 blocks, rise 24 blocks with them, and shove them down: crushed to a crawl until you land. Land the smash." },
+      { "name": "Meteor calling", "how": "Skyfall · crouch + right-click", "what": "Call a meteor down where you look, up to 30 blocks off. It bursts, and craters the ground." },
+      { "name": "Gravity hit", "how": "Faultline · right-click", "what": "Gravity fills the mace for 8 seconds. Your next blow pins them where they stand for 2.5 seconds." },
+      { "name": "Gravity Manipulation", "how": "Faultline · crouch + right-click", "what": "Strike the ground, and three pieces of it rise. You hit each in turn, and each one seeks the nearest player." },
+      { "name": "Speed slam", "how": "Gale · right-click", "what": "Blitz into whoever you aim at, then the next, and the next: four in all. With nobody left, it ends in a quick slam." },
+      { "name": "Speed Blind", "how": "Gale · crouch + right-click", "what": "Rush them and slam the mace down right before their face. They are blind for 10 seconds." }
     ],
-    "flow": {
-      "name": "Godkiller",
-      "what": "Wings of ice and lightning: you fly. Every power lands bigger, harder and longer, and the ground breaks under them."
-    },
     "passives": [
-      { "name": "Thor's Blessing", "what": "Mace mode: each hit of a combo adds a charge, and the fifth stuns everyone near you." },
-      { "name": "Thor's Grace", "what": "Stormbreaker mode: at 3 hearts you are back to full health with Speed III, Strength III and Resistance II for a while." },
-      { "name": "Stormborne", "what": "No fall hurts you." }
+      { "name": "Shockwave", "what": "Faultline: with every blow, the players within 3.5 blocks of whoever you hit share half of it between them." },
+      { "name": "Swift", "what": "Gale: Speed III while the bell is in your hand." },
+      { "name": "Stormborne", "what": "No fall hurts you while you carry it, whichever mode it is in." }
     ]
   },
   {

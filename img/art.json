@@ -36,10 +36,10 @@
  },
  "img/cut/ice-queens-staff.png": {
   "w": 1108,
-  "h": 913,
+  "h": 954,
   "halo": "img/halo/ice-queens-staff.webp",
   "mx": 0.18,
-  "my": 0.2184
+  "my": 0.2091
  },
  "img/cut/krampus-chain.png": {
   "w": 1108,
@@ -49,10 +49,10 @@
   "my": 0.1807
  },
  "img/cut/krampus-eye.png": {
-  "w": 860,
+  "w": 848,
   "h": 1008,
   "halo": "img/halo/krampus-eye.webp",
-  "mx": 0.211,
+  "mx": 0.214,
   "my": 0.18
  },
  "img/cut/krampus.png": {
@@ -106,31 +106,24 @@
  },
  "img/cut/santas-workshop.png": {
   "w": 1008,
-  "h": 992,
-  "halo": "img/halo/santas-workshop.webp",
-  "mx": 0.18,
-  "my": 0.1829
- },
- "img/cut/steel-balls.png": {
-  "w": 1008,
   "h": 991,
-  "halo": "img/halo/steel-balls.webp",
+  "halo": "img/halo/santas-workshop.webp",
   "mx": 0.18,
   "my": 0.1831
  },
+ "img/cut/steel-balls.png": {
+  "w": 1008,
+  "h": 997,
+  "halo": "img/halo/steel-balls.webp",
+  "mx": 0.18,
+  "my": 0.182
+ },
  "img/cut/stormbell.png": {
   "w": 1108,
-  "h": 1039,
+  "h": 1036,
   "halo": "img/halo/stormbell.webp",
   "mx": 0.18,
-  "my": 0.192
- },
- "img/cut/stormbreaker.png": {
-  "w": 1071,
-  "h": 1108,
-  "halo": "img/halo/stormbreaker.webp",
-  "mx": 0.1862,
-  "my": 0.18
+  "my": 0.1925
  },
  "img/cut/timeless-clock.png": {
   "w": 1008,
@@ -141,10 +134,10 @@
  },
  "img/cut/timeless-dagger.png": {
   "w": 1108,
-  "h": 940,
+  "h": 938,
   "halo": "img/halo/timeless-dagger.webp",
   "mx": 0.18,
-  "my": 0.2122
+  "my": 0.2126
  },
  "img/cut/timeless-gear.png": {
   "w": 708,
@@ -161,18 +154,18 @@
   "my": 0.3289
  },
  "img/cut/winter-demons-blood.png": {
-  "w": 549,
+  "w": 488,
   "h": 908,
   "halo": "img/halo/winter-demons-blood.webp",
-  "mx": 0.2977,
+  "mx": 0.3349,
   "my": 0.18
  },
  "img/cut/yeti-hammer.png": {
   "w": 1108,
-  "h": 1017,
+  "h": 1007,
   "halo": "img/halo/yeti-hammer.webp",
   "mx": 0.18,
-  "my": 0.1961
+  "my": 0.1981
  },
  "art/codex/aurora_veil.png": {
   "w": 16,
@@ -300,9 +293,16 @@
   "mx": 0.18,
   "my": 0.18
  },
- "art/codex/pocket_bakery.png": {
+ "art/codex/pocket_apothecary.png": {
   "w": 16,
   "h": 16,
+  "halo": "img/halo/codex-pocket-apothecary.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/pocket_bakery.png": {
+  "w": 32,
+  "h": 32,
   "halo": "img/halo/codex-pocket-bakery.webp",
   "mx": 0.18,
   "my": 0.18
@@ -311,6 +311,20 @@
   "w": 16,
   "h": 16,
   "halo": "img/halo/codex-pocket-cane.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/pocket_forge.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-pocket-forge.webp",
+  "mx": 0.18,
+  "my": 0.18
+ },
+ "art/codex/pocket_snowfort.png": {
+  "w": 16,
+  "h": 16,
+  "halo": "img/halo/codex-pocket-snowfort.webp",
   "mx": 0.18,
   "my": 0.18
  },

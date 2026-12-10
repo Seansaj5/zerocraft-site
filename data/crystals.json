@@ -111,9 +111,36 @@
     "id": "pocket-bakery", "plugin": "pocket_bakery", "name": "Mrs. Claus's Pocket-Bakery", "tier": "santa", "status": "live",
     "art": "art/codex/pocket_bakery.png",
     "model": "pocket-bakery",
-    "tagline": "The only Santa-tier crystal. It is always warm.",
-    "obtain": { "kind": "boss", "text": "Found in Krampus's sack now and then when he falls, or bought in /shop for a fortune. It cannot be crafted." },
-    "effect": "Bake: open the oven and choose a batch: golden apples, golden carrots, or enchanted golden apples.",
+    "tagline": "Mrs. Claus's own travelling oven. It is always warm.",
+    "obtain": { "kind": "rare-drop", "text": "A 5% drop for each victor when Krampus falls, or bought in /shop for a fortune. It cannot be crafted." },
+    "effect": "Bake: open the oven and choose a batch: golden apples, golden carrots, or enchanted golden apples. Each use takes a tenth of its charge.",
     "passive": "The Last Batch: its final use bakes all three at once, and a reindeer comes down from the sky with something extra in its saddlebag."
+  },
+  {
+    "id": "pocket-apothecary", "plugin": "pocket_apothecary", "name": "The Ice Queen's Pocket-Apothecary", "tier": "santa", "status": "live",
+    "art": "art/codex/pocket_apothecary.png",
+    "model": "pocket-apothecary",
+    "tagline": "Her Majesty prescribes.",
+    "obtain": { "kind": "rare-drop", "text": "A 1% drop for each victor when the Ice Queen falls. It cannot be crafted or bought." },
+    "effect": "Dispense: open the case and choose a batch: two Frostguard Draughts (Absorption IV and Resistance II), two flasks of the Queen's Mercy to throw (healing for everyone they splash), or two Winterstride Draughts (Speed II, Jump Boost II and Slow Falling). Each use takes a tenth of its charge.",
+    "passive": "The Last Dose: its final use gives all three batches at once, and the Queen's snow owl, Flurry, flies down with the Queen's Favour: Strength II, Resistance I and Regeneration I."
+  },
+  {
+    "id": "pocket-snowfort", "plugin": "pocket_snowfort", "name": "The Abominable's Pocket-Snowfort", "tier": "santa", "status": "live",
+    "art": "art/codex/pocket_snowfort.png",
+    "model": "pocket-snowfort",
+    "tagline": "Never start a snowball fight you cannot finish.",
+    "obtain": { "kind": "rare-drop", "text": "A 1% drop for each victor when the Abominable falls. It cannot be crafted or bought." },
+    "effect": "Stock Up: open the fort and choose a batch: 16 Gale Snowballs (a burst of wind that throws back everybody near where one lands), 6 Frostbite Flasks to throw (Slowness III and Weakness I), or 3 Ice Boulders (each bursts where it lands, and nearby foes are hit and thrown into the air). Each use takes a tenth of its charge.",
+    "passive": "The Last Volley: its final use gives all three batches at once, and a yeti cub, Tumble, is thrown to you in a great snowball with the Abominable's Lunch: Strength II and four more hearts."
+  },
+  {
+    "id": "pocket-forge", "plugin": "pocket_forge", "name": "Emberclaus's Pocket-Forge", "tier": "santa", "status": "live",
+    "art": "art/codex/pocket_forge.png",
+    "model": "pocket-forge",
+    "tagline": "What the wyrm makes, he makes to last. Mostly.",
+    "obtain": { "kind": "boss", "text": "Found in Emberclaus's hoard. For now, every victor takes one when he falls. It cannot be crafted or bought." },
+    "effect": "Forge: open the forge and choose a batch: a pair of Wyrm Wings and 8 rockets (the wings glide for a minute and a half of flight, then burn away), 2 Scale Tonics (Fire Resistance, Resistance I and Absorption II), or 3 flasks of Wyrmbreath to throw (a cloud of dragon fire). Each use takes a tenth of its charge.",
+    "passive": "The Last Heat: its final use gives all three batches at once, and a wyrmling, Cinder, spirals down from the sky with the Hoard-Heart (Strength II, Haste II and Fire Resistance), and stays with you a while."
   }
 ]

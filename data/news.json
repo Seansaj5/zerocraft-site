@@ -1,5 +1,34 @@
 [
   {
+    "id": "boss-crystals",
+    "kind": "Crystals",
+    "title": "Every boss keeps a Santa crystal",
+    "text": "Three new Santa-tier crystals, one for each boss that had none: Krampus already keeps Mrs. Claus's Pocket-Bakery. The Ice Queen's Pocket-Apothecary mixes draughts. The Abominable's Pocket-Snowfort packs things to throw. Emberclaus's Pocket-Forge makes wings and tonics. The first two are a 1% drop for each victor. For now, every victor takes the Pocket-Forge.",
+    "href": "codex.html#pocket-apothecary",
+    "link": "Open the first of them in the Codex",
+    "art": ["art/codex/pocket_apothecary.png", "art/codex/pocket_snowfort.png", "art/codex/pocket_forge.png"],
+    "light": "#ff5468"
+  },
+  {
+    "id": "stormbell-modes",
+    "kind": "Relics",
+    "title": "Stormbell has three modes",
+    "text": "Stormbell is one bell now, with three modes: Skyfall, Faultline and Gale. Crouch twice quickly, or swap hands, to go from one to the next. Each mode has two moves of its own, from Gravity Drop to Speed Blind. The Stormbreaker form and the old moves are gone.",
+    "href": "codex.html#stormbell",
+    "link": "Open Stormbell in the Codex",
+    "art": ["img/cut/stormbell.png"],
+    "light": "#ff5468"
+  },
+  {
+    "id": "relics-redrawn",
+    "kind": "The look",
+    "title": "The relics, redrawn",
+    "text": "The relics have new models: the same designs, drawn better. Krampus's Chain keeps the look it has always had. The Codex has the new ones to turn over in your hands.",
+    "href": "codex.html#ice-queens-staff",
+    "link": "Turn one over in the Codex",
+    "art": ["img/cut/ice-queens-staff.png", "img/cut/timeless-dagger.png", "img/cut/winter-demons-blood.png"]
+  },
+  {
     "id": "emberclaus",
     "kind": "A new boss",
     "title": "Emberclaus, the Yule Wyrm",
@@ -46,23 +75,5 @@
     "href": "guide.html#cmd/arena",
     "link": "/arena in the Field guide",
     "art": ["img/cut/place-arena.png"]
-  },
-  {
-    "id": "spawn-music",
-    "kind": "Spawn",
-    "title": "Christmas music, and a radio",
-    "text": "A Christmas playlist plays all around spawn, one song after another. /music switches it off or on for you, and /radio on plays it wherever you go. The songs come in an extra pack that downloads once, alongside the one you chose.",
-    "href": "guide.html#cmd/radio",
-    "link": "/radio in the Field guide",
-    "art": ["img/cut/place-spawn.png"]
-  },
-  {
-    "id": "frostfire",
-    "kind": "The look",
-    "title": "Lava burns blue",
-    "text": "Lava is frostfire now: ice-blue in every world, and exactly as hot as before. The Nether portal is a swirl of frost to match. Both come with the resource pack, whichever of the three you use.",
-    "href": "guide.html#packs",
-    "link": "The packs in the Field guide",
-    "light": "#7fd4ff"
   }
 ]

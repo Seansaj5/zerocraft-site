@@ -13,6 +13,7 @@
     "notes": [
       "Krampus's Chain goes to a victor if nobody holds it.",
       "1% of wins also drop Krampus's Eye.",
+      "Each victor has a 5% chance of Mrs. Claus's Pocket-Bakery, a Santa crystal.",
       "Rests 30 minutes after every defeat."
     ]
   },
@@ -22,13 +23,15 @@
     "home": "The Frost Queen's Palace",
     "drops": [
       "Ice Queen's Staff",
-      "Winter Demon's Blood"
+      "Winter Demon's Blood",
+      "The Ice Queen's Pocket-Apothecary"
     ],
     "art": "img/cut/ice-queen.png",
     "tagline": "She waits in the great hall of her palace with her staff, her shards and, when things go badly, her guard.",
     "notes": [
       "Her staff goes to the first victor to reach the pedestal, if nobody holds it.",
       "1% of wins also drop Winter Demon's Blood.",
+      "Each victor has a 1% chance of her Pocket-Apothecary, a Santa crystal.",
       "Rests 30 minutes after every defeat."
     ]
   },
@@ -37,13 +40,15 @@
     "name": "The Abominable",
     "home": "The Abominable's Hollow",
     "drops": [
-      "Yeti Hammer"
+      "Yeti Hammer",
+      "The Abominable's Pocket-Snowfort"
     ],
     "art": "img/cut/abominable.png",
     "tagline": "One of the two hardest fights on the server, and the one that wants a party. His frost armour only breaks while four braziers burn at once.",
     "notes": [
       "Four phases: wolves, avalanches, a blizzard, then rage.",
       "The Yeti Hammer goes to the first victor to reach the pedestal, if nobody holds it.",
+      "Each victor has a 1% chance of his Pocket-Snowfort, a Santa crystal.",
       "A rich hoard, and three times the usual chance of a crystal."
     ]
   },
@@ -51,11 +56,14 @@
     "id": "emberclaus",
     "name": "Emberclaus",
     "home": "The Emberfrost Caldera",
-    "drops": [],
-    "pending": "No relic yet. His is still being made, so for now he pays in treasure alone.",
+    "drops": [
+      "Emberclaus's Pocket-Forge"
+    ],
+    "pending": "No relic yet. His is still being made.",
     "art": "img/cut/emberclaus.png",
     "tagline": "The Yule Wyrm: a great red dragon in a Santa hat, asleep on a nest of gold until someone touches the pedestal. Then he fights everyone in the cavern, from the air and on the ground, in three phases.",
     "notes": [
+      "For now, every victor takes his Pocket-Forge, a Santa crystal.",
       "Three phases: he flies and comes down to fight, then adds frost and wind, then his fire burns blue-white and he hits harder.",
       "Every big move is marked on the floor before it lands.",
       "He is stronger for every player in the cavern, and walking in late does not make him easier.",

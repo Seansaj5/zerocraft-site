@@ -667,6 +667,13 @@ function facts(entry, { tile = false } = {}) {
   return out;
 }
 
+/** What a boss does not give yet: "Nothing yet" where it drops nothing at all, else the sentence's own first words. */
+function toCome(entry) {
+  const said = entry.pending ?? 'It drops nothing yet.', first = firstSentence(said);
+  const [head, rest] = entry.drops.length && first.length < said.length ? [first.replace(/[.!?]$/, ''), said.slice(first.length).trim()] : entry.drops.length ? [said.replace(/[.!?]$/, ''), ''] : ['Nothing yet', said];
+  return el('div', { class: 'no-drops' }, el('i', { class: 'unmade', 'aria-hidden': 'true' }), el('div', {}, el('b', {}, head), rest && el('p', {}, rest)));
+}
+
 function write(entry) {
   const list = order(), at = list.indexOf(entry), prev = list.at(at - 1), next = list[(at + 1) % list.length];
   where.replaceChildren(el('b', {}, entry.no), ` / ${String(entries.length).padStart(2, '0')}`);
@@ -685,14 +692,17 @@ function write(entry) {
     parts.push(
       el('p', { class: 'tagline' }, entry.tagline),
       block('Where', el('div', {}, el('b', {}, entry.home), el('p', {}, whereIs(place)))),
-      // A boss that drops nothing yet says so (`pending`), where the others list what they keep.
-      block('Drops', entry.drops.length ? el('ul', { class: 'drops' }, entry.drops.map((name) => {
-        const thing = entries.find((other) => other.name === name && other.kind !== 'boss');
-        if (!thing) return el('li', {}, el('b', {}, name));
-        return el('li', {}, el('a', { href: `#${thing.id}`, 'data-entry': thing.id, style: `--tier: ${lightOf(thing)}; --rank: ${RANK[thing.tier]}` },
-          el('img', { class: 'pixel', src: thing.art, alt: '', width: 16, height: 16, decoding: 'async' }),
-          el('b', {}, thing.name), el('span', { class: 'tier' }, `${TIER[thing.tier]} ${KIND[thing.kind]}`)));
-      })) : el('div', { class: 'no-drops' }, el('i', { class: 'unmade', 'aria-hidden': 'true' }), el('div', {}, el('b', {}, 'Nothing yet'), el('p', {}, entry.pending ?? 'It drops nothing yet.')))),
+      // What it keeps, and under that what it does not give yet (`pending`: a relic still being made). A boss that
+      // drops nothing at all has only the second part.
+      block('Drops', el('div', {},
+        entry.drops.length ? el('ul', { class: 'drops' }, entry.drops.map((name) => {
+          const thing = entries.find((other) => other.name === name && other.kind !== 'boss');
+          if (!thing) return el('li', {}, el('b', {}, name));
+          return el('li', {}, el('a', { href: `#${thing.id}`, 'data-entry': thing.id, style: `--tier: ${lightOf(thing)}; --rank: ${RANK[thing.tier]}` },
+            el('img', { class: 'pixel', src: thing.art, alt: '', width: 16, height: 16, decoding: 'async' }),
+            el('b', {}, thing.name), el('span', { class: 'tier' }, `${TIER[thing.tier]} ${KIND[thing.kind]}`)));
+        })) : null,
+        entry.pending || !entry.drops.length ? toCome(entry) : null)),
       // What a player meets in the fight, move by move, where it has been written down.
       entry.fight?.length ? block('The fight', el('ul', {}, entry.fight.map((move) => el('li', {}, el('span', { class: 'how' }, move.when), el('b', {}, move.name), el('p', {}, move.what)))), 'fight') : null,
       entry.notes?.length ? block('Know this', el('ul', { class: 'notes' }, entry.notes.map((note) => el('li', {}, el('p', {}, note))))) : null);

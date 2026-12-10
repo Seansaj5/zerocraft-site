@@ -293,9 +293,16 @@
   { "cmd": "/radio", "group": "fun", "title": "Christmas radio",
     "what": "Plays the spawn's Christmas songs wherever you are, not only at spawn. Typed alone, it flips.",
     "tags": ["music", "songs", "everywhere", "anywhere", "playlist", "christmas", "carols", "sound", "listen", "music everywhere", "tune"],
-    "forms": [{"use": "/radio on", "what": "Switches the radio on, and the music with it."}, {"use": "/radio off", "what": "Switches the radio off: the songs play only at spawn again."}],
+    "forms": [{"use": "/radio on", "what": "Switches the radio on, and the music with it."}, {"use": "/radio off", "what": "Switches the radio off: the songs play only at spawn again."}, {"use": "/radio skip", "what": "Skips the song your radio is playing, the same as /skip."}],
     "tips": ["It starts off: until you switch it on, the songs play only at spawn.", "/music off silences everything, the radio too.", "How loud it is: the Jukebox/Note Blocks slider in your sound settings.", "It stays how you left it the next time you join."],
-    "related": ["/music", "/packs"] },
+    "related": ["/music", "/skip", "/packs"] },
+
+  { "cmd": "/skip", "group": "fun", "title": "Skip a song",
+    "what": "Ends the song your radio is playing, and the next one starts. It works away from spawn, with /radio on.",
+    "tags": ["next song", "skip song", "change song", "music", "radio", "songs", "next", "dont like this song"],
+    "aliases": ["/skipsong", "/nextsong"],
+    "tips": ["At spawn the songs are not yours to skip: walk away from it with /radio on, and they are.", "It skips only your own song: nobody else's music changes.", "One at a time: give it a second between skips."],
+    "related": ["/radio", "/music"] },
 
   { "cmd": "/fun", "group": "fun", "title": "Leak your position",
     "what": "Tells the whole server exactly where you are, loudly. Five minutes between uses. You were warned.",
