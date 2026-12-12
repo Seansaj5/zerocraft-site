@@ -1,9 +1,10 @@
 // How a relic or a crystal is got, shown happening.
 //
-// A thing that is crafted gets a bench: a three-by-three grid and a ring for what comes out. Its ingredients fall
-// into their squares one after another, the lines of the grid catch light, a beam runs to the ring, and the thing
-// itself arrives there, turning. A thing that is won, bought or found gets the same arrival with a different source in
-// the grid's place: the boss that keeps it, the shop's ticket, a present coming open.
+// A thing that is crafted gets a crafting table: nine square slots on one calm surface, one arrow, and the slot it
+// comes out in. Its ingredients settle into their squares one after another and the thing itself arrives, turning.
+// A thing that is won, bought or found gets the same table with a different source in the grid's place: the boss that
+// keeps it, the shop's ticket, a present coming open. The grid, the arrow and the way the ingredients land are
+// exported, and the front page's crystal shelf draws its table with them (js/crystal-shelf.js, css/shelf.css).
 //
 // This file draws two things, and js/codex.js decides when (it owns the address, the history and what is inert):
 //   craft.tile(entry)   the small bench inside an open entry's "How to get it", which fills itself in as it is first
@@ -17,6 +18,7 @@
 // The recipes are data/recipes.json (tools/export-recipes.mjs writes it from the plugin); the pictures of vanilla
 // ingredients are img/items.
 import { mountModels } from './model-viewer.js';
+import { countTo, still } from './speeding.js';
 
 const EASE = 'cubic-bezier(.2, .7, .2, 1)';
 const SVG = 'http://www.w3.org/2000/svg';
@@ -33,12 +35,6 @@ const GLYPH = {
   chosen: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
 };
 GLYPH.plain = GLYPH.chosen;
-// The beam: three lines from the grid's side that meet at the ring. Drawn twice, across and down, for the two ways the bench lies.
-const RAYS = {
-  across: ['M0 17C56 17 46 50 100 50', 'M0 50H100', 'M0 83C56 83 46 50 100 50'],
-  down: ['M17 0C17 56 50 46 50 100', 'M50 0V100', 'M83 0C83 56 50 46 50 100'],
-};
-
 function svg(box, paths, cls) {
   const node = document.createElementNS(SVG, 'svg');
   node.setAttribute('viewBox', box);
@@ -56,6 +52,68 @@ function svg(box, paths, cls) {
 const glyph = (kind) => svg('0 0 24 24', [[GLYPH[kind] ?? GLYPH.plain]], 'glyph');
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
+// ---- the table, as both pages draw it ------------------------------------------------------------------------------
+
+const plural = (name) => (/s$/.test(name) ? name : `${name}s`);
+
+/** One square's ingredient, told from data/recipes.json: a vanilla item, or a crystal of the site's own (from `byId`). */
+export function partsFrom(book, byId) {
+  return (part) => {
+    if (part.crystal) { const crystal = byId.get(part.crystal); return { crystal, name: crystal.name, one: crystal.name, many: plural(crystal.name), icon: crystal.art, pixel: true }; }
+    const item = book.items[part.item];
+    return { name: item.name, one: item.name.toLowerCase(), many: item.many, icon: item.icon, pixel: !item.block };
+  };
+}
+/** Everything a recipe takes, most first: [{ n, name, ... }]. */
+export function needsOf(recipe, partOf) {
+  const count = new Map();
+  for (const letter of recipe.rows.join('')) if (recipe.key[letter]) count.set(letter, (count.get(letter) ?? 0) + 1);
+  return [...count].map(([letter, n]) => ({ n, ...partOf(recipe.key[letter]) })).sort((a, b) => b.n - a.n);
+}
+/**
+ * The nine squares. `mini` is a picture only (the small bench in an entry). `chain` says what a crystal among them is:
+ * "link" (the Codex: to its own recipe, and every item a button that names itself) or "button" (the front page: press
+ * it for its table; the items are only named).
+ */
+export function gridOf(el, recipe, partOf, { mini = false, chain = 'link' } = {}) {
+  const slots = [];
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const part = recipe.key[recipe.rows[r]?.[c]];
+      if (!part) { slots.push(el('span', { class: 'slot empty', 'aria-hidden': 'true' })); continue; }
+      const what = partOf(part), where = `${ROWS[r]}, ${COLS[c]}`;
+      const picture = el('img', { class: what.pixel ? 'ing pixel' : 'ing', src: what.icon, alt: '', decoding: 'async', draggable: 'false' });
+      const shared = { 'data-r': String(r), 'data-c': String(c), 'data-name': what.name };
+      const crystal = `${where}: ${what.name}, a crystal. See how to get it.`;
+      if (mini) slots.push(el('span', { class: what.crystal ? 'slot filled crystal' : 'slot filled', ...shared }, picture));
+      else if (what.crystal) {
+        slots.push(chain === 'link'
+          ? el('a', { class: 'slot filled crystal', href: `#${what.crystal.id}/recipe`, 'data-chain': what.crystal.id, 'aria-label': crystal, ...shared }, picture)
+          : el('button', { class: 'slot filled crystal', type: 'button', 'data-chain': what.crystal.id, 'aria-label': crystal, ...shared }, picture));
+      } else if (chain === 'link') slots.push(el('button', { class: 'slot filled', type: 'button', 'aria-label': `${where}: ${what.name}`, ...shared }, picture));
+      else slots.push(el('span', { class: 'slot filled', role: 'img', 'aria-label': `${where}: ${what.name}`, title: what.name, ...shared }, picture));
+    }
+  }
+  return el('div', { class: 'grid', 'data-source': true, role: mini ? null : 'group', 'aria-label': mini ? null : 'The crafting grid' }, slots);
+}
+/** The one arrow from what goes in to what comes out. */
+export function arrowOf() {
+  return svg('0 0 24 24', [['M4 12h15M13 6l6 6-6 6']], 'bench-arrow');
+}
+/**
+ * The ingredients of the grid in `bench` come to their squares one after another. `run(node, frames, options)` starts
+ * each one; `from(row, column)` is where it starts. Returns when the last one has landed (ms from now).
+ */
+export function landIn(bench, run, { t0 = 0, gap = 25, fall = 280, easing = EASE, from = () => 'translate(0, -16%) scale(1.06)' } = {}) {
+  const filled = [...bench.querySelectorAll('.slot.filled')];
+  filled.forEach((slot, i) => run(slot.querySelector('.ing'), [
+    { opacity: 0, transform: from(Number(slot.dataset.r), Number(slot.dataset.c)) },
+    { opacity: 1, offset: 0.4 },
+    { opacity: 1, transform: 'none' },
+  ], { duration: fall, delay: t0 + i * gap, easing }));
+  return t0 + Math.max(0, filled.length - 1) * gap + fall;
+}
+
 /**
  * `host` is the panel's element in codex.html. The rest is what js/codex.js already knows: its element builder and
  * its pictures, the entries by id, the tier lights, and the book of recipes.
@@ -71,6 +129,7 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
   let opener = null;     // what had the focus before it opened
   let running = [];      // the animations of the show
   let closing = 0, turn = 0;
+  let counting = [];     // the numbers on their way up (js/speeding.js): [element, what it says at the end]
 
   // ---- what a thing takes, and where it comes from -------------------------------------------------------------------
 
@@ -84,19 +143,8 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
     if (kind === 'boss' || kind === 'rare-drop') return keeperOf(entry) ? kind : 'plain';
     return ['shop', 'present', 'chosen'].includes(kind) ? kind : 'plain';
   }
-  const plural = (name) => (/s$/.test(name) ? name : `${name}s`);
-  /** One square's ingredient: a vanilla item, or a crystal of the site's own. */
-  function partOf(part) {
-    if (part.crystal) { const crystal = byId.get(part.crystal); return { crystal, name: crystal.name, one: crystal.name, many: plural(crystal.name), icon: crystal.art, pixel: true }; }
-    const item = book.items[part.item];
-    return { name: item.name, one: item.name.toLowerCase(), many: item.many, icon: item.icon, pixel: !item.block };
-  }
-  /** Everything a recipe takes, most first: [{ n, name, ... }]. */
-  function needs(recipe) {
-    const count = new Map();
-    for (const letter of recipe.rows.join('')) if (recipe.key[letter]) count.set(letter, (count.get(letter) ?? 0) + 1);
-    return [...count].map(([letter, n]) => ({ n, ...partOf(recipe.key[letter]) })).sort((a, b) => b.n - a.n);
-  }
+  const partOf = partsFrom(book, byId);
+  const needs = (recipe) => needsOf(recipe, partOf);
   const amount = (need) => `${need.n} ${need.n === 1 ? need.one : need.many}`;
   /** The grid read out, a row at a time. */
   function rowsText(recipe) {
@@ -111,31 +159,7 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
   const oddsOf = (text) => { const hit = /(\d+(?:\.\d+)?)\s?%/.exec(text); return hit ? Number(hit[1]) : null; };
   const theName = (name) => name.replace(/^The /, 'the ');
 
-  // ---- the bench: where it comes from, a beam, and the ring it arrives in -------------------------------------------
-
-  function gridOf(recipe, { mini }) {
-    const slots = [];
-    let n = 0;
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 3; c++) {
-        const part = recipe.key[recipe.rows[r]?.[c]];
-        if (!part) { slots.push(el('span', { class: 'slot empty', 'aria-hidden': 'true' })); continue; }
-        const what = partOf(part), where = `${ROWS[r]}, ${COLS[c]}`;
-        const inner = [
-          el('i', { class: 'pool', 'aria-hidden': 'true' }), el('i', { class: 'trail', 'aria-hidden': 'true' }),
-          el('img', { class: what.pixel ? 'ing pixel' : 'ing', src: what.icon, alt: '', decoding: 'async', draggable: 'false' }),
-        ];
-        const shared = { 'data-n': String(n++), 'data-name': what.name, style: what.crystal ? `--gem: ${lightOf(what.crystal)}` : null };
-        if (mini) slots.push(el('span', { class: what.crystal ? 'slot filled crystal' : 'slot filled', ...shared }, inner));
-        else if (what.crystal) slots.push(el('a', { class: 'slot filled crystal', href: `#${what.crystal.id}/recipe`, 'data-chain': what.crystal.id, 'aria-label': `${where}: ${what.name}, a crystal. See how to get it.`, ...shared }, inner));
-        else slots.push(el('button', { class: 'slot filled', type: 'button', 'aria-label': `${where}: ${what.name}`, ...shared }, inner));
-      }
-    }
-    const lines = ['v1', 'v2', 'h1', 'h2'].map((at) => el('i', { class: `rule ${at}`, 'aria-hidden': 'true' }));
-    return el('div', { class: 'grid', 'data-source': true, role: mini ? null : 'group', 'aria-label': mini ? null : 'The crafting grid' }, el('i', { class: 'frame', 'aria-hidden': 'true' }), lines, slots);
-  }
-
-  const ring = () => el('span', { class: 'ring', 'aria-hidden': 'true' }, el('i', {}));
+  // ---- the bench: where it comes from, an arrow, and the slot it arrives in --------------------------------------------
 
   /** What stands in the grid's place for a thing that is not crafted. */
   function sourceOf(entry, kind, { mini }) {
@@ -143,45 +167,38 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
       const boss = keeperOf(entry), odds = kind === 'rare-drop' ? oddsOf(entry.obtain.text) : null;
       const face = mini || !heads[boss.id]
         ? el('span', { class: 'source-art art' }, lit(boss.art, '', { eager: !mini }))
-        : el('div', { class: 'source-model', 'data-model': `boss/${boss.id}`, 'data-model-drag': 'off', 'data-model-tint': bossLight, 'data-model-size': '1.04' }, el('div', { class: 'fallback art' }, lit(boss.art, '', { eager: true })));
-      return el('div', { class: 'source keeper', 'data-source': true, style: `--tier: ${bossLight}` }, ring(),
-        odds && odds < 100 ? el('span', { class: 'odds', 'aria-hidden': 'true', style: `--odds: ${odds}` }) : null,
-        el('div', { class: 'source-in' }, face));
+        : el('div', { class: 'source-model', 'data-model': `boss/${boss.id}`, 'data-model-drag': 'off', 'data-model-spin': 'off', 'data-model-ground': 'off', 'data-model-tint': bossLight, 'data-model-size': '1.04' }, el('div', { class: 'fallback art' }, lit(boss.art, '', { eager: true })));
+      return el('div', { class: 'source keeper', 'data-source': true },
+        el('div', { class: 'source-in' }, face),
+        odds && odds < 100 ? el('span', { class: 'odds', 'aria-hidden': 'true' }, `${odds}%`) : null);
     }
     if (kind === 'shop') {
       const facts = shopFacts(entry.obtain.text);
       // The ticket is real text in the panel; in the small bench it is only a drawing (the words are beside it).
       return el('div', { class: 'source ticket', 'data-source': true, 'aria-hidden': mini ? 'true' : null },
-        el('span', { class: 'ticket-top' }, el('span', { class: 'ticket-label' }, 'The shop'), el('b', {}, facts.command)),
-        el('i', { class: 'ticket-tear', 'aria-hidden': 'true' }),
+        el('b', { class: 'ticket-top' }, facts.command),
         el('span', { class: 'ticket-stub' }, facts.price ?? 'Type it in game'));
     }
     if (kind === 'present') {
       return el('div', { class: 'source gift', 'data-source': true, 'aria-hidden': 'true' },
-        el('i', { class: 'gift-glow' }), el('i', { class: 'gift-lid' }, el('i', { class: 'gift-bow' })), el('i', { class: 'gift-box' }));
+        el('i', { class: 'gift-box' }), el('i', { class: 'gift-lid' }));
     }
-    return el('div', { class: 'source lone', 'data-source': true, 'aria-hidden': 'true' }, ring(), glyph(kind));
-  }
-
-  function beamOf() {
-    return el('span', { class: 'beam', 'aria-hidden': 'true' },
-      svg('0 0 100 100', RAYS.across.map((d, i) => [d, i === 1 ? 'ray mid' : 'ray']), 'rays across'),
-      svg('0 0 100 100', RAYS.down.map((d, i) => [d, i === 1 ? 'ray mid' : 'ray']), 'rays down'));
+    return el('div', { class: 'source lone', 'data-source': true, 'aria-hidden': 'true' }, glyph(kind));
   }
 
   function resultOf(entry, { mini }) {
     const { src, pixel } = artOf(entry);
     const inner = mini
       ? el('span', { class: 'result-art' }, el('img', { class: 'pixel', src: entry.art, alt: '', decoding: 'async', draggable: 'false' }))
-      : el('div', { class: 'result-model', 'data-model': entry.model || null, 'data-model-drag': 'off', 'data-model-tint': lightOf(entry), 'data-model-size': '1.06' }, el('div', { class: 'fallback art' }, lit(src, '', { pixel, eager: true })));
-    return el('div', { class: 'result' }, ring(), el('i', { class: 'burst', 'aria-hidden': 'true' }), el('i', { class: 'flash', 'aria-hidden': 'true' }), el('div', { class: 'result-in' }, inner));
+      : el('div', { class: 'result-model', 'data-model': entry.model || null, 'data-model-drag': 'off', 'data-model-spin': 'off', 'data-model-ground': 'off', 'data-model-tint': lightOf(entry), 'data-model-size': '1.06' }, el('div', { class: 'fallback art' }, lit(src, '', { pixel, eager: true })));
+    return el('div', { class: 'result' }, el('div', { class: 'result-in' }, inner));
   }
 
   /** The whole bench for an entry, small (in an entry's "How to get it") or full (in the panel). */
   function benchOf(entry, { mini = false } = {}) {
     const kind = kindOf(entry), recipe = recipeOf(entry);
-    const source = kind === 'recipe' ? gridOf(recipe, { mini }) : sourceOf(entry, kind, { mini });
-    return el('div', { class: mini ? 'bench mini' : 'bench', 'data-kind': kind, style: `--tier: ${lightOf(entry)}; --rank: ${rankOf(entry)}` }, source, beamOf(), resultOf(entry, { mini }));
+    const source = kind === 'recipe' ? gridOf(el, recipe, partOf, { mini }) : sourceOf(entry, kind, { mini });
+    return el('div', { class: mini ? 'bench mini' : 'bench', 'data-kind': kind }, el('i', { class: 'surface', 'aria-hidden': 'true' }), source, arrowOf(), resultOf(entry, { mini }));
   }
 
   // ---- the show ------------------------------------------------------------------------------------------------------
@@ -189,67 +206,39 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
   // comes (fill: backwards). So stopping them all, or never starting them, leaves the finished bench.
 
   /** Starts the bench's animations and returns them. `t0` is when the first ingredient sets off; `quick` is the small bench. */
-  function choreograph(bench, { t0 = 0, quick = false, tight = quick } = {}) {
+  function choreograph(bench, { t0 = 0, quick = false } = {}) {
     const list = [];
     const run = (node, frames, options) => { if (node) list.push(node.animate(frames, { fill: 'backwards', ...options })); };
-    const light = bench.style.getPropertyValue('--tier').trim() || '#b24bff';
     const kind = bench.dataset.kind, k = quick ? 0.8 : 1;
-    let ready = t0;   // when the source is whole and the beam can leave it
+    let ready;   // when the source is whole and the arrow can show
 
-    if (kind === 'recipe') {
-      const filled = $$('.slot.filled', bench), gap = 34 * k, fall = 260 * k;
-      filled.forEach((slot, i) => {
-        const at = t0 + i * gap, side = i % 2 ? 1 : -1;
-        const gem = slot.style.getPropertyValue('--gem').trim() || light;
-        run($('.ing', slot), [
-          { opacity: 0, transform: `translate(${side * 34}%, -165%) scale(1.5) rotate(${side * -16}deg)`, easing: 'cubic-bezier(.45, .05, .7, .6)' },
-          { opacity: 1, offset: 0.34 },
-          { opacity: 1, transform: 'translate(0, 5%) scale(1.06, .86)', offset: 0.76, easing: 'ease-out' },
-          { opacity: 1, transform: 'none' },
-        ], { duration: fall, delay: at });
-        run($('.trail', slot), [
-          { opacity: 0, transform: 'translateY(-150%) scaleY(.5)' },
-          { opacity: 1, transform: 'translateY(-64%) scaleY(1)', offset: 0.42 },
-          { opacity: 0, transform: 'translateY(-4%) scaleY(.06)' },
-        ], { duration: fall * 1.1, delay: at, easing: 'ease-in' });
-        run($('.pool', slot), [
-          { opacity: 0, transform: 'scale(.3)', background: `radial-gradient(closest-side, #fff, ${gem} 46%, #0000)` },
-          { opacity: 0.95, transform: 'scale(1.3)', offset: 0.4 },
-          { opacity: 0.3, transform: 'none' },
-        ], { duration: 360 * k, delay: at + fall * 0.7, easing: 'ease-out' });
-      });
-      const landed = t0 + Math.max(0, filled.length - 1) * gap + fall;
-      // The lines of the grid catch light, one after another, just as the last ingredient lands.
-      const lines = [...$$('.rule', bench), $('.frame', bench)];
-      lines.forEach((line, i) => run(line, [
-        { opacity: 0.16, color: '#ffffff', boxShadow: '0 0 0 0 #0000' },
-        { opacity: 1, color: '#ffffff', boxShadow: `0 0 22px 2px ${light}`, offset: 0.45 },
-        { opacity: 0.62, color: light, boxShadow: `0 0 14px -3px ${light}` },
-      ], { duration: 320 * k, delay: landed - 90 + i * 26, easing: 'ease-out' }));
-      ready = landed + 60 * k;
-    } else {
+    if (kind === 'recipe') ready = landIn(bench, run, { t0, gap: 25 * k, fall: 280 * k });
+    else {
       const source = $('[data-source]', bench);
-      run($('.source-in, .ticket-top, .gift-box', source), [{ opacity: 0, transform: 'scale(.72)' }, { opacity: 1, transform: 'scale(1.05)', offset: 0.7 }, { opacity: 1, transform: 'none' }], { duration: 420 * k, delay: t0 + 60, easing: EASE });
-      run($('.ring', source), [{ opacity: 0, transform: 'scale(.7) rotate(-90deg)' }, { opacity: 1, transform: 'none' }], { duration: 520 * k, delay: t0, easing: EASE });
-      run($('.odds', source), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: t0 + 380 * k });
-      run($('.ticket-tear', source), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 360 * k, delay: t0 + 160, easing: EASE });
-      run($('.ticket-stub', source), [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 320 * k, delay: t0 + 300 * k, easing: EASE });
-      // A present comes open: the lid lifts, and the light inside gets out.
-      run($('.gift-lid', source), [{ opacity: 0, transform: 'translateY(34%) rotate(0deg)' }, { opacity: 1, transform: 'translateY(34%) rotate(0deg)', offset: 0.4 }, { opacity: 1, transform: 'none' }], { duration: 620 * k, delay: t0 + 60, easing: EASE });
-      run($('.gift-glow', source), [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: 420 * k, delay: t0 + 380 * k, easing: 'ease-out' });
-      ready = t0 + 480 * k;
+      run($('.source-in, .ticket-top, .gift-box, .glyph', source), [{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 320 * k, delay: t0 + 40, easing: EASE });
+      run($('.odds', source), [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260 * k, delay: t0 + 220 * k, easing: EASE });
+      run($('.ticket-stub', source), [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 260 * k, delay: t0 + 180 * k, easing: EASE });
+      // A present comes open: its lid lifts.
+      run($('.gift-lid', source), [{ opacity: 0, transform: 'translateY(56%)' }, { opacity: 1, transform: 'translateY(56%)', offset: 0.3 }, { opacity: 1, transform: 'none' }], { duration: 480 * k, delay: t0 + 40, easing: EASE });
+      ready = t0 + 400 * k;
     }
 
-    // The beam runs from the source to the ring (uncovered along its length, whichever way the bench lies), then settles.
-    for (const [rays, from] of [['.rays.across', 'inset(0 100% 0 0)'], ['.rays.down', 'inset(0 0 100% 0)']]) {
-      run($(rays, bench), [{ clipPath: from, opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.62 }, { clipPath: 'inset(0 0 0 0)', opacity: 0.5 }], { duration: 260 * k, delay: ready, easing: 'ease-in' });
-    }
-    const arrive = ready + 140 * k, result = $('.result', bench);
-    run($('.ring', result), [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.08)', offset: 0.6 }, { opacity: 1, transform: 'none' }], { duration: 380 * k, delay: arrive, easing: EASE });
-    run($('.flash', result), [{ opacity: 0, transform: 'scale(.1)' }, { opacity: 1, transform: 'scale(.95)', offset: 0.3 }, { opacity: 0, transform: `scale(${tight ? 1.3 : 1.9})` }], { duration: 420 * k, delay: arrive + 30, easing: 'ease-out' });
-    run($('.burst', result), [{ opacity: 0, transform: 'scale(.3) rotate(-24deg)' }, { opacity: 0.9, transform: 'scale(1) rotate(0deg)', offset: 0.35 }, { opacity: 0, transform: `scale(${tight ? 1.15 : 1.35}) rotate(14deg)` }], { duration: 460 * k, delay: arrive + 30, easing: 'ease-out' });
-    run($('.result-in', result), [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'none' }], { duration: 360 * k, delay: arrive + 50, easing: EASE });
+    // (Where the bench stands up the arrow is turned by CSS's own `rotate`, so this slide points the same way.)
+    run($('.bench-arrow', bench), [{ opacity: 0, transform: 'translateX(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 250 * k, delay: ready - 80, easing: EASE });
+    run($('.result-in', bench), [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 320 * k, delay: ready, easing: EASE });
     return list;
+  }
+
+  /** The numbers of the words run up as the ingredients land; settle() leaves them said, whatever stopped them. */
+  function count(duration) {
+    for (const node of $$('[data-count-to]')) {
+      counting.push([node, node.textContent]);
+      countTo(node, Number(node.dataset.countTo), { duration, maxBlur: 7, suffix: node.dataset.suffix ?? '' });
+    }
+  }
+  function settle() {
+    for (const [node, text] of counting) { still(node); node.textContent = text; }
+    counting = [];
   }
 
   const rectOf = (from) => {
@@ -278,20 +267,22 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
       run(host, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
       if (layout() === 'sheet') run(sheet, [{ transform: 'translateY(9%)' }, { transform: 'none' }], { duration: 420, easing: EASE });
     }
+    run($('.surface', bench), [{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: first ? 100 : 0, easing: 'ease-out' });
     // The source grows out of what was pressed; with nothing to grow from, it simply steps forward.
     if (flight) run(flight.node, [{ transform: flight.transform, opacity: 0.2 }, { opacity: 1, offset: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 440, easing: EASE });
     else run($('[data-source]', benchBox), [{ transform: 'scale(.84)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: EASE });
-    [...words.children].forEach((node, i) => run(node, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 150 + i * 42, easing: EASE }));
-    run($('.craft-caption', benchBox), [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 600 });
-    // (On an open foldable the flash keeps to the bench's own screen: nothing reaches the hinge, even in passing.)
-    list.push(...choreograph(bench, { t0: 150, tight: layout() === 'split' }));
+    [...words.children].forEach((node, i) => run(node, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 80 + i * 25, easing: EASE }));
+    run($('.craft-caption', benchBox), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 450 });
+    list.push(...choreograph(bench, { t0: 100 }));
     running = list;
+    count(500);
     Promise.all(list.map((a) => a.finished)).then(() => { if (turn === mine) host.dataset.state = 'ready'; }, () => {});
   }
   /** Straight to the end: everything lands at once. */
   function skip() {
     if (host.dataset.state !== 'playing') return false;
     for (const a of running) { try { a.finish(); } catch { /* already over */ } }
+    settle();
     host.dataset.state = 'ready';
     return true;
   }
@@ -299,9 +290,16 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
     turn++;
     for (const a of running) a.cancel();
     running = [];
+    settle();
   }
 
   // ---- the words beside the bench --------------------------------------------------------------------------------------
+
+  /** "15,000 candy canes" with its number one that can run up. */
+  function counted(text) {
+    const hit = /^(\D*?)(\d{1,3}(?:,\d{3})+|\d{3,})(.*)$/s.exec(text);
+    return hit ? [hit[1], el('span', { 'data-count-to': hit[2].replaceAll(',', '') }, hit[2]), hit[3]] : text;
+  }
 
   function wordsOf(entry, { beneath }) {
     const kind = kindOf(entry), recipe = recipeOf(entry), boss = kind === 'boss' || kind === 'rare-drop' ? keeperOf(entry) : null;
@@ -315,9 +313,9 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
         el('section', { class: 'craft-part', 'aria-labelledby': 'craft-needs' }, el('h3', { id: 'craft-needs' }, 'You need'),
           el('ul', { class: 'needs' }, needs(recipe).map((need) => {
             const picture = el('img', { class: need.pixel ? 'pixel' : null, src: need.icon, alt: '', width: 28, height: 28, decoding: 'async' });
-            const text = [el('b', {}, String(need.n)), ` ${need.n === 1 ? need.one : need.many}`];
+            const text = [el('b', { 'data-count-to': String(need.n) }, String(need.n)), ` ${need.n === 1 ? need.one : need.many}`];
             return el('li', {}, need.crystal
-              ? el('a', { href: `#${need.crystal.id}/recipe`, 'data-chain': need.crystal.id, 'aria-label': `${amount(need)}. See how to get it.`, style: `--gem: ${lightOf(need.crystal)}` }, picture, el('span', {}, text))
+              ? el('a', { href: `#${need.crystal.id}/recipe`, 'data-chain': need.crystal.id, 'aria-label': `${amount(need)}. See how to get it.` }, picture, el('span', {}, text))
               : el('span', { class: 'need' }, picture, el('span', {}, text)));
           }))),
         el('p', { class: 'sr' }, rowsText(recipe)),
@@ -327,7 +325,7 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
       const odds = kind === 'rare-drop' ? oddsOf(entry.obtain.text) : null;
       parts.push(el('section', { class: 'craft-part', 'aria-labelledby': 'craft-fight' }, el('h3', { id: 'craft-fight' }, 'The fight'),
         el('div', {},
-          odds ? el('p', { class: 'craft-figure' }, el('b', {}, `${odds}%`), ' of wins') : null,
+          odds ? el('p', { class: 'craft-figure' }, el('b', { 'data-count-to': String(odds), 'data-suffix': '%' }, `${odds}%`), ' of wins') : null,
           el('b', {}, `Defeat ${theName(boss.name)}`),
           el('p', {}, `${boss.home}. ${placeLine(boss.home)}`),
           boss.notes?.length ? el('ul', { class: 'craft-notes' }, boss.notes.map((note) => el('li', {}, note))) : null,
@@ -337,7 +335,7 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
       const facts = shopFacts(entry.obtain.text);
       const rows = [['Where', facts.command], ['Price', facts.price], ['When', facts.when]].filter(([, value]) => value);
       parts.push(el('section', { class: 'craft-part', 'aria-labelledby': 'craft-shop' }, el('h3', { id: 'craft-shop' }, 'The shop'),
-        el('dl', { class: 'craft-facts' }, rows.map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, value))))));
+        el('dl', { class: 'craft-facts' }, rows.map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, counted(value)))))));
     }
     parts.push(el('p', { class: 'craft-acts' }, el('a', { class: beneath === entry ? 'btn quiet' : 'btn', href: `#${entry.id}`, 'data-craft-entry': entry.id }, beneath === entry ? 'Back to its entry' : 'Everything about it')));
     return parts.filter(Boolean);

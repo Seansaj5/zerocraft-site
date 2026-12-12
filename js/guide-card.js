@@ -95,7 +95,7 @@ export function mountCard({ commands, groups, grammar, stars, tryLine }) {
       command.tips?.length > 0 && part('Good to know', el('ul', { class: 'card-tips' }, command.tips.map((tip) => el('li', {}, tip)))),
       command.aliases?.length > 0 && part('Same command, other names', el('p', { class: 'card-names' }, command.aliases.map((a) => el('code', {}, a)))),
       command.related?.length > 0 && part('Goes with', el('ul', { class: 'card-related' }, command.related.filter((r) => byName.has(r)).map((r) => el('li', {},
-        el('button', { type: 'button', 'data-open': r, 'data-glow': true }, el('code', {}, baseOf(byName.get(r).cmd)), el('span', {}, byName.get(r).title ?? ''))))))].filter(Boolean));
+        el('button', { type: 'button', 'data-open': r, 'data-press': true }, el('code', {}, baseOf(byName.get(r).cmd)), el('span', {}, byName.get(r).title ?? ''))))))].filter(Boolean));
     built = [];
     drawBuilder(0);
     copy.textContent = 'Copy';
@@ -210,7 +210,7 @@ export function mountCard({ commands, groups, grammar, stars, tryLine }) {
     }
     now = name;
     opener = from instanceof Element ? from : document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
-    const origin = from instanceof Element ? (from.closest('[data-glow]') ?? from).getBoundingClientRect() : null;
+    const origin = from instanceof Element ? (from.closest('[data-press]') ?? from).getBoundingClientRect() : null;
     fill(command);
     layer.hidden = false;
     layer.dataset.open = 'true';

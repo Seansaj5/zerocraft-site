@@ -14,7 +14,9 @@
 // away change the height many times a second and must not rebuild anything.
 //
 // What there is to play with:
-//   - every card answers the pointer or the finger with a rim of light in its tier's colour;
+//   - the two filters are slider bars with a thumb of glass, to be tapped, stepped with the arrow keys, or held and
+//     dragged along;
+//   - every card answers the pointer or the finger;
 //   - "Roll the void" spins through the relics, lands on one, and opens it;
 //   - "Compare two" (here, or from an open entry) puts two relics or two crystals side by side, both turning;
 //   - an open entry's model can be spun, pinched, lit and put back (js/model-viewer.js), and a boss can be enraged;
@@ -25,10 +27,11 @@ import { createCraft } from './craft.js';
 import { canTilt, mountModels, tiltModels, untiltModels } from './model-viewer.js';
 import { mountNav } from './nav.js';
 import { mountSpace } from './space.js';
+import { countTo } from './speeding.js';
 
 const TIER = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic', santa: 'Santa' };
 const TIER_ORDER = ['common', 'rare', 'epic', 'legendary', 'mythic', 'santa'];
-// A tier is told by its light: the colour of the rim on its card, the dot by its name, the pool under its model.
+// A tier is told by its colour: the small square by its name, and the light on its model.
 // They are the colours the game gives the tiers, and here, as everywhere on the site, they are only ever light.
 const LIGHT = { common: '#cfd9e6', rare: '#5cc8f5', epic: '#b08cff', legendary: '#ffd27a', mythic: '#ff5fd2', santa: '#ff5468', boss: '#ffe3f7', rage: '#ff6a3c' };
 const RANK = { common: 1, rare: 2, epic: 3, legendary: 2, mythic: 3, santa: 4, boss: 3 };
@@ -91,7 +94,8 @@ let open = null;               // the entry that is open, or null
 let pair = null;               // the two entries being compared, or null
 let mode = '';                 // page, sheet or split
 let filter = { kind: 'all', tier: 'all' };
-let closing = 0, swapping = 0, turned = false, opener = null, sky = null;
+let closing = 0, swapping = 0, turned = false, opener = null;
+let sliders = [];              // the two filter bars' thumbs
 let craft = null;              // the panel that shows how a thing is got (js/craft.js), once the data is here
 const crafting = () => !!craft?.isOpen();
 
@@ -110,17 +114,16 @@ function measure() {
 
 function layout() {
   const next = measure();
-  placeRings(false);
-  if (next === mode) return;
+  if (next === mode) { for (const bar of sliders) bar.sync(false); return; }
   mode = next;
   root.dataset.layout = mode;
   rest();
+  for (const bar of sliders) bar.redo();
   setModal(!!pair || (!!open && mode !== 'split'));
-  bend(!!open && !pair);
   if (open) { sheet.style.transform = ''; cards.get(open.id)?.scrollIntoView({ block: 'nearest' }); }
 }
 let wide = window.innerWidth;
-addEventListener('resize', () => { if (window.innerWidth !== wide) { wide = window.innerWidth; layout(); } });
+addEventListener('resize', () => { if (window.innerWidth !== wide) { wide = window.innerWidth; closePicker(true); layout(); } });
 segments.addEventListener?.('change', layout);
 
 /** While something covers the page (an entry, except in the split layout; a comparison; the roll), the page behind is out of reach and does not scroll. */
@@ -151,7 +154,6 @@ function drawIndex() {
     $(`[data-cards="${kind}"]`).replaceChildren(...entries.filter((entry) => entry.kind === kind).map((entry) => {
       const { src, pixel } = artOf(entry), boss = entry.kind === 'boss';
       const card = el('a', { class: 'card', href: `#${entry.id}`, 'data-id': entry.id, 'data-kind': entry.kind, 'data-tier': entry.tier ?? 'boss', style: `--tier: ${lightOf(entry)}; --rank: ${RANK[entry.tier ?? 'boss']}` },
-        el('span', { class: 'sheen', 'aria-hidden': 'true' }),
         el('span', { class: 'art' }, lit(src, '', { pixel })),
         el('span', { class: 'label' },
           el('span', { class: 'meta' },
@@ -170,9 +172,9 @@ function drawIndex() {
   }
 }
 
-// ---- a rim of light under the pointer -------------------------------------------------------------------------------
-// One card at a time is lit: the one the mouse is over, or the one a finger is on. Where on the card is written into
-// --px and --py (css/codex.css draws the rim and the sheen from them), at most once a frame.
+// ---- the card under the pointer -------------------------------------------------------------------------------------
+// One card at a time is lit (a flat brighter surface, --lit in css/codex.css): the one the mouse is over, or the one a
+// finger is on. A live model on it (below) is lit from where the pointer is.
 
 let litCard = null, litAt = null, litFrame = 0, litTimer = 0;
 function shine(card, x, y) {
@@ -182,9 +184,6 @@ function shine(card, x, y) {
   if (!litFrame) litFrame = requestAnimationFrame(() => {
     litFrame = 0;
     if (!litCard || !litAt) return;
-    const box = litCard.getBoundingClientRect();
-    litCard.style.setProperty('--px', `${(litAt[0] - box.left).toFixed(1)}px`);
-    litCard.style.setProperty('--py', `${(litAt[1] - box.top).toFixed(1)}px`);
     litCard.style.setProperty('--lit', '1');
     if (armed === litCard) preview.__model?.aim(litAt[0], litAt[1]);
   });
@@ -203,13 +202,197 @@ main.addEventListener('pointerleave', () => unshine());
 main.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') unshine(420); });
 main.addEventListener('pointercancel', () => unshine(420));
 
+// ---- the slider bars ------------------------------------------------------------------------------------------------
+// Each row of filters is a bar of choices with a thumb of glass over the chosen one. The thumb can be held and dragged:
+// it follows the finger on a spring, stretching along the way it moves, and settles on the nearest choice when let go.
+// What is read through it is a copy of the labels, scaled up about the thumb's middle, as through a lens. The thumb is
+// a layer over the whole bar, cut to shape with clip-path (its rim, and just inside it the glass), so that nothing on
+// the page is laid out again while it moves. The real buttons stay underneath: a tap, Tab and a screen reader use them.
+
+const PAD = 10;    // how far the thumb's layer reaches past the bar, for the thumb to grow into
+const RADIUS = 11;
+
+function slider(set) {
+  const rim = el('i', { class: 'thumb-rim' }), glass = el('span', { class: 'thumb-glass' }), lens = el('span', { class: 'lens' });
+  glass.append(lens);
+  const thumb = el('span', { class: 'thumb', 'aria-hidden': 'true' }, rim, glass);
+  set.append(thumb);
+
+  // Where the thumb is and how fast it is going: its middle, its size, and how much it is held (0 to 1).
+  const now = { x: 0, y: 0, w: 0, h: 0, p: 0 }, speed = { x: 0, y: 0, w: 0, h: 0, p: 0 };
+  let spots = [], size = '', frame = 0, last = 0;
+  let touch = null;          // a press on the bar: { id, x, y, held, dx, dy, timer }
+  let at = null;             // where a dragged thumb's middle should be
+  let swallow = false;       // the click that follows a drag is not a choice
+
+  const buttons = () => $$('button', set).filter((b) => !b.hidden);
+  const chosen = () => spots.find((spot) => spot.button.getAttribute('aria-pressed') === 'true') ?? spots[0];
+
+  /** Where the thumb is heading: the chosen button, or under the finger with the size of the choices it is between. */
+  function goal() {
+    const spot = chosen();
+    if (!touch?.held || !at) return { x: spot.x, y: spot.y, w: spot.w, h: spot.h, p: touch?.pressed ? 1 : 0 };
+    const [a, b] = [...spots].sort((m, n) => Math.hypot(m.x - at.x, m.y - at.y) - Math.hypot(n.x - at.x, n.y - at.y));
+    const da = Math.hypot(a.x - at.x, a.y - at.y), db = b ? Math.hypot(b.x - at.x, b.y - at.y) : 1;
+    const t = b ? da / (da + db || 1) : 0;
+    return { x: at.x, y: at.y, w: a.w + ((b ?? a).w - a.w) * t, h: a.h, p: 1 };
+  }
+
+  function draw() {
+    const w = set.offsetWidth + PAD * 2, h = set.offsetHeight + PAD * 2;
+    // Squash and stretch: longer the way it is going, thinner across.
+    const sx = Math.min(0.18, Math.abs(speed.x) / 3600), sy = Math.min(0.18, Math.abs(speed.y) / 3600);
+    const wide = Math.max(8, now.w * (1 + 0.04 * now.p) * (1 + sx) / (1 + sy * 0.5));
+    const tall = Math.max(8, now.h * (1 + 0.15 * now.p) * (1 + sy) / (1 + sx * 0.6));
+    const cx = now.x + PAD, cy = now.y + PAD;
+    const cut = (inset) => `inset(${(cy - tall / 2 + inset).toFixed(2)}px ${(w - cx - wide / 2 + inset).toFixed(2)}px ${(h - cy - tall / 2 + inset).toFixed(2)}px ${(cx - wide / 2 + inset).toFixed(2)}px round ${Math.min(RADIUS + 4 * now.p, tall / 2 - 4) - inset}px)`;
+    rim.style.clipPath = cut(0);
+    glass.style.clipPath = cut(1.5);
+    // The gleam on the rim and in the glass goes with the thumb, up and down.
+    for (const node of [rim, glass]) { node.style.backgroundSize = `100% ${tall.toFixed(1)}px`; node.style.backgroundPosition = `0 ${(cy - tall / 2).toFixed(1)}px`; }
+    const m = 1 + 0.12 * Math.max(0, now.p);
+    lens.style.transform = `translate(${(cx * (1 - m)).toFixed(2)}px, ${(cy * (1 - m)).toFixed(2)}px) scale(${m.toFixed(4)})`;
+    thumb.style.setProperty('--held', Math.max(0, Math.min(1, now.p)).toFixed(3));
+  }
+
+  function step(time) {
+    frame = 0;
+    const to = goal();
+    let dt = Math.min(0.1, last ? (time - last) / 1000 : 1 / 60), busy = false;
+    last = time;
+    // A spring to each of them: stiff and close behind a finger, looser (a little past, and back) once let go.
+    const [k, c] = touch?.held ? [900, 54] : [420, 31];
+    for (; dt > 0; dt -= 1 / 240) {
+      const h = Math.min(dt, 1 / 240);
+      for (const key of ['x', 'y', 'w', 'h', 'p']) {
+        const [stiff, drag] = key === 'p' ? [520, 32] : [k, c];
+        speed[key] += (stiff * (to[key] - now[key]) - drag * speed[key]) * h;
+        now[key] += speed[key] * h;
+      }
+    }
+    for (const key of ['x', 'y', 'w', 'h', 'p']) {
+      if (Math.abs(to[key] - now[key]) > (key === 'p' ? 0.002 : 0.15) || Math.abs(speed[key]) > (key === 'p' ? 0.02 : 2)) busy = true;
+      else { now[key] = to[key]; speed[key] = 0; }
+    }
+    draw();
+    if (busy) frame = requestAnimationFrame(step); else { last = 0; delete thumb.dataset.moving; }
+  }
+
+  /** Sets the thumb going to wherever it should now be; or, with reduced motion, puts it there. */
+  function move(snap = false) {
+    if (!spots.length) return;
+    if (snap || calm.matches) {
+      cancelAnimationFrame(frame); frame = 0; last = 0;
+      const to = goal();
+      Object.assign(now, to, { p: calm.matches ? 0 : to.p });
+      for (const key in speed) speed[key] = 0;
+      draw();
+      delete thumb.dataset.moving;
+      return;
+    }
+    thumb.dataset.moving = '';
+    frame ||= requestAnimationFrame(step);
+  }
+
+  /** Reads the bar again (which choices it has, where they lie) and draws the copy the lens shows. */
+  function sync(animate = true) {
+    if (!set.offsetWidth) { size = ''; return; }
+    const first = !size;
+    size = `${set.offsetWidth}x${set.offsetHeight}`;
+    spots = buttons().map((button) => ({ button, x: button.offsetLeft + button.offsetWidth / 2, y: button.offsetTop + button.offsetHeight / 2, w: button.offsetWidth, h: button.offsetHeight }));
+    lens.replaceChildren(...spots.map(({ button, x, y, w, h }) => el('span', { class: 'lens-label', style: `left: ${x - w / 2 + PAD}px; top: ${y - h / 2 + PAD}px; width: ${w}px; height: ${h}px; ${button.style.cssText}` }, [...button.childNodes].map((node) => node.cloneNode(true)))));
+    move(first || !animate);
+  }
+
+  // ---- hands ----
+  const point = (e) => { const box = set.getBoundingClientRect(); return { x: e.clientX - box.left, y: e.clientY - box.top }; };
+  const within = (value, list) => Math.max(Math.min(...list), Math.min(Math.max(...list), value));
+  const follow = (e) => { const p = point(e); at = { x: within(p.x - touch.dx, spots.map((s) => s.x)), y: within(p.y - touch.dy, spots.map((s) => s.y)) }; };
+  function hold(e) {
+    touch.held = true;
+    swallow = true;
+    clearTimeout(touch.timer);
+    try { set.setPointerCapture(touch.id); } catch { /* gone */ }
+    set.toggleAttribute('data-held', true);
+    follow(e);
+  }
+  function release(choose) {
+    if (!touch) return;
+    clearTimeout(touch.timer);
+    const held = touch.held, where = at;
+    touch = null; at = null;
+    set.removeAttribute('data-held');
+    if (held && choose && where) {
+      const best = [...spots].sort((m, n) => Math.hypot(m.x - where.x, m.y - where.y) - Math.hypot(n.x - where.x, n.y - where.y))[0];
+      if (best.button.getAttribute('aria-pressed') !== 'true') pick(best.button);
+    }
+    move();
+    // The click a drag ends with comes straight after the pointer lifts; after that, clicks are choices again.
+    if (held) setTimeout(() => { swallow = false; }, 0);
+  }
+  set.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || touch || !spots.length) return;
+    swallow = false;
+    const p = point(e), spot = chosen(), onThumb = Math.abs(p.x - spot.x) <= spot.w / 2 && Math.abs(p.y - spot.y) <= spot.h / 2;
+    touch = { id: e.pointerId, x: e.clientX, y: e.clientY, held: false, pressed: onThumb, dx: onThumb ? p.x - spot.x : 0, dy: onThumb ? p.y - spot.y : 0, timer: 0 };
+    // Held anywhere else for a moment, the thumb comes to the finger.
+    if (!onThumb) { const start = { clientX: e.clientX, clientY: e.clientY }; touch.timer = setTimeout(() => { if (touch && !touch.held) { hold(start); move(); } }, 180); }
+    move();
+  });
+  set.addEventListener('pointermove', (e) => {
+    if (!touch || e.pointerId !== touch.id) return;
+    if (!touch.held) {
+      const dx = Math.abs(e.clientX - touch.x), dy = Math.abs(e.clientY - touch.y);
+      // Up or down off a choice that is not the thumb's is the page being scrolled, not the thumb being taken.
+      if (Math.max(dx, dy) < 5 || (!touch.pressed && dy > dx)) return;
+      hold(e);
+    }
+    follow(e);
+    move();
+  });
+  set.addEventListener('pointerup', (e) => { if (e.pointerId === touch?.id) release(true); });
+  set.addEventListener('pointercancel', (e) => { if (e.pointerId === touch?.id) release(false); });
+  // (A finger is held by the button it landed on until the bar takes it, and that hand-over is not a loss.)
+  set.addEventListener('lostpointercapture', (e) => { if (e.target === set && e.pointerId === touch?.id && touch.held) release(false); });
+  // (Before the row's own listener: the click a drag ends with would choose the button it started on.)
+  set.addEventListener('click', (e) => { if (swallow && e.detail !== 0) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  set.addEventListener('contextmenu', (e) => { if (touch) e.preventDefault(); });
+
+  // ---- keys: the arrows go along the bar (and between its lines, where it wraps), choosing as they go ----
+  set.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+    const from = spots.findIndex((spot) => spot.button === e.target);
+    if (from < 0) return;
+    const here = spots[from];
+    let to;
+    if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = spots.length - 1;
+    else if (e.key === 'ArrowLeft') to = Math.max(0, from - 1);
+    else if (e.key === 'ArrowRight') to = Math.min(spots.length - 1, from + 1);
+    else {
+      const way = e.key === 'ArrowDown' ? 1 : -1;
+      const line = spots.filter((spot) => (spot.y - here.y) * way > 4).sort((m, n) => Math.abs(m.y - here.y) - Math.abs(n.y - here.y) || Math.abs(m.x - here.x) - Math.abs(n.x - here.x));
+      if (!line.length) return;   // a bar of one line: up and down still scroll the page
+      to = spots.indexOf(line[0]);
+    }
+    e.preventDefault();
+    const { button } = spots[to];
+    button.focus({ preventScroll: true });
+    if (button.getAttribute('aria-pressed') !== 'true') pick(button);
+  });
+  /** Chooses a button as a press on it would. */
+  const pick = (button) => { const was = swallow; swallow = false; button.click(); swallow = was; };
+
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (`${set.offsetWidth}x${set.offsetHeight}` !== size) sync(false); }).observe(set);
+  return { sync, redo: () => { size = ''; sync(false); } };
+}
+
 // ---- filters -----------------------------------------------------------------------------------------------------
 
 function drawFilters() {
   const present = TIER_ORDER.filter((tier) => entries.some((entry) => entry.tier === tier));
   $('[data-tiers]').append(...present.map((tier) => el('button', { type: 'button', 'data-tier': tier, 'aria-pressed': 'false', style: `--tier: ${LIGHT[tier]}` }, el('i', { class: 'pip', 'aria-hidden': 'true' }), TIER[tier])));
-  // The ring round the chosen word is one ring to a row, and it slides from the last choice to the new one.
-  for (const set of $$('.set', $('[data-filters]'))) set.prepend(el('i', { class: 'chosen', 'aria-hidden': 'true' }));
+  sliders = $$('.set', $('[data-filters]')).map(slider);
   $('[data-filters]').addEventListener('click', (e) => {
     const button = e.target.closest('button');
     if (!button) return;
@@ -218,21 +401,20 @@ function drawFilters() {
     applyFilter();
   });
   $('[data-reset]').addEventListener('click', () => { filter = { kind: 'all', tier: 'all' }; applyFilter(); });
-  document.fonts?.ready.then(() => placeRings(false));
+  document.fonts?.ready.then(() => { for (const bar of sliders) bar.redo(); });
 }
 
-/** Puts each row's ring round its chosen button. */
-function placeRings(animate = true) {
-  for (const set of $$('.set', $('[data-filters]'))) {
-    const ring = $('.chosen', set), on = $('button[aria-pressed="true"]', set);
-    if (!ring || !on) continue;
-    if (!animate || calm.matches) { ring.style.transition = 'none'; }
-    ring.style.width = `${on.offsetWidth}px`; ring.style.height = `${on.offsetHeight}px`;
-    ring.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
-    ring.style.setProperty('--tier', on.style.getPropertyValue('--tier') || '#ffffff');
-    ring.dataset.lit = on.dataset.tier && on.dataset.tier !== 'all' ? '1' : '0';
-    if (!animate || calm.matches) { void ring.offsetWidth; ring.style.transition = ''; }
-  }
+/** "All 29", or "7 of 29": the number runs from what it said to what it now says. */
+let shown = null;
+function sayCount(count) {
+  const line = $('[data-shown]');
+  let number = $('b', line);
+  if (!number) { line.replaceChildren('', el('b', {}), ''); number = $('b', line); }
+  line.firstChild.textContent = count === entries.length ? 'All ' : '';
+  line.lastChild.textContent = count === entries.length ? '' : ` of ${entries.length}`;
+  if (shown === null) number.textContent = String(count);
+  else if (shown !== count) countTo(number, count, { from: shown, duration: 480, maxBlur: 6 });
+  shown = count;
 }
 
 const matches = (entry) => (filter.kind === 'all' || entry.kind === filter.kind) && (filter.tier === 'all' || entry.tier === filter.tier);
@@ -256,8 +438,8 @@ function applyFilter({ animate = true } = {}) {
   for (const entry of entries) { const on = matches(entry); cards.get(entry.id).parentNode.hidden = !on; if (on) count++; }
   for (const shelf of $$('[data-shelf]')) shelf.hidden = !entries.some((entry) => entry.kind === shelf.dataset.shelf && matches(entry));
   $('[data-nothing]').hidden = count > 0;
-  $('[data-shown]').textContent = count === entries.length ? `All ${entries.length}` : `${count} of ${entries.length}`;
-  placeRings(animate);
+  sayCount(count);
+  for (const bar of sliders) bar.sync(animate);
 
   if (!before) return;
   // What is leaving fades where it stood; what stays glides to where it now belongs; what is new arrives, one after another.
@@ -293,7 +475,7 @@ function order() {
 // One model, and so one WebGL context, for the whole grid: it moves into whichever card the mouse or the keyboard is
 // on, and waits in a hidden corner in between. Phones have no pointing, so their grid stays plain pictures.
 
-const preview = el('span', { class: 'preview', 'data-model-drag': 'off', 'data-model-size': '1.12', 'aria-hidden': 'true' });
+const preview = el('span', { class: 'preview', 'data-model-drag': 'off', 'data-model-ground': 'off', 'data-model-size': '1.12', 'aria-hidden': 'true' });
 const corner = el('div', { class: 'preview-rest', 'aria-hidden': 'true' }, preview);
 document.body.append(corner);
 let armed = null, armTimer = 0;
@@ -494,7 +676,6 @@ function show(entry, { from = null, dir = 0, keyboard = false } = {}) {
   // The model wakes when the picture has landed: the picture turns into the real thing in front of you.
   const landed = mode === 'split' ? null : fly(from);
   if (landed) landed.then(() => { if (open === entry) model(entry); }); else model(entry);
-  bend(true);
   // The focus goes into the entry (to the whole of it: the first Tab is then its first button).
   if (mode !== 'split') detail.focus({ preventScroll: true });
   else if (keyboard) $('h2', words)?.focus({ preventScroll: true });
@@ -507,7 +688,6 @@ function hide({ instant = false, quiet = false } = {}) {
   mark();
   const inside = detail.contains(document.activeElement);
   if (!pair) setModal(false);
-  bend(false);
   const card = entry && cards.get(entry.id);
   // Once it is out of sight the model is let go of, and its WebGL context with it.
   const away = () => { if (!open) { detail.dataset.open = 'false'; stage.removeAttribute('data-model'); } };
@@ -549,25 +729,6 @@ function fly(from) {
 }
 
 // ---- the stage: the model, its light, and what can be done to it -----------------------------------------------------
-
-/** The stars bend a little round whatever is on the stage, as round something heavy (where the sky shows behind it). */
-let bent = 0, bendFrame = 0;
-function bend(on) {
-  if (!sky?.well) return;
-  const goal = on && mode !== 'sheet' && !calm.matches ? 1 : 0;
-  cancelAnimationFrame(bendFrame);
-  if (goal === bent) { if (!goal) sky.well(0, 0, 1, 0); return; }
-  const from = bent, start = performance.now();
-  const step = (now) => {
-    const t = Math.min(1, (now - start) / 900);
-    bent = from + (goal - from) * (1 - (1 - t) ** 3);
-    const box = stage.getBoundingClientRect();
-    if (bent > 0.001 && box.width > 0) sky.well(box.left + box.width / 2, box.top + box.height / 2, Math.max(110, box.width * 0.4), 0.2 * bent);
-    else sky.well(0, 0, 1, 0);
-    if (t < 1) bendFrame = requestAnimationFrame(step);
-  };
-  bendFrame = requestAnimationFrame(step);
-}
 
 /** The still picture on the stage: what shows until the model is live, and for good where there is no WebGL. */
 function picture(entry) {
@@ -852,6 +1013,94 @@ roll.addEventListener('click', hurry);
 const compare = $('[data-compare]'), grid = $('[data-compare-grid]'), cmpScroller = $('[data-compare-scroller]');
 let lastPair = null, pairOpener = null;
 
+// ---- the menu that changes a side -----------------------------------------------------------------------------------
+// Our own list, not the system's picker: a panel under its "Change" button (on an open foldable it stays on that side
+// of the hinge), or on a phone a sheet from the bottom. One row to a thing, its picture and its name, relics and then
+// crystals. What the other side holds is listed but cannot be chosen. Arrows move, typing jumps to a name, Escape or
+// a press outside closes, and the focus goes back to the button.
+let picker = null;   // the open menu: { key(event), close(refocus) }
+const closePicker = (refocus = false) => picker?.close(refocus);
+
+function openPicker(button) {
+  closePicker();
+  if (!pair) return;
+  const side = Number(button.dataset.side), held = pair[side], other = pair[1 - side];
+  const rows = [];
+  const row = (entry) => {
+    const node = el('button', { type: 'button', class: 'menu-row', role: 'option', tabindex: '-1', 'data-id': entry.id, 'aria-selected': String(entry === held), 'aria-disabled': entry === other && 'true' },
+      el('img', { class: 'pixel', src: entry.art, alt: '', width: 32, height: 32, decoding: 'async' }),
+      el('span', {}, entry.name));
+    rows.push(node);
+    return node;
+  };
+  const list = el('div', { class: 'menu-list', role: 'listbox', 'aria-label': `${side ? 'Right side' : 'Left side'}: choose what to compare` },
+    [['relic', 'Relics'], ['crystal', 'Crystals']].map(([kind, label]) => el('div', { role: 'group', 'aria-label': label },
+      el('p', { class: 'menu-group', 'aria-hidden': 'true' }, label), entries.filter((e) => e.kind === kind).map(row))));
+  const panel = el('div', { class: 'menu' }, list);
+  const layer = el('div', { class: 'menu-layer', 'data-kind': mode === 'sheet' ? 'sheet' : 'drop' }, panel);
+  compare.append(layer);
+  button.setAttribute('aria-expanded', 'true');
+
+  if (mode !== 'sheet') {
+    const anchor = button.getBoundingClientRect(), middle = innerWidth / 2;
+    // (The hinge is the 20px down the middle of an open foldable.)
+    const [from, to] = mode !== 'split' ? [0, innerWidth] : side ? [middle + 10, innerWidth] : [0, middle - 10];
+    const width = Math.min(320, to - from - 20);
+    const left = Math.max(from + 10, Math.min(to - 10 - width, anchor.left + anchor.width / 2 - width / 2));
+    const top = Math.max(10, Math.min(anchor.bottom + 8, innerHeight - 260));
+    panel.style.cssText = `left: ${left}px; top: ${top}px; width: ${width}px; max-height: ${Math.min(440, innerHeight - top - 12)}px`;
+  }
+
+  const enabled = () => rows.filter((node) => !node.hasAttribute('aria-disabled'));
+  const move = (node) => { node.focus({ preventScroll: true }); node.scrollIntoView({ block: 'nearest' }); };
+  let typed = '', typedAt = -Infinity;
+  const api = picker = {
+    close(refocus = true) {
+      if (picker !== api) return;
+      picker = null;
+      layer.remove();
+      button.setAttribute('aria-expanded', 'false');
+      if (refocus && button.isConnected) button.focus({ preventScroll: true });
+    },
+    key(e) {
+      const able = enabled(), at = able.indexOf(document.activeElement), typing = performance.now() - typedAt < 700;
+      const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: able.length - 1, PageDown: at + 6, PageUp: at - 6 }[e.key];
+      if (e.key === 'Escape') { e.preventDefault(); api.close(); }
+      // Tab goes on from the button, as from any closed list.
+      else if (e.key === 'Tab') api.close();
+      else if (to !== undefined) { e.preventDefault(); move(able[Math.max(0, Math.min(able.length - 1, to))]); }
+      else if (e.key === 'Enter' || (e.key === ' ' && !typing)) { e.preventDefault(); if (rows.includes(document.activeElement)) choose(document.activeElement); }
+      else if (e.key.length === 1) {
+        e.preventDefault();
+        typed = (typing ? typed : '') + e.key.toLowerCase();
+        typedAt = performance.now();
+        // The same letter again and again goes round the names that begin with it.
+        const again = [...typed].every((c) => c === typed[0]), want = again ? typed[0] : typed;
+        const from = Math.max(0, at + (again ? 1 : 0));
+        const found = [...able.slice(from), ...able.slice(0, from)].find((node) => node.textContent.toLowerCase().startsWith(want));
+        if (found) move(found);
+      }
+    },
+  };
+  function choose(node) {
+    if (picker !== api || node.hasAttribute('aria-disabled')) return;
+    const entry = byId.get(node.dataset.id);
+    api.close(entry === held);
+    if (entry === held) return;
+    turnSide(side, entry);
+    $(`.cmp-col[data-side="${side}"] .cmp-change`, grid)?.focus({ preventScroll: true });
+  }
+  layer.addEventListener('click', (e) => {
+    const node = e.target.closest('.menu-row');
+    if (node) choose(node);
+    else if (!panel.contains(e.target)) api.close();
+  });
+
+  const current = rows.find((node) => node.dataset.id === held.id);
+  list.scrollTop = current.offsetTop - list.clientHeight / 2 + current.offsetHeight / 2;
+  current.focus({ preventScroll: true });
+}
+
 /** Something to set beside `entry`: what it was last compared with, if that still makes sense, or its neighbour. */
 function partner(entry) {
   const before = lastPair?.find((other) => comparable(entry, other));
@@ -872,17 +1121,14 @@ function comparePair(a, b) {
 function column(entry, side) {
   const same = entries.filter((other) => other.kind === entry.kind), other = pair[1 - side];
   const name = side ? 'Right side' : 'Left side';
-  const select = el('select', { 'aria-label': `${name}: choose what to compare`, 'data-side': side },
-    ['relic', 'crystal'].map((kind) => el('optgroup', { label: kind === 'relic' ? 'Relics' : 'Crystals' },
-      entries.filter((e) => e.kind === kind).map((e) => el('option', { value: e.id, selected: e === entry, disabled: e === other }, e.name)))));
   const at = same.indexOf(entry);
   const near = (dir) => { let i = at; do { i = (i + dir + same.length) % same.length; } while (same[i] === other && same.length > 2); return same[i]; };
   const { src, pixel } = artOf(entry);
-  const stand = el('div', { class: 'cmp-model', 'data-model': entry.model, 'data-model-tint': lightOf(entry) }, el('div', { class: 'fallback art' }, lit(src, whatIs(entry), { pixel, eager: true })));
+  const stand = el('div', { class: 'cmp-model', 'data-model': entry.model, 'data-model-ground': 'off', 'data-model-spin': 'off', 'data-model-tint': lightOf(entry) }, el('div', { class: 'fallback art' }, lit(src, whatIs(entry), { pixel, eager: true })));
   const head = el('header', { class: 'cmp-head' },
     el('p', { class: 'cmp-pick' },
       el('button', { type: 'button', 'data-side': side, 'data-turn': near(-1).id, 'aria-label': `${name}, previous: ${near(-1).name}` }, el('span', { 'aria-hidden': 'true' })),
-      el('label', { class: 'cmp-change' }, el('span', { 'aria-hidden': 'true' }, 'Change'), select),
+      el('button', { type: 'button', class: 'cmp-change', 'data-side': side, 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-label': `${name}: choose what to compare` }, 'Change'),
       el('button', { type: 'button', 'data-side': side, 'data-turn': near(1).id, 'data-next': true, 'aria-label': `${name}, next: ${near(1).name}` }, el('span', { 'aria-hidden': 'true' }))),
     stand,
     el('p', { class: 'tier' }, `${TIER[entry.tier]} ${KIND[entry.kind]}`),
@@ -894,6 +1140,7 @@ function column(entry, side) {
 }
 
 function showPair(next, { side = -1, back = document.activeElement } = {}) {
+  closePicker();
   const was = pair;
   pair = next;
   lastPair = next;
@@ -924,6 +1171,7 @@ function showPair(next, { side = -1, back = document.activeElement } = {}) {
 
 function hidePair({ quiet = false } = {}) {
   if (!pair) return;
+  closePicker();
   pair = null;
   const inside = compare.contains(document.activeElement);
   compare.dataset.open = 'false';
@@ -944,20 +1192,21 @@ function turnSide(side, entry) {
   next[side] = entry;
   if (!comparable(next[0], next[1])) next[1 - side] = entries.filter((e) => e.kind === entry.kind && e !== entry)[0];
   if (!comparable(next[0], next[1])) return;
-  const focus = document.activeElement?.matches?.('[data-turn], select') ? { side, next: document.activeElement.hasAttribute('data-next'), select: document.activeElement.tagName === 'SELECT' } : null;
+  const at = document.activeElement;
+  const focus = at?.matches?.('[data-turn], .cmp-change') ? (at.matches('.cmp-change') ? '.cmp-change' : at.hasAttribute('data-next') ? '[data-next]' : '[data-turn]') : null;
   history.replaceState(history.state, '', `#${COMPARE}${next[0].id},${next[1].id}`);
   showPair(next, { side });
-  if (focus) $(`.cmp-col[data-side="${focus.side}"] ${focus.select ? 'select' : focus.next ? '[data-next]' : '[data-turn]'}`, grid)?.focus({ preventScroll: true });
+  if (focus) $(`.cmp-col[data-side="${side}"] ${focus}`, grid)?.focus({ preventScroll: true });
 }
 
 compare.addEventListener('click', (e) => {
-  const turn = e.target.closest('[data-turn]'), entry = e.target.closest('[data-entry]');
+  const turn = e.target.closest('[data-turn]'), entry = e.target.closest('[data-entry]'), change = e.target.closest('.cmp-change');
+  if (change) { openPicker(change); return; }
   if (turn) { turnSide(Number(turn.dataset.side), byId.get(turn.dataset.turn)); return; }
   if (entry && byId.has(entry.dataset.entry)) { e.preventDefault(); go(byId.get(entry.dataset.entry), { keyboard: true }); return; }
   if (e.target.closest('[data-compare-swap]') && pair) { history.replaceState(history.state, '', `#${COMPARE}${pair[1].id},${pair[0].id}`); showPair([pair[1], pair[0]]); return; }
   if (e.target.closest('[data-compare-close]')) close();
 });
-compare.addEventListener('change', (e) => { if (e.target.matches('select[data-side]')) turnSide(Number(e.target.dataset.side), byId.get(e.target.value)); });
 $('[data-compare-go]').addEventListener('click', () => {
   // The two it starts with: what the filter is showing, relics before anything else.
   const shown = entries.filter((entry) => matches(entry) && entry.kind !== 'boss');
@@ -1010,7 +1259,7 @@ craftBox.addEventListener('click', (e) => {
 
 /** Keeps Tab inside `box` while it covers the page. */
 function trap(e, box) {
-  const stops = $$('button, a[href], select, [tabindex]:not([tabindex="-1"])', box).filter((node) => node.getClientRects().length && !node.disabled);
+  const stops = $$('button, a[href], [tabindex]:not([tabindex="-1"])', box).filter((node) => node.getClientRects().length && !node.disabled);
   if (!stops.length) return;
   const first = stops[0], last = stops.at(-1), at = document.activeElement;
   if (e.shiftKey && (at === first || !box.contains(at))) { e.preventDefault(); last.focus(); }
@@ -1031,12 +1280,14 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (pair) {
-    if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Tab') trap(e, compare);
+    if (picker) { picker.key(e); return; }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target.matches?.('.cmp-change')) { e.preventDefault(); openPicker(e.target); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Tab') trap(e, compare);
     return;
   }
   if (!open) return;
   if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest?.('input, textarea, select, [data-model]')) {
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest?.('input, textarea, [data-model]')) {
     e.preventDefault();
     step(e.key === 'ArrowRight' ? 1 : -1);
     return;
@@ -1110,7 +1361,7 @@ bar.addEventListener('pointercancel', (e) => endPull(e, false));
 // Last, so that everything above exists by the time the address is read.
 
 mountNav();
-sky = mountSpace($('.sky canvas'));
+mountSpace($('.sky canvas'));
 if (fine.matches) hint.textContent = 'Drag to spin it. Hold it and scroll to zoom. Click twice to put it back.';
 detail.hidden = false;
 detail.dataset.open = 'false';

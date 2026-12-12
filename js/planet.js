@@ -10,7 +10,7 @@
 //   scroll   as the arrival scrolls away the sun comes up: the glare swells and a dawn spreads above the rim
 //            (rise(), called by js/home.js from the scroll it already listens to).
 //
-// A press that this takes is marked `zcTaken`, so the wordmark (js/hero.js) leaves it alone. A press that something
+// A press that this takes is marked `zcTaken`. A press that something
 // else took first (a caught shooting star) is left alone here.
 // section.dataset.sun is the sunrise's angle in degrees from the top of the planet, for the tests.
 
@@ -66,6 +66,7 @@ export function mountPlanet(section) {
     if (calm.matches) { angle = goal; goal = null; show(); } else wake();
   }
 
+  show();
   section.addEventListener('pointerdown', (e) => {
     if (e.zcTaken || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('a, button, [data-own]') || !has(e.clientX, e.clientY)) return;
     e.zcTaken = true;

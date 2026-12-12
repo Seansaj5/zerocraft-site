@@ -1,0 +1,110 @@
+/* "How to join ZeroCraft" (js/join-video.js): the player, and the drawings of the screens inside it. The drawings are
+   laid out 320 px tall and scaled to fit, so their sizes here are not the sizes on screen. Calm, solid surfaces. */
+.jv { position: relative; width: 100%; max-width: min(960px, max(560px, calc((100svh - 240px) * 16 / 9))); margin-inline: auto; text-align: left; }
+.jv [hidden] { display: none !important; }
+
+.jv-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid #ffffff1f; border-radius: var(--r, 14px); background: #020106; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.jv-sky { position: absolute; inset: 0; pointer-events: none; }
+.jv-world { position: absolute; left: 50%; top: 50%; width: 400px; height: 320px; transform: translate(-50%, -50%); pointer-events: none; }
+.jv-scene { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; visibility: hidden; }
+
+/* The opening and closing words. */
+.jv-card { align-items: center; text-align: center; }
+.jv-title { font-family: var(--display, var(--sans)); font-weight: 700; font-size: 38px; line-height: 1.1; letter-spacing: -.03em; color: var(--ink, #fff); }
+.jv-title span { display: block; }
+.jv-under { margin-top: 12px; font-size: 16px; color: var(--soft, #dcd5ea); overflow-wrap: anywhere; }
+.jv-opens { margin-top: 6px; font-size: 15px; color: var(--dim, #a59fb6); }
+
+/* A window of the game, the launcher or Discord, as a plain diagram. */
+.jv-win { display: flex; flex-direction: column; height: 300px; overflow: hidden; border: 1px solid #ffffff21; border-radius: var(--r, 14px); background: #100c1c; }
+.jv-bar { flex: none; padding: 9px 16px; border-bottom: 1px solid #ffffff17; font-size: 14px; font-weight: 600; color: var(--soft, #dcd5ea); }
+.jv-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 14px 20px; }
+.jv-head { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 8px; }
+.jv-label { font-size: 14px; color: var(--dim, #a59fb6); }
+.jv-key { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px; border: 1px solid #ffffff26; border-radius: var(--r-s, 9px); background: #ffffff14; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.jv-key.wide { width: 100%; }
+.jv-key.go { background: #4b2290; border-color: #c79bff66; }
+.jv-key.pressed { background: #6d34c4; border-color: #e0c6ff99; transform: scale(.96); }
+.jv-row { display: flex; gap: 10px; margin-top: 10px; }
+.jv-row .jv-key { flex: 1; }
+.jv-field { display: flex; flex: none; align-items: center; min-height: 40px; padding: 0 12px; overflow: hidden; border: 1px solid #ffffff2e; border-radius: var(--r-s, 9px); background: #05030a; font-size: 16px; white-space: nowrap; }
+.jv-field.pressed { border-color: #c79bffcc; }
+.jv-field i { display: inline-block; flex: none; width: 2px; height: 18px; margin-left: 1px; vertical-align: -3px; background: var(--ink, #fff); }
+.jv-field em { font-style: normal; color: var(--faint, #8b859f); }
+
+/* Discord: two lines of talk and the box they are written in. */
+.jv-talk { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.jv-say { align-self: flex-start; max-width: 88%; padding: 7px 12px; border-radius: var(--r-s, 9px); background: #ffffff12; font-size: 14.5px; line-height: 1.4; }
+.jv-say b { display: block; font-size: 14px; color: var(--dim, #a59fb6); }
+.jv-say.mine { align-self: flex-end; background: #35195f; }
+.jv-say.mine b { color: #d9c4ff; }
+.jv-write { display: flex; align-items: flex-end; gap: 8px; }
+.jv-write .jv-field { display: block; flex: 1; min-width: 0; height: 62px; padding: 6px 10px; font-size: 13.5px; line-height: 1.35; white-space: normal; }
+.jv-write .jv-field i { height: 15px; }
+
+/* The launcher's version box. */
+.jv-pick { position: relative; }
+.jv-select { justify-content: space-between; }
+.jv-select svg { width: 12px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.jv-list { position: absolute; z-index: 2; left: 0; right: 0; top: calc(100% + 4px); display: flex; flex-direction: column; padding: 4px; border: 1px solid #ffffff33; border-radius: var(--r-s, 9px); background: #1b1530; }
+.jv-list span { padding: 8px 10px; border: 1px solid transparent; border-radius: 6px; font-size: 15px; }
+.jv-list span.pressed { background: #6d34c4; }
+.jv-key.go.wide { margin-top: 14px; min-height: 44px; }
+
+.jv-menu { display: flex; flex-direction: column; gap: 8px; width: min(260px, 100%); margin-inline: auto; }
+.jv-servers { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px; border: 1px solid #ffffff1a; border-radius: var(--r-s, 9px); background: #05030a; }
+.jv-none { margin: auto; font-size: 15px; color: var(--dim, #a59fb6); }
+.jv-entry { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid transparent; border-radius: var(--r-s, 9px); background: #ffffff0a; font-size: 14.5px; color: var(--dim, #a59fb6); }
+.jv-entry b { font-size: 16px; color: var(--ink, #fff); }
+.jv-entry.picked { border-color: #c79bff99; background: #ffffff14; }
+.jv-ask { font-size: 18px; font-weight: 600; line-height: 1.4; text-align: center; text-wrap: balance; }
+.jv-note { margin-bottom: 14px; font-size: 14px; text-align: center; color: var(--dim, #a59fb6); }
+
+.jv-cursor { position: absolute; z-index: 3; left: -1.5px; top: -1.5px; width: 18px; height: 26px; transform-origin: 0 0; fill: #fff; stroke: #140a24; stroke-width: 1.5; stroke-linejoin: round; }
+
+/* Under the stage: the words, the bar and the buttons. */
+.jv-caption { min-height: 2.9em; margin: 14px 0 4px; font-size: 17px; line-height: 1.45; color: var(--ink, #fff); text-wrap: balance; overflow-wrap: anywhere; }
+.jv-track { position: relative; display: flex; align-items: center; height: 44px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.jv-seg { position: relative; flex-basis: 0; height: 6px; overflow: hidden; background: #ffffff26; }
+.jv-seg:first-child { border-radius: 2px 0 0 2px; }
+.jv-seg:nth-last-child(2) { border-radius: 0 2px 2px 0; }
+.jv-seg i { display: block; height: 100%; background: var(--orchid, #b24bff); transform: scaleX(0); transform-origin: left; }
+/* The chapter marks: a cut in the bar where each one starts. */
+.jv-seg + .jv-seg::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--void, #020106); }
+.jv-thumb { position: absolute; left: 0; top: 50%; width: 8px; height: 18px; margin: -9px 0 0 -4px; border-radius: 3px; background: var(--ink, #fff); }
+.jv-buttons { display: flex; align-items: center; gap: 10px; }
+.jv .jv-btn { flex: none; width: 48px; min-height: 48px; padding: 0; }
+.jv-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.jv-chapter { min-width: 0; margin-left: 4px; overflow: hidden; font-size: 15px; font-weight: 600; color: var(--soft, #dcd5ea); white-space: nowrap; text-overflow: ellipsis; }
+.jv-time { flex: none; margin-left: auto; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--dim, #a59fb6); white-space: nowrap; }
+.jv-chapters { display: none; }
+
+/* A phone held upright: a taller picture, but short enough that the controls are on the same screen. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .jv-stage { aspect-ratio: auto; height: clamp(340px, calc(100svh - 270px), 125vw); }
+}
+
+/* An open foldable (js/join-video.js adds .jv-fold and says how far in from the edge the player starts): the picture on
+   the left screen, the words, controls and chapters on the right, nothing on the hinge. */
+.jv.jv-fold { display: grid; grid-template-columns: calc(var(--fold-a, 50vw) - var(--fold-gap, 14px) - var(--jv-in, 0px)) minmax(0, 1fr); column-gap: calc(var(--fold-b, 50vw) - var(--fold-a, 50vw) + var(--fold-gap, 14px) * 2); align-items: start; max-width: none; }
+.jv-fold .jv-stage { aspect-ratio: auto; height: clamp(380px, calc(100svh - 260px), 500px); }
+.jv-fold .jv-caption { margin-top: 0; min-height: 4.35em; }
+.jv-fold .jv-chapter { display: none; }
+.jv-fold .jv-chapters { display: block; margin: 12px 0 0; padding: 0; list-style: none; }
+.jv-chapters button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-s, 9px); background: none; font: inherit; font-size: 15px; color: var(--dim, #a59fb6); text-align: left; cursor: pointer; }
+.jv-chapters button span:last-child { font-size: 14px; font-variant-numeric: tabular-nums; }
+.jv-chapters button[aria-current] { background: #ffffff14; color: var(--ink, #fff); font-weight: 600; }
+
+/* The steps as words: what reduced motion shows. */
+.jv-steps-h { margin-bottom: 14px; font-family: var(--display, var(--sans)); font-weight: 600; font-size: 24px; letter-spacing: -.02em; }
+.jv-steps { margin: 0; padding: 0; list-style: none; }
+.jv-steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; align-content: start; gap: 10px 14px; padding: 14px 0; border-top: 1px solid #ffffff1a; overflow-wrap: anywhere; }
+.jv-n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-s, 9px); background: #ffffff17; font-size: 15px; font-weight: 700; }
+.jv-steps p { padding-top: 3px; }
+.jv-steps .btn { grid-column: 2; justify-self: start; }
+.jv.jv-still { max-width: 640px; }
+@media (horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px) {
+  .jv.jv-still { max-width: none; }
+  .jv-still .jv-steps-h { max-width: calc(50% - var(--fold-gap, 14px)); }
+  .jv-still > .jv-steps { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--fold-b, 50vw) - var(--fold-a, 50vw) + var(--fold-gap, 14px) * 2); }
+}

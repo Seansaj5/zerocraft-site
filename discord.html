@@ -13,19 +13,20 @@
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/discord.css">
+<link rel="stylesheet" href="css/fx/dotted-waves.css">
 <script>document.documentElement.classList.add('js');</script>
 <!-- blocking="render": the top bar is in the first frame, so it holds still when you arrive from another page. -->
 <script type="module" src="js/discord.js" blocking="render"></script>
+<script type="module" src="js/fx/dotted-waves.js"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"><canvas></canvas></div>
 <div class="grain" aria-hidden="true"></div>
 
-<main id="main" class="discord">
-  <!-- The top: the words and the way in on one side, the logo with everyone in orbit round it on the other. -->
+<main id="main" class="discord" data-fx-waves>
+  <!-- The top: the words and the way in on one side, the logo and everyone who is in there on the other. -->
   <section class="dc-top" aria-labelledby="top-h">
     <div class="dc-words">
-      <p class="eyebrow">Discord</p>
       <h1 class="display" id="top-h">Talk to <i>everyone.</i></h1>
       <p class="lede">The ZeroCraft Discord is where the players are. It is also the way in: the server is whitelisted, and this is where you ask.</p>
       <!-- How many are in the Discord and how many are online, asked of Discord itself (js/discord.js). Not there until it answers. -->
@@ -44,22 +45,17 @@
       <p class="copy-note" role="status" data-invite-status></p>
     </div>
 
-    <div class="dc-orbit">
-      <div class="system" data-system data-live>
-        <div class="spin" data-spin aria-hidden="true">
-          <div class="ring" data-ring style="--r: 33; --t: 120s"></div>
-          <div class="ring back" data-ring style="--r: 40.5; --t: 170s"></div>
-          <div class="ring" data-ring style="--r: 48; --t: 230s"></div>
-        </div>
-        <span class="wave" aria-hidden="true"></span>
+    <div class="dc-who">
+      <div class="system" data-system>
         <!-- THE LOGO FRAME. To change the picture, replace img/discord/logo.jpg, or put another file in img/discord/
-             and name it in src here. It is shown whole, whatever its shape. No file, and the frame waits, lit and empty. -->
+             and name it in src here. It is shown whole, whatever its shape. No file, and the frame waits, empty. -->
         <figure class="frame logo" data-frame="logo">
           <img class="pic" src="img/discord/logo.jpg" alt="The ZeroCraft logo" decoding="async" data-pic>
-          <span class="rim" aria-hidden="true"></span>
-          <span class="empty" data-empty hidden><i aria-hidden="true"></i><b>The logo is on its way</b></span>
+          <span class="empty" data-empty hidden><b>The logo is on its way</b></span>
           <button class="ping" type="button" data-ping aria-label="See who is online now"></button>
         </figure>
+        <!-- A square for every member, the online ones lit (js/discord.js). -->
+        <div class="roster" data-roster aria-hidden="true"></div>
       </div>
       <p class="legend" data-legend></p>
       <p class="sr" role="status" data-system-say></p>
@@ -69,18 +65,16 @@
   <!-- Inside: a window into the server, and a list of what is in there to choose from. -->
   <section class="dc-inside" id="inside" aria-labelledby="inside-h">
     <div class="inside-head">
-      <p class="eyebrow" data-reveal>Inside</p>
       <h2 class="display" id="inside-h" data-reveal>A window into the server.</h2>
     </div>
     <!-- THE WINDOW FRAME. src is the still picture; data-moving, if it is there, is the animation that plays over it
          (never with reduced motion, until it is asked for). To change it, replace the files in img/discord/, or name
          others here. A plain screenshot needs only src: leave data-moving out. The frame takes the picture's own
-         shape, a tall phone screenshot or a wide desktop one. No file, and the frame waits, lit and empty. -->
+         shape, a tall phone screenshot or a wide desktop one. No file, and the frame waits, empty. -->
     <figure class="frame window" data-frame="window" data-reveal>
       <div class="pane" data-pane>
         <img class="pic" src="img/discord/space-still.png" data-moving="img/discord/space.gif" alt="A hand-drawn space animation from the ZeroCraft Discord" decoding="async" data-pic>
-        <span class="rim" aria-hidden="true"></span>
-        <span class="empty" data-empty hidden><i aria-hidden="true"></i><b>A picture is on its way</b></span>
+        <span class="empty" data-empty hidden><b>A picture is on its way</b></span>
       </div>
       <figcaption>
         <span data-caption>From the ZeroCraft Discord.</span>
@@ -97,10 +91,9 @@
     </div>
   </section>
 
-  <!-- What to do when you join: three steps to tick off. Two of them are steps of the home page's list too, and are ticked there as well. -->
+  <!-- What to do when you join: three steps to tick off. Two of them are steps of the How to join page too, and are ticked there as well. -->
   <section class="dc-steps" id="steps" aria-labelledby="steps-h">
     <div class="steps-head">
-      <p class="eyebrow" data-reveal>When you join</p>
       <h2 class="display" id="steps-h" data-reveal>Start with these <span data-count="steps">three</span>.</h2>
       <div class="progress" data-reveal>
         <div class="track" data-progress role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span></span></div>
@@ -147,10 +140,9 @@
       </li>
     </ol>
     <div class="ready" data-ready hidden>
-      <p class="eyebrow">All <span data-count="steps">three</span> done</p>
       <h3 class="display" tabindex="-1">That is the hard part.</h3>
       <p>The rest of the way in is short: the right version, the resource pack, and your first five minutes.</p>
-      <a class="more" href="index.html#join">The other steps</a>
+      <a class="more" href="join.html">The other steps</a>
     </div>
   </section>
 

@@ -1,18 +1,17 @@
 // The 404's small game: one star is as lost as the visitor, and can be brought home.
 //
-//   drag     hold the star (finger or mouse) and carry it to the dark planet;
+//   drag     hold the star (finger or mouse) and carry it to the empty slot marked Home;
 //   keys     with the star in focus, the arrow keys (or W A S D) move it; Shift moves it further;
 //   tilt     on a phone, "Tilt to steer" asks for the phone's motion (only after that tap) and the star rolls
 //            the way the phone leans.
 //
-// Inside the planet's ring the star is caught and settles into orbit; the way home (the page's own link) lights
-// up, and a line says so for screen readers. Nothing here is needed to use the page: the links are always there.
+// Near enough, the star is caught and drops into the slot, and a line says so. Nothing here is needed to use the page: the links are always there.
 //
-// Kept light: nothing runs between touches (the star's idle wander is one CSS animation); the only loop is the
+// Kept light: nothing runs between touches; the only loop is the
 // tilt, and it stops when the tab is hidden, when the star is home, or when tilt is turned off.
 //
 // mountLost(root, sky) -> { reset, state } or null. `root` is the section; `sky` is what mountSpace returned
-// (its well() bends the stars round the star while it is carried; a newer sky's pulse() is used if it is there).
+// (its well() bends the stars round the star while it is carried).
 
 const STEP = 24, LEAP = 72;      // one press of an arrow key, and with Shift, in CSS pixels
 const SPEED = 320;               // tilted all the way, pixels a second
@@ -32,7 +31,7 @@ export function mountLost(root, sky) {
   let span = 420;                     // how far from the ring "far away" is: the whole way, from where the star starts
 
   const field = () => root.getBoundingClientRect();
-  /** The planet's centre from the section's top left, and how near counts as home. */
+  /** The slot's centre from the section's top left, and how near counts as home. */
   function harbour() {
     const f = field(), h = home.getBoundingClientRect();
     return { x: h.left + h.width / 2 - f.left, y: h.top + h.height / 2 - f.top, reach: h.width / 2 + parseFloat(getComputedStyle(home).getPropertyValue('--ring') || 30) };
@@ -90,17 +89,14 @@ export function mountLost(root, sky) {
     root.style.setProperty('--near', '1');
     if (hint) hint.textContent = WORDS.home;
     if (say) say.textContent = 'The star is home. Now you: the link back to ZeroCraft is next.';
-    way?.classList.add('beckons');
     if (again) again.hidden = false;
     if (tiltButton) tiltButton.hidden = true;   // nothing is left to steer
     sky?.well?.(0, 0, 0, 0);
-    const f = field();
-    sky?.pulse?.(f.left + h.x, f.top + h.y, 1);
-    // The star falls in to the ring and is the planet's moon from here on (the stylesheet turns it).
+    // The star drops into the slot (the stylesheet draws it there from here on).
     const land = () => { flight = null; star.hidden = true; };
     if (calm || !star.animate) land();
     else {
-      flight = star.animate([{ translate: `${x}px ${y}px`, scale: 1, opacity: 1 }, { translate: `${h.x}px ${h.y - h.reach}px`, scale: 0.5, opacity: 0.2 }], { duration: 620, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+      flight = star.animate([{ translate: `${x}px ${y}px`, scale: 1, opacity: 1 }, { translate: `${h.x}px ${h.y}px`, scale: 1.1, opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.4, 0, .2, 1)' });
       flight.finished.then(land, land);
     }
     if (focused) way?.focus();
@@ -113,7 +109,6 @@ export function mountLost(root, sky) {
     won = false;
     star.hidden = false;
     root.dataset.lost = 'lost';
-    way?.classList.remove('beckons');
     if (again) again.hidden = true;
     if (tiltButton) tiltButton.hidden = !canTilt;
     if (hint) hint.textContent = WORDS.lost;

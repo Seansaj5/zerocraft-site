@@ -13,6 +13,7 @@
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/shelf.css">
 <link rel="stylesheet" href="css/front-stream.css">
 <link rel="stylesheet" href="css/scratch.css">
 <script type="module" src="js/scratch-date.js"></script>
@@ -50,7 +51,7 @@
 
 <main id="main">
   <section class="arrival" id="arrival" aria-label="ZeroCraft">
-    <div class="horizon" aria-hidden="true"><div class="halo-ring"></div><div class="planet"></div><div class="sun" data-sun><i class="dawn"></i><i class="arc"></i><i class="flare"></i></div><div class="glint" data-glint></div></div>
+    <div class="horizon" aria-hidden="true"><div class="halo-ring"></div><div class="planet"></div><div class="sun" data-sun><i class="dawn"></i><i class="arc"></i><i class="flare"></i></div></div>
     <!-- Four stars that are a constellation, for whoever notices (js/sky-fx.js). Nothing depends on it. -->
     <div class="zee" data-zee aria-hidden="true">
       <svg viewBox="0 0 88 80"><line x1="8" y1="10" x2="80" y2="6" pathLength="100"/><line x1="80" y1="6" x2="12" y2="72" pathLength="100"/><line x1="12" y1="72" x2="82" y2="68" pathLength="100"/></svg>
@@ -59,46 +60,40 @@
     <div class="copy">
       <h1 data-wordmark><span>Zero</span><span>Craft</span></h1>
       <p class="tagline"><span class="sr">The void is deciding.</span><span class="said" aria-hidden="true" data-tagline><span>The void is</span> <em class="lit-word">deciding.</em></span></p>
-      <div class="actions"><a class="btn" href="#join">Join</a><a class="more" href="#about">Explore</a></div>
+      <div class="actions"><a class="btn" href="join.html">Join</a><a class="more" href="#about">Explore</a></div>
     </div>
-    <button class="tilt" type="button" data-tilt aria-pressed="false" hidden>Tilt</button>
     <p class="caught" data-caught hidden><span class="sr">Shooting stars caught: 0</span><b aria-hidden="true">0</b><i aria-hidden="true">caught</i></p>
     <div class="opens" data-opens>
       <p class="when" data-launch-label>Opens Friday 18 December &middot; 3:30 PM EST</p>
       <p class="left" data-countdown role="timer" aria-live="off">Soon</p>
       <p class="open-line" data-open role="status" hidden></p>
-      <div class="ring" data-ring aria-hidden="true"><i class="path"></i><i class="ghost"></i><i class="ghost"></i><i class="ghost"></i><i class="moon"></i></div>
-      <button class="orbit" type="button" data-orbit aria-label="Spin the orbit"></button>
     </div>
   </section>
 
-  <section class="band about" id="about" aria-labelledby="about-h">
-    <h2 class="eyebrow" id="about-h" data-reveal>What this is</h2>
+  <section class="band about" id="about" aria-label="What ZeroCraft is">
     <p class="statement display" data-statement>ZeroCraft is a survival world with <span data-count="relics">ten</span> relics in it, and only one of each. <span data-count="bosses" data-cap>Four</span> bosses stand between you and some of them. <span data-count="hidden" data-cap>Four</span> places stay hidden until you find them. And everyone can see who is holding what.</p>
   </section>
 
   <!-- What changed lately (data/news.json). Each item opens here and links to where it lives; the ones this visitor has
        not looked at yet are lit, and that is remembered on this device. -->
   <section class="band news" id="new" aria-labelledby="new-h">
-    <p class="eyebrow" data-reveal>New on ZeroCraft</p>
     <h2 class="display" id="new-h" data-reveal>The world keeps <i class="lit-word">moving.</i></h2>
     <p class="lede" data-news-count aria-live="polite" data-reveal>Here is what has changed lately.</p>
     <div class="signals" data-news data-reveal>
       <ol class="signal-list" data-news-list></ol>
-      <button class="signal-clear" type="button" data-news-clear hidden>Mark them all as seen</button>
+      <button class="signal-clear btn quiet" type="button" data-news-clear hidden>Mark them all as seen</button>
     </div>
   </section>
 
   <section class="band relics" id="relics" aria-labelledby="relics-h">
-    <p class="eyebrow" data-reveal>Relics</p>
     <h2 class="display" id="relics-h" data-reveal>There is only <i class="lit-word">one</i> of each.</h2>
     <p class="lede" data-reveal><span data-count="relics" data-cap>Ten</span> relics exist in the whole world. Everyone knows who holds each one. Die with yours and it lies where you fell, glowing, for whoever gets there first.</p>
     <div class="showcase" data-showcase data-reveal>
       <div class="reel" data-reel tabindex="0" role="group" aria-roledescription="carousel" aria-label="Relics, one at a time. Swipe, or use the arrow keys."></div>
       <div class="reel-nav">
-        <button class="arrow" type="button" data-prev aria-label="The relic before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <button class="arrow btn quiet" type="button" data-prev aria-label="The relic before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
         <ol class="reel-index" data-reel-index></ol>
-        <button class="arrow" type="button" data-next aria-label="The next relic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+        <button class="arrow btn quiet" type="button" data-next aria-label="The next relic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
       </div>
       <p class="sr" data-reel-status role="status"></p>
     </div>
@@ -107,23 +102,20 @@
   </section>
 
   <section class="band crystals" id="crystals" aria-labelledby="crystals-h">
-    <p class="eyebrow" data-reveal>Crystals</p>
     <h2 class="display" id="crystals-h" data-reveal>Power anyone can make.</h2>
     <p class="lede" data-reveal>A crystal is one ability you hold in your hand: a dash, a wall of light, a squad of elves. A relic has to be won. Most crystals can be crafted at a table or bought in the shop, and the rarest are found in a boss's hoard. Every one runs on charge. There are <span data-count="crystals">sixteen</span>, in <span data-count="tiers">four</span> tiers.</p>
-    <div class="shelf" data-crystals data-reveal></div>
-    <div class="readout" data-crystal-readout aria-live="polite" data-reveal></div>
+    <div class="shelf" data-crystals></div>
+    <div class="readout" data-crystal-readout></div>
     <a class="more" href="codex.html" data-reveal>See every crystal in the Codex</a>
   </section>
 
   <section class="band bosses" id="bosses" aria-labelledby="bosses-h">
-    <p class="eyebrow" data-reveal>Bosses</p>
     <h2 class="display" id="bosses-h" data-reveal><span data-count="bosses" data-cap>Four</span> bosses. Each is keeping something.</h2>
     <p class="lede" data-reveal>Win the fight and what it guards goes to a victor, if nobody is holding it already. Then the boss rests for half an hour before it can be woken again. <b class="cmd">/bosses</b> shows which of the ones you have found are ready.</p>
     <ul class="trio" data-bosses></ul>
   </section>
 
   <section class="band places" id="places" aria-labelledby="places-h">
-    <p class="eyebrow" data-reveal>Places</p>
     <h2 class="display" id="places-h" data-reveal>Somewhere to be.</h2>
     <p class="lede" data-reveal><span data-count="places" data-cap>Seven</span> places were built for this world. <span data-count="hidden" data-cap>Four</span> of them are hidden: their warp unlocks when you find them on foot. The chests in a hidden place fill again, for you alone, every six hours. Choose a place to look inside it.</p>
     <ul class="atlas" data-places></ul>
@@ -134,109 +126,9 @@
   </section>
 
   <section class="band server" id="server" aria-labelledby="server-h">
-    <p class="eyebrow" data-reveal>The server</p>
     <h2 class="display" id="server-h" data-reveal>How the world works.</h2>
     <ul class="figures" data-server></ul>
     <a class="more" href="guide.html#rules" data-reveal>Read the rules in the Field guide</a>
-  </section>
-
-  <section class="band join" id="join" aria-labelledby="join-h">
-    <p class="eyebrow" data-reveal>Join</p>
-    <h2 class="display" id="join-h" data-reveal><span data-count="steps" data-cap>Six</span> steps, and you are in.</h2>
-    <div class="progress" data-reveal>
-      <div class="track" data-progress role="progressbar" aria-label="Join steps done" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span></span></div>
-      <p class="tally" data-progress-note>Tick each step off as you go.</p>
-      <p class="alt">Playing with the modpack? <a class="more" href="modpack.html">Follow the Prism Launcher steps</a></p>
-    </div>
-    <ol class="steps" data-steps>
-      <li data-step="address" data-reveal>
-        <span class="n" aria-hidden="true">1</span>
-        <div class="what">
-          <div class="head"><h3>Copy the address</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 1 done"></button></div>
-          <div class="body">
-            <div class="address">
-              <code data-address>direct.seansaj.net</code>
-              <button class="btn" type="button" data-copy>Copy</button>
-            </div>
-            <p class="copy-status" data-copy-status role="status"></p>
-            <p>In Minecraft, open Multiplayer, choose Add Server, and paste it in.</p>
-          </div>
-        </div>
-      </li>
-      <li data-step="version" data-reveal>
-        <span class="n" aria-hidden="true">2</span>
-        <div class="what">
-          <div class="head"><h3>Play on Java Edition <span data-version>1.21.11</span></h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 2 done"></button></div>
-          <div class="body">
-            <p>The server and its resource pack are built for <span data-version>1.21.11</span>. Other Java versions may be able to connect, but the pack will not look right on them, so use this one. Bedrock Edition cannot join.</p>
-          </div>
-        </div>
-      </li>
-      <li data-step="whitelist" data-reveal>
-        <span class="n" aria-hidden="true">3</span>
-        <div class="what">
-          <div class="head"><h3>Get on the whitelist</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 3 done"></button></div>
-          <div class="body">
-            <p>ZeroCraft is whitelisted: only invited players can connect. Join the Discord and ask to be whitelisted.</p>
-            <p class="links"><a class="btn ghost" href="https://discord.gg/zerocraft" rel="noopener" data-discord>Join the Discord</a><a class="more" href="guide.html#rules">Read the rules first</a></p>
-          </div>
-        </div>
-      </li>
-      <li data-step="pack" data-reveal>
-        <span class="n" aria-hidden="true">4</span>
-        <div class="what">
-          <div class="head"><h3>Accept the resource pack</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 4 done"></button></div>
-          <div class="body">
-            <p>The loading screen asks to download the server's pack. Say yes: it is required, and it is how the relics, crystals and bosses get their look. There are three versions, Full, Low and PvP, and you can switch any time with <b class="cmd">/packs</b>. A small fourth pack rides along with the Christmas music for spawn. That one is optional: say no to it and all you miss is the songs.</p>
-            <p class="links"><a class="more" href="guide.html#packs">What each pack is for</a></p>
-          </div>
-        </div>
-      </li>
-      <li data-step="voice" data-reveal>
-        <span class="n" aria-hidden="true">5</span>
-        <div class="what">
-          <div class="head"><h3>Add voice chat, if you like</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 5 done"></button></div>
-          <div class="body">
-            <p>Optional. Install the Simple Voice Chat mod and you can talk to whoever is standing near you. The server runs version 2.6.25. Without it you can still play; you just will not hear anyone.</p>
-            <p class="links"><a class="more" href="guide.html#voice">Setting up voice chat</a></p>
-          </div>
-        </div>
-      </li>
-      <li data-step="first" data-reveal>
-        <span class="n" aria-hidden="true">6</span>
-        <div class="what">
-          <div class="head"><h3>Your first five minutes</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 6 done"></button></div>
-          <div class="body">
-            <ul class="first" data-first>
-              <li data-cmd="/menu"><b class="cmd">/menu</b> <span></span></li>
-              <li><b>Look around spawn.</b> <span>There are presents hidden all over it, and a gift to collect every day.</span></li>
-              <li data-cmd="/warp"><b class="cmd">/warp</b> <span></span></li>
-              <li data-cmd="/relics"><b class="cmd">/relics</b> <span></span></li>
-            </ul>
-            <p class="links"><a class="more" href="guide.html#commands">Every command in the Field guide</a></p>
-          </div>
-        </div>
-      </li>
-    </ol>
-    <div class="welcome" data-welcome hidden>
-      <p class="eyebrow">All <span data-count="steps">six</span> done</p>
-      <h3 class="display" tabindex="-1">You are ready. <i>See you in the <span class="lit-word">void.</span></i></h3>
-      <div class="address">
-        <code data-address>direct.seansaj.net</code>
-        <button class="btn" type="button" data-copy>Copy</button>
-      </div>
-      <p class="copy-status" data-copy-status role="status"></p>
-      <div class="doors">
-        <p class="when" data-launch-label>Opens Friday 18 December &middot; 3:30 PM EST</p>
-        <p class="left" data-countdown role="timer" aria-live="off">Soon</p>
-      </div>
-    </div>
-    <aside class="modpack" aria-labelledby="modpack-h" data-reveal>
-      <p class="soon">Coming soon</p>
-      <h3 id="modpack-h">The PvP modpack</h3>
-      <p>A set of client mods tuned for fighting on ZeroCraft. It is not ready yet. When it is, the download will be here.</p>
-      <p class="links"><a class="more" href="modpack.html">Join with the modpack, step by step</a><a class="more" href="guide.html#modpack">More in the Field guide</a></p>
-    </aside>
   </section>
 </main>
 <p class="sr" role="status" data-sky-status></p>

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to join · ZeroCraft</title>
+<meta name="description" content="How to join ZeroCraft, a whitelisted Minecraft Java Edition server: the short steps to tick off, with the modpack in Prism Launcher or without it.">
+<meta name="theme-color" content="#020106">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/join.css">
+<link rel="stylesheet" href="css/join-video.css">
+<!-- Before the first frame: scripts are on, and which way in is shown (from the address, or the one chosen last). -->
+<script>(function (d) {
+  d.classList.add('js');
+  var h = location.hash, way = '';
+  if (/^#(modpack|step-\d+|step-(prism|add-pack|memory))$/.test(h)) way = 'pack';
+  else if (/^#(without|step-version)$/.test(h)) way = 'plain';
+  else try { way = localStorage.getItem('zerocraft.way'); } catch (e) {}
+  d.dataset.way = way === 'pack' ? 'pack' : 'plain';
+})(document.documentElement);</script>
+<!-- blocking="render": the top bar is in the first frame, so it holds still when you arrive from another page. -->
+<script type="module" src="js/join.js" blocking="render"></script>
+<script type="module" src="js/join-video.js"></script>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><canvas></canvas></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main id="main" class="join-page">
+  <!-- The short film of the simple way in (js/join-video.js), the page's one showpiece. -->
+  <section class="join-film" aria-label="Watch how to join"><div data-join-video></div></section>
+  <div class="join-grid" id="steps">
+    <header class="join-side">
+      <h1 class="display" id="top-h">How to join</h1>
+      <p class="lede">ZeroCraft is a private, whitelisted survival server on Java Edition <span data-version>1.21.11</span>. Choose your way in and tick off each step.</p>
+      <!-- The switch: the same list, with the steps of the way you are not taking left out. -->
+      <div class="switch" role="group" aria-label="Which way in" data-switch>
+        <button type="button" data-to="plain" aria-pressed="true">Without the modpack</button>
+        <button type="button" data-to="pack" aria-pressed="false">With the modpack <span>(Prism Launcher)</span></button>
+      </div>
+      <!-- Says the pack is not ready while data/modpack.json says "ready": false (js/join.js). -->
+      <p class="about-pack" data-lede>The PvP modpack is a set of client mods tuned for fighting on ZeroCraft. It is not ready yet, so there is nothing to download today. You can set up Prism Launcher now.</p>
+      <div class="progress">
+        <div class="track" data-progress role="progressbar" aria-label="Join steps done" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span></span></div>
+        <p class="tally" data-progress-note><b data-done>0</b> of <b data-total>6</b> steps done</p>
+        <p class="welcome" data-welcome role="status" hidden>You are ready. See you in the void.</p>
+      </div>
+    </header>
+
+    <ol class="steps" data-steps>
+        <li id="step-prism" data-step="prism" data-way="pack">
+          <div class="head"><h2>Get Prism Launcher and sign in</h2><button class="tick" type="button" aria-pressed="false"></button></div>
+          <div class="body">
+            <p>A free, open-source launcher for Mac, Windows and Linux. Open it and let its first-run wizard install the Java it suggests.</p>
+            <p class="links"><a class="btn quiet" href="https://prismlauncher.org/download" target="_blank" rel="noopener"><span>Download Prism Launcher</span><span class="sr"> (opens in a new tab)</span></a></p>
+            <p>In the top-right corner, open the account menu, choose Manage Accounts, then Add Microsoft. Type the short code into the Microsoft page and sign in with the account that owns Minecraft: Java Edition.</p>
+            <p class="note">ZeroCraft is online-mode, so there are no offline accounts. Bedrock Edition cannot join.</p>
+            <figure class="pic">
+            <svg viewBox="0 0 320 200" role="img" aria-label="A drawing of the launcher's top-right account button, with its menu open and the Manage Accounts row filled in purple, and a short sign-in code on the left.">
+              <rect class="s-win" x="8" y="8" width="304" height="184" rx="12"/>
+              <path class="s-bar" d="M8 20a12 12 0 0 1 12-12h280a12 12 0 0 1 12 12v14H8z"/>
+              <rect class="s-btn" x="22" y="14" width="22" height="14" rx="4"/><rect class="s-btn" x="50" y="14" width="22" height="14" rx="4"/>
+              <rect class="s-hot" x="283" y="12" width="18" height="18" rx="5"/>
+              <rect class="s-ico" x="289.5" y="16.5" width="5" height="5" rx="1.5"/><path class="s-ico" d="M286.5 26.5a6 5 0 0 1 11 0"/>
+              <rect class="s-menu" x="188" y="42" width="116" height="84" rx="9"/>
+              <rect class="s-line" x="200" y="55" width="62" height="7" rx="2"/>
+              <rect class="s-hot" x="194" y="72" width="104" height="22" rx="6"/>
+              <rect class="s-line" x="204" y="79.5" width="76" height="7" rx="2"/>
+              <rect class="s-line" x="200" y="108" width="54" height="7" rx="2"/>
+              <rect class="s-panel" x="24" y="62" width="132" height="92" rx="10"/>
+              <rect class="s-dim" x="38" y="76" width="64" height="7" rx="2"/>
+              <rect class="s-code" x="38" y="96" width="19" height="26" rx="5"/><rect class="s-code" x="62" y="96" width="19" height="26" rx="5"/><rect class="s-code" x="86" y="96" width="19" height="26" rx="5"/><rect class="s-code" x="110" y="96" width="19" height="26" rx="5"/>
+              <rect class="s-dim" x="38" y="134" width="90" height="6" rx="2"/>
+            </svg>
+          </figure>
+          </div>
+        </li>
+        <li id="step-add-pack" data-step="add-pack" data-way="pack">
+          <div class="head"><h2>Add the pack</h2><button class="tick" type="button" aria-pressed="false"></button></div>
+          <div class="body">
+            <p>Click Add Instance, open the Import tab, and paste the pack's link or pick the file you downloaded. Press OK. A pack on Modrinth or CurseForge can also be found by name in the same window.</p>
+            <!-- Drawn from data/modpack.json (js/join.js): "Coming soon" until the pack exists. -->
+            <div class="pack" data-pack data-state="soon">
+              <p class="soon">Coming soon</p>
+              <p class="pack-name">The modpack download will be here.</p>
+            </div>
+            <p class="note">The pack must be for Minecraft <span data-version>1.21.11</span>, or it will not connect.</p>
+            <figure class="pic">
+            <svg viewBox="0 0 320 200" role="img" aria-label="A drawing of the Add Instance window: a list of tabs on the left with Import filled in purple, a box for the pack's link on the right, and the OK button filled in purple.">
+              <rect class="s-win" x="8" y="8" width="304" height="184" rx="12"/>
+              <path class="s-bar" d="M8 20a12 12 0 0 1 12-12h280a12 12 0 0 1 12 12v14H8z"/>
+              <rect class="s-line" x="22" y="16" width="64" height="8" rx="2"/>
+              <path class="s-side" d="M8 34h88v146a12 12 0 0 1-12 12H20a12 12 0 0 1-12-12z"/>
+              <rect class="s-line" x="20" y="46" width="54" height="7" rx="2"/>
+              <rect class="s-hot" x="16" y="62" width="74" height="20" rx="6"/>
+              <rect class="s-line" x="24" y="68.5" width="30" height="7" rx="2"/>
+              <rect class="s-line" x="20" y="98" width="48" height="7" rx="2"/>
+              <rect class="s-line" x="20" y="116" width="58" height="7" rx="2"/>
+              <rect class="s-line" x="20" y="134" width="44" height="7" rx="2"/>
+              <rect class="s-dim" x="112" y="48" width="80" height="8" rx="2"/>
+              <rect class="s-btn" x="112" y="64" width="146" height="24" rx="6"/>
+              <path class="s-ico" d="M124 76h12m-4-4 4 4-4 4"/>
+              <rect class="s-line" x="144" y="73" width="76" height="6" rx="2"/>
+              <rect class="s-btn" x="264" y="64" width="38" height="24" rx="6"/>
+              <rect class="s-dim" x="112" y="100" width="150" height="6" rx="2"/>
+              <rect class="s-hot" x="244" y="152" width="58" height="26" rx="6"/>
+              <text class="s-txt" x="273" y="169" text-anchor="middle">OK</text>
+            </svg>
+          </figure>
+          </div>
+        </li>
+        <li id="step-memory" data-step="memory" data-way="pack">
+          <div class="head"><h2>Set the memory, then launch</h2><button class="tick" type="button" aria-pressed="false"></button></div>
+          <div class="body">
+            <p>Right-click the new instance and choose Edit, Settings, then Java. Tick Memory and set Maximum to 4096 MiB to start. Raise it only if the game stutters or the pack's notes say so.</p>
+            <p>Press Launch. The first start takes a few minutes.</p>
+            <p class="fine">These steps follow Prism Launcher 9. Button names can differ a little between versions.</p>
+            <figure class="pic">
+            <svg viewBox="0 0 320 200" role="img" aria-label="A drawing of the instance settings window: the Memory box ticked and filled in purple, with a Maximum field showing 4096.">
+              <rect class="s-win" x="8" y="8" width="304" height="184" rx="12"/>
+              <path class="s-bar" d="M8 20a12 12 0 0 1 12-12h280a12 12 0 0 1 12 12v14H8z"/>
+              <rect class="s-line" x="22" y="16" width="64" height="8" rx="2"/>
+              <path class="s-side" d="M8 34h82v146a12 12 0 0 1-12 12H20a12 12 0 0 1-12-12z"/>
+              <rect class="s-line" x="20" y="46" width="50" height="7" rx="2"/>
+              <rect class="s-line" x="20" y="64" width="40" height="7" rx="2"/>
+              <rect class="s-sel" x="14" y="80" width="68" height="20" rx="6"/>
+              <rect class="s-line" x="22" y="86.5" width="44" height="7" rx="2"/>
+              <rect class="s-line" x="20" y="116" width="52" height="7" rx="2"/>
+              <rect class="s-panel" x="104" y="46" width="196" height="132" rx="10"/>
+              <rect class="s-dim" x="118" y="58" width="48" height="7" rx="2"/>
+              <rect class="s-hot" x="118" y="78" width="16" height="16" rx="4"/>
+              <path class="s-ico" d="M122 86l3 3 5-6"/>
+              <rect class="s-line" x="142" y="82" width="46" height="8" rx="2"/>
+              <rect class="s-dim" x="118" y="112" width="56" height="7" rx="2"/>
+              <rect class="s-btn" x="118" y="128" width="84" height="26" rx="6"/>
+              <text class="s-txt" x="160" y="146" text-anchor="middle">4096</text>
+              <rect class="s-dim" x="210" y="136" width="30" height="7" rx="2"/>
+            </svg>
+          </figure>
+          </div>
+        </li>
+        <li id="step-version" data-step="version" data-way="plain">
+          <div class="head"><h2>Play on Java Edition <span data-version>1.21.11</span></h2><button class="tick" type="button" aria-pressed="false"></button></div>
+          <div class="body">
+            <p>The server and its resource pack are built for <span data-version>1.21.11</span>. Other Java versions may connect, but the pack will not look right on them. Bedrock Edition cannot join.</p>
+          </div>
+        </li>
+        <li id="step-whitelist" data-step="whitelist">
+          <div class="head"><h2>Get on the whitelist</h2><button class="tick" type="button" aria-pressed="false"></button></div>
+          <div class="body">
+            <p>ZeroCraft is whitelisted: only invited players can connect. Join the Discord and ask to be whitelisted.</p>
+            <p class="links"><a class="btn" href="https://discord.gg/zerocraft" target="_blank" rel="noopener" data-discord><span>Join the Discord</span><span class="sr"> (opens in a new tab)</span></a><a class="more" href="guide.html#rules">Read the rules first</a></p>
+          </div>
+        </li>
+        <li id="step-address" data-step="address">
+          <div class="head"><h2>Add the server</h2><button class="tick" type="button" aria-pressed="false"></button></div>
+          <div class="body">
+            <div class="address">
+              <code data-address>direct.seansaj.net</code>
+              <button class="btn" type="button" data-copy-address>Copy</button>
+            </div>
+            <p class="copy-note" role="status" data-address-status></p>
+            <p>In Minecraft, open Multiplayer and choose Add Server. Paste the address, press Done, then Join.</p>
+            <div class="opens">
+              <p class="when" data-launch-label>Opens Friday 18 December &middot; 3:30 PM EST</p>
+              <p class="left" data-countdown role="timer" aria-live="off">Soon</p>
+            </div>
+            <figure class="pic">
+            <svg viewBox="0 0 320 200" role="img" aria-label="A drawing of a server list with three servers, and a row of buttons below it, the Add Server button filled in purple.">
+              <rect class="s-win" x="8" y="8" width="304" height="184" rx="12"/>
+              <path class="s-bar" d="M8 20a12 12 0 0 1 12-12h280a12 12 0 0 1 12 12v14H8z"/>
+              <rect class="s-line" x="124" y="16" width="72" height="8" rx="2"/>
+              <rect class="s-panel" x="24" y="46" width="272" height="86" rx="10"/>
+              <rect class="s-tile" x="34" y="54" width="22" height="22" rx="5"/><rect class="s-line" x="64" y="56" width="92" height="7" rx="2"/><rect class="s-dim" x="64" y="68" width="136" height="6" rx="2"/>
+              <rect class="s-tile" x="34" y="82" width="22" height="22" rx="5"/><rect class="s-line" x="64" y="84" width="72" height="7" rx="2"/><rect class="s-dim" x="64" y="96" width="116" height="6" rx="2"/>
+              <rect class="s-tile" x="34" y="110" width="22" height="16" rx="5"/><rect class="s-line" x="64" y="112" width="84" height="7" rx="2"/>
+              <rect class="s-btn" x="24" y="146" width="62" height="28" rx="6"/>
+              <text class="s-txt s-sm" x="55" y="164" text-anchor="middle">Join</text>
+              <rect class="s-hot" x="96" y="146" width="104" height="28" rx="6"/>
+              <text class="s-txt s-sm" x="148" y="164" text-anchor="middle">Add Server</text>
+              <rect class="s-btn" x="210" y="146" width="40" height="28" rx="6"/>
+              <rect class="s-btn" x="256" y="146" width="40" height="28" rx="6"/>
+            </svg>
+          </figure>
+          </div>
+        </li>
+        <li id="step-pack" data-step="pack">
+          <div class="head"><h2>Accept the resource pack</h2><button class="tick" type="button" aria-pressed="false"></button></div>
+          <div class="body">
+            <p>The loading screen asks to download the server's pack. Say yes: it is required, and it gives the relics, crystals and bosses their look. It comes as Full, Low and PvP, and <b class="cmd">/packs</b> switches any time.</p>
+            <p>A small extra pack carries the Christmas music at spawn. It is optional: without it you only miss the songs.</p>
+            <p class="links"><a class="more" href="guide.html#packs">What each pack is for</a></p>
+          </div>
+        </li>
+        <li id="step-voice" data-step="voice">
+          <div class="head"><h2>Add voice chat, if you like</h2><button class="tick" type="button" aria-pressed="false"></button></div>
+          <div class="body">
+            <p>Optional. With the Simple Voice Chat mod you can talk to whoever is standing near you. The server runs version 2.6.25. Without it you can still play; you just will not hear anyone.</p>
+            <p class="links"><a class="more" href="guide.html#voice">Setting up voice chat</a></p>
+          </div>
+        </li>
+        <li id="step-first" data-step="first">
+          <div class="head"><h2>Your first five minutes</h2><button class="tick" type="button" aria-pressed="false"></button></div>
+          <div class="body">
+            <ul class="first" data-first>
+              <li data-cmd="/menu"><b class="cmd">/menu</b> <span>The in-game guide to everything on the server. Start here.</span></li>
+              <li><b>Look around spawn.</b> <span>There are presents hidden all over it, and a gift to collect every day.</span></li>
+              <li data-cmd="/warp"><b class="cmd">/warp</b> <span></span></li>
+              <li data-cmd="/relics"><b class="cmd">/relics</b> <span></span></li>
+            </ul>
+            <p class="links"><a class="more" href="guide.html#commands">Every command in the Field guide</a></p>
+          </div>
+        </li>
+    </ol>
+  </div>
+
+  <!-- The end: a still title card (css/join.css draws it). The name stays real text in the heading. -->
+  <section class="finale" id="finale" aria-labelledby="finale-h">
+    <div class="horizon" aria-hidden="true"><div class="planet"></div></div>
+    <div class="stage">
+      <h2 class="word" id="finale-h"><span>Zero</span><span>Craft</span></h2>
+    </div>
+    <div class="end">
+      <p class="end-address"><span data-address>direct.seansaj.net</span></p>
+      <p class="end-info">Java Edition <span data-version>1.21.11</span>, whitelisted</p>
+    </div>
+  </section>
+</main>
+<noscript><p style="position:relative;z-index:2;padding:12px 22px;text-align:center">Ticking off the steps needs JavaScript. Both ways in are listed here.</p></noscript>
+</body>
+</html>

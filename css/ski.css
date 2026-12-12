@@ -83,11 +83,11 @@
 
 /* pins: what is written over the picture, each where the thing is */
 .sm-pins { position: absolute; inset: 0; pointer-events: none; }
-.sm-badge { position: absolute; translate: -50% -50%; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
-.sm-badge i { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--c, #ffffff8c); border-radius: 50%; background: #08050f; color: var(--c, #f4f1fa); font-style: normal; font-size: 11px; line-height: 1; transition: transform .35s var(--ease), box-shadow .35s, background .25s, color .25s; }
-.sm-badge.on i { background: var(--c, #f4f1fa); color: #08050f; transform: scale(1.16); box-shadow: 0 0 18px -1px var(--c, #ffffffb3); }
+.sm-badge { position: absolute; translate: -50% -50%; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r); background: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.sm-badge i { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--c, #ffffff8c); border-radius: var(--r-s); background: #08050f; color: var(--c, #f4f1fa); font-style: normal; font-size: 12px; line-height: 1; transition: transform .35s var(--ease), background .25s, color .25s; }
+.sm-badge.on i { background: var(--c, #f4f1fa); color: #08050f; transform: scale(1.16); }
 @media (hover: hover) { .sm-badge:hover i { transform: scale(1.16); } }
-.sm-word { position: absolute; translate: -50% -50%; font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--soft); white-space: nowrap; }
+.sm-word { position: absolute; translate: -50% -50%; font-size: 12px; font-weight: 600; color: var(--soft); white-space: nowrap; }
 
 /* ---- the full map ---- */
 html.ski-open { overflow: hidden; }
@@ -97,14 +97,13 @@ html.ski-open { overflow: hidden; }
 /* --sheet tells js/ski-map.js whether it is a sheet that rises from the foot of the screen (1) or a panel (0). */
 .ski-sheet { --sheet: 0; position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
   width: min(1180px, calc(100vw - 48px)); height: min(770px, calc(100vh - 48px)); height: min(770px, calc(100dvh - 48px));
-  border: 1px solid #ffffff30; border-radius: 26px; background: #08050f; box-shadow: 0 34px 90px -46px #8000ffcc, 0 14px 50px -34px #ff5fd299; overflow: hidden; outline: 0; text-align: left; }
+  border: 1px solid #ffffff24; border-radius: 26px; background: #08050f; overflow: hidden; outline: 0; text-align: left; }
 .ski-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 16px 14px 4px 28px; }
 .ski-grab { display: none; }
 .ski-name { margin-right: auto; }
-.ski-name .how { font-size: 11px; }
 .ski-name h2 { font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -.03em; outline: 0; }
-.ski-x { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--soft); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ski-x i { position: absolute; left: 14px; top: 21.25px; width: 16px; height: 1.5px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
+.ski-x { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid #ffffff2b; border-radius: var(--r); background: linear-gradient(165deg, #ffffff17, #ffffff0a); color: var(--soft); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ski-x i { position: absolute; left: 13px; top: 20.25px; width: 16px; height: 1.5px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
 .ski-x i:last-child { transform: rotate(-45deg); }
 .ski-x:focus-visible { outline-offset: -3px; }
 @media (hover: hover) { .ski-x:hover { color: #fff; } }
@@ -113,17 +112,17 @@ html.ski-open { overflow: hidden; }
 .ski-stage .sm-box { width: min(100cqw, 100cqh * var(--ar, 1.5)); }
 .ski-stage.turning { cursor: grabbing; }
 /* North is away from you, up the picture. */
-.ski-north { position: absolute; left: 22px; top: 2px; display: grid; justify-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; color: var(--dim); pointer-events: none; }
+.ski-north { position: absolute; left: 22px; top: 2px; display: grid; justify-items: center; gap: 3px; font-size: 14px; font-weight: 600; color: var(--dim); pointer-events: none; }
 .ski-north::before { content: ""; width: 0; height: 0; border: 4px solid #0000; border-bottom: 7px solid var(--dim); border-top: 0; }
-.ski-hint { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 12.5px; color: var(--faint); pointer-events: none; }
+.ski-hint { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 14px; color: var(--faint); pointer-events: none; }
 
 .ski-scroll { display: contents; }
 .ski-stops { grid-column: 1; grid-row: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 4px 26px 26px; }
 .ski-stops li { display: grid; }
 .ski-stops button { display: grid; align-content: center; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 10px; width: 100%; min-height: 50px; padding: 7px 12px 8px; border: 1px solid #ffffff24; border-radius: 14px; background: none; color: var(--soft); text-align: left; font-size: 14.5px; font-weight: 500; line-height: 1.2; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .25s, background .25s, color .25s; }
 .ski-stops button i { grid-row: 1 / span 2; width: 1.2em; text-align: center; font-style: normal; font-size: 15px; line-height: 1; color: var(--c, var(--dim)); }
-.ski-stops button small { grid-column: 2; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
-.ski-stops button[aria-pressed="true"] { border-color: var(--c, #ffffffb3); background: #ffffff0f; color: var(--ink); box-shadow: 0 0 22px -12px var(--c, #fff); }
+.ski-stops button small { grid-column: 2; font-size: 14px; font-weight: 500; color: var(--dim); }
+.ski-stops button[aria-pressed="true"] { border-color: #c79bff80; background: linear-gradient(165deg, #9a4dff66, #5a1fb04d); color: var(--ink); }
 .ski-stops button:focus-visible { outline-offset: 2px; }
 @media (hover: hover) { .ski-stops button:hover { border-color: #ffffff66; color: var(--ink); } }
 
@@ -133,13 +132,13 @@ html.ski-open { overflow: hidden; }
 .ski-tag { display: flex; align-items: center; gap: 8px; }
 .ski-tag i { font-style: normal; font-size: 13px; letter-spacing: 0; color: var(--c, var(--ink)); }
 .ski-detail h3 { margin-top: 6px; font-family: var(--display); font-weight: 600; font-size: clamp(27px, 2.6vw, 34px); line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
-.ski-facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 16px 0 0; padding: 13px 0 14px; border-top: 1px solid #ffffff14; border-bottom: 1px solid #ffffff14; }
-.ski-facts dt { font-size: 10.5px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+.ski-facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 16px 0 0; padding: 12px 16px 13px; border-radius: var(--r); background: #ffffff0a; }
+.ski-facts dt { font-size: 14px; font-weight: 500; color: var(--dim); }
 .ski-facts dd { margin: 2px 0 0; font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: -.01em; font-variant-numeric: lining-nums tabular-nums; }
 .ski-about { margin-top: 16px; color: var(--soft); font-size: 16.5px; line-height: 1.5; text-wrap: pretty; }
 .ski-on { margin-top: 12px; display: grid; gap: 7px; }
 .ski-on li { position: relative; padding-left: 18px; color: var(--dim); font-size: 15.5px; line-height: 1.45; text-wrap: pretty; }
-.ski-on li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--soft); }
+.ski-on li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 5px; height: 5px; border-radius: 1.5px; background: var(--soft); }
 .ski-send { margin-top: 18px; min-height: 44px; padding: 0 22px; font-size: 15px; }
 /* a stop that is a place of its own (the Hollow under the mountain): the way to its view, and a row to itself in the list */
 .ski-go { margin-top: 18px; }
@@ -149,15 +148,15 @@ html.ski-open { overflow: hidden; }
 .sm-word.mine { translate: -100% -50%; color: #ffd9f6; }
 
 .ski-sizer { height: 0; overflow: hidden; visibility: hidden; }   /* every description, out of sight, to be measured */
-.ski-how { margin-top: 30px; padding-top: 24px; border-top: 1px solid #ffffff1f; }
+.ski-how { margin-top: 36px; }
 .ski-how h3 { font-family: var(--display); font-weight: 600; font-size: 22px; letter-spacing: -.02em; }
 .ski-steps { margin-top: 14px; display: grid; gap: 13px; counter-reset: step; }
 .ski-steps li { position: relative; padding-left: 34px; counter-increment: step; }
-.ski-steps li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid #ffffff3d; border-radius: 50%; font-size: 12px; font-weight: 600; color: var(--soft); font-variant-numeric: lining-nums; }
+.ski-steps li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; background: #ffffff14; font-size: 12px; font-weight: 600; color: var(--soft); font-variant-numeric: lining-nums; }
 .ski-steps b, .ski-gear b { display: block; font-weight: 600; font-size: 16px; color: var(--ink); }
 .ski-steps span, .ski-gear span { display: block; margin-top: 2px; color: var(--dim); font-size: 15.5px; line-height: 1.45; text-wrap: pretty; }
 .ski-gear { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.ski-gear li { padding: 13px 15px 14px; border: 1px solid #ffffff1f; border-radius: 14px; }
+.ski-gear li { padding: 13px 15px 14px; border-radius: var(--r); background: #ffffff0a; }
 .ski-warp { margin-top: 20px; color: var(--dim); font-size: 15.5px; line-height: 1.5; text-wrap: pretty; }
 .ski-warp .cmd { font-weight: 600; color: var(--ink); white-space: nowrap; }
 .ski-warp .more { display: block; min-height: 44px; padding: 10px 0; font-size: 15.5px; }
@@ -169,7 +168,7 @@ html.ski-open { overflow: hidden; }
   .ski-grab { display: block; position: absolute; left: 50%; top: 8px; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: #ffffff38; }
   .ski-name h2 { font-size: 24px; }
   .ski-stage { flex: none; height: min(38vh, calc(100vw / 1.5 + 22px)); height: min(38dvh, calc(100vw / 1.5 + 22px)); padding: 0 6px 22px; }
-  .ski-hint { bottom: 3px; font-size: 12px; }
+  .ski-hint { bottom: 1px; font-size: 14px; }
   .ski-scroll { display: block; flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-top: 1px solid #ffffff14; }
   .ski-stops { padding: 14px 16px 0; gap: 7px; }
   .ski-stops button { grid-template-columns: minmax(0, 1fr); justify-items: start; min-height: 52px; padding: 6px 10px 7px; font-size: 13.5px; }

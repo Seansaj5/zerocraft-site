@@ -9,8 +9,10 @@
 //            their light. Typing "void" on a keyboard does the same. Nothing says so on the page: it is there to
 //            be found, and nothing depends on it.
 //
-// A press this takes is marked `zcTaken`, so the wordmark (js/hero.js) and the planet (js/planet.js) leave it alone.
+// A press this takes is marked `zcTaken`, so the planet (js/planet.js) leaves it alone.
 // Kept in localStorage under "zerocraft.sky": { caught, gold, found }.
+
+import { still, swap } from './speeding.js';
 
 const SAVED = 'zerocraft.sky';
 const WORD = 'void';
@@ -33,11 +35,12 @@ export function mountSkyFx({ sky, section } = {}) {
     if (!count) return;
     count.hidden = saved.caught < 1;
     const number = count.querySelector('b'), words = count.querySelector('.sr');
-    if (number) number.textContent = String(saved.caught);
+    // The count slips to its next figure (js/speeding.js); what was kept from before is simply there.
+    if (number && fresh && number.textContent !== '0') swap(number, String(saved.caught), { duration: 380, travel: 9, maxBlur: 6 });
+    else if (number) { still(number); number.textContent = String(saved.caught); }
     if (words) words.textContent = `Shooting stars caught: ${saved.caught}${saved.gold ? `, ${saved.gold} of them golden` : ''}`;
     count.classList.toggle('golden', saved.gold > 0);
     count.dataset.caught = String(saved.caught); count.dataset.gold = String(saved.gold);
-    if (fresh) { count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump'); }
   }
   /** A small "+1" where the star was caught, drifting up and out. Never on the hinge of an open folding phone. */
   function plus(x, y, gold) {

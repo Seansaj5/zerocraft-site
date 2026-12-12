@@ -15,6 +15,8 @@
 // A mark on the plan answers a tap or a click; the list under it is the keyboard's way to the same things, and a
 // screen reader's. Choosing a stop draws the plan in on it; "Whole plan" (or a tap on bare plan) draws back out.
 // With reduced motion nothing moves by itself: the view opens and closes at once and the plan jumps instead of gliding.
+import { raceFacts } from './race-facts.js';
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE = 'cubic-bezier(.2, .7, .2, 1)';
 const HASH = '#place/';
@@ -49,7 +51,7 @@ export function mountInside({ places, links }) {
     return loaded.get(place.id);
   };
 
-  let layer = null, sheet = null, scrim = null, title = null, kicker = null, stage = null, frame = null, plan = null, picture = null, shapes = null, spotsBox = null;
+  let layer = null, sheet = null, scrim = null, title = null, stage = null, frame = null, plan = null, picture = null, shapes = null, spotsBox = null;
   let viewsBox = null, whole = null, hint = null, detail = null, list = null, scroller = null, words = null;
   let place = null, data = null, view = null, chosen = null, zoomed = false;
   let opener = null, pushed = false, inerted = [], turn = 0;
@@ -59,9 +61,8 @@ export function mountInside({ places, links }) {
 
   function make() {
     title = el('h2', { id: 'in-title', tabindex: '-1' });
-    kicker = el('p', { class: 'how' }, 'Inside');
     const shut = el('button', { class: 'ski-x', type: 'button' }, el('span', { class: 'sr' }, 'Close this view'), el('i', { 'aria-hidden': 'true' }), el('i', { 'aria-hidden': 'true' }));
-    const top = el('header', { class: 'ski-top' }, el('span', { class: 'ski-grab', 'aria-hidden': 'true' }), el('div', { class: 'ski-name' }, kicker, title), shut);
+    const top = el('header', { class: 'ski-top' }, el('span', { class: 'ski-grab', 'aria-hidden': 'true' }), el('div', { class: 'ski-name' }, title), shut);
 
     picture = el('img', { class: 'in-pic', alt: '', draggable: 'false', decoding: 'async' });
     shapes = svg('svg', { class: 'in-shapes', 'aria-hidden': 'true', focusable: 'false', preserveAspectRatio: 'none' });
@@ -208,6 +209,7 @@ export function mountInside({ places, links }) {
   }
   function fill(stop) {
     detail.replaceChildren(...wordsFor(stop));
+    if (!calm) raceFacts(detail);
     if (stop) detail.dataset.stop = stop.id; else delete detail.dataset.stop;
     if (stop && !calm) detail.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE });
   }
@@ -312,7 +314,6 @@ export function mountInside({ places, links }) {
     opener = from ?? links.get(id) ?? null;
     const address = `${HASH}${place.id}`, mine = ++turn;
     title.textContent = place.name;
-    kicker.textContent = 'Inside';
     // Nothing of the last place is left showing while this one's data comes.
     data = null; view = null; chosen = null; spots = [];
     delete stage.dataset.state;

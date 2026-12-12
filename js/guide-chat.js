@@ -156,20 +156,10 @@ export function mountChat({ commands, grammar, spy, open }) {
     if (arrive === false) nodes.push(el('p', { class: 'chat-near' }, NOWHERE));
     else if (arrive) {
       nodes.push(el('p', { class: 'chat-wait', 'data-arrive': arrive }, calm ? `Stand still for 5 seconds. ${arrive}`
-        : ['Stand still. ', el('b', {}, el('span', {}, '5'), ring()), el('i', { class: 'trip-way', 'aria-hidden': 'true' }, el('i', { class: 'trip-dot' })), el('i', { class: 'trip-star', 'aria-hidden': 'true' })]));
+        : ['Stand still. ', el('b', {}, el('span', {}, '5'))]));
     }
     // What Copy takes: the line as typed if it went past the command, and the command itself (ready to go on typing) if not.
     return { kind: 'ok', nodes, copy: more || (line.includes(' ') && line.toLowerCase() !== k.key) ? line : k.copy, name: k.base, card: k.name };
-  }
-
-  /** The ring round the count: it closes as the five seconds pass. */
-  function ring() {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 28 28'); svg.setAttribute('aria-hidden', 'true');
-    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    circle.setAttribute('cx', '14'); circle.setAttribute('cy', '14'); circle.setAttribute('r', '12');
-    svg.append(circle);
-    return svg;
   }
 
   /** `judged`: a line the visitor sent themselves, which the basics game may have something to say about. */
@@ -199,7 +189,7 @@ export function mountChat({ commands, grammar, spy, open }) {
         if (result.state === 'done') setTimeout(() => { if (button.isConnected) { button.textContent = 'Copy'; note.textContent = ''; } }, 2400);
       });
     }
-    // The five seconds of standing still, counted down; then the short trip, and where you are.
+    // The five seconds of standing still, counted down, and then where you are.
     const count = $('.chat-wait b span', turn);
     if (count) {
       let left = 5;
@@ -209,12 +199,8 @@ export function mountChat({ commands, grammar, spy, open }) {
         left -= 1;
         if (left > 0) { count.textContent = String(left); return; }
         clearInterval(tick);
-        line.classList.add('go');
-        setTimeout(() => {
-          line.replaceChildren(line.dataset.arrive, el('i', { class: 'trip-star', 'aria-hidden': 'true' }));
-          line.classList.remove('go');
-          line.classList.add('there');
-        }, 520);
+        line.replaceChildren(line.dataset.arrive);
+        line.classList.add('there');
       }, 1000);
     }
     log.append(turn);

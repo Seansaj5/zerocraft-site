@@ -5,7 +5,7 @@
 //
 //   drawMap(data, { mini })   the picture. Returns { node, select(id), ski(id), rest(), wake() }.
 //   mountSkiPlace({ link, place, data })
-//                             the Ski Resort's card on the home page (a quiet live map: only the chairs move), and
+//                             the Ski Resort's card on the home page (a still picture of the map), and
 //                             the full map it opens: a panel on a desk, a sheet on a phone, and on an open
 //                             foldable the map on the left screen and the words on the right.
 //
@@ -18,6 +18,8 @@
 // browser's Back closes it, and the card gets the focus back.
 // With reduced motion nothing moves by itself: the chairs hang where the game hangs them, no skier is sent, the
 // mountain does not turn, and the map opens and closes at once.
+import { raceFacts } from './race-facts.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE = 'cubic-bezier(.2, .7, .2, 1)';
@@ -312,8 +314,7 @@ export function mountSkiPlace({ link, place, data }) {
   const small = drawMap(data, { mini: true });
   link.prepend(small.node);
   link.dataset.map = 'ready';
-  // Only the chairs move, and only while the card is on screen.
-  if (!calm && 'IntersectionObserver' in window) new IntersectionObserver((entries) => { if (entries.at(-1).isIntersecting && !isOpen()) small.wake(); else small.rest(); }, { rootMargin: '10% 0px' }).observe(link);
+  // It is a still picture: nothing on the page loops while it is being read. The full map is where the chairs move.
 
   // ---- the full map, made the first time it is asked for ----
   let layer = null, sheet = null, scrim = null, big = null, title = null, detail = null, scroller = null, stage = null;
@@ -337,7 +338,7 @@ export function mountSkiPlace({ link, place, data }) {
   function make() {
     title = el('h2', { id: 'ski-title', tabindex: '-1' }, place.name);
     const shut = el('button', { class: 'ski-x', type: 'button' }, el('span', { class: 'sr' }, 'Close the trail map'), el('i', { 'aria-hidden': 'true' }), el('i', { 'aria-hidden': 'true' }));
-    const top = el('header', { class: 'ski-top' }, el('span', { class: 'ski-grab', 'aria-hidden': 'true' }), el('div', { class: 'ski-name' }, el('p', { class: 'how' }, 'Trail map'), title), shut);
+    const top = el('header', { class: 'ski-top' }, el('span', { class: 'ski-grab', 'aria-hidden': 'true' }), el('div', { class: 'ski-name' }, title), shut);
 
     big = drawMap(data);
     for (const stop of stops) {
@@ -426,6 +427,7 @@ export function mountSkiPlace({ link, place, data }) {
   }
   function fill(stop) {
     detail.replaceChildren(...words(stop));
+    if (!calm) raceFacts(detail);
     if (stop) detail.dataset.stop = stop.id; else delete detail.dataset.stop;
     if (stop && !calm) detail.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE });
   }
@@ -525,7 +527,6 @@ export function mountSkiPlace({ link, place, data }) {
     if (location.hash !== address) {
       try { if (push) { history.pushState({ ...(history.state ?? {}), zcPlace: place.id }, '', address); pushed = true; } else history.replaceState(history.state, '', address); } catch { /* a page that may not touch its history still shows the map */ }
     }
-    small.rest();
     big.wake();
     reserve();
     for (const a of [...sheet.getAnimations(), ...scrim.getAnimations()]) a.cancel();
@@ -567,7 +568,7 @@ export function mountSkiPlace({ link, place, data }) {
       refocus();
       if (viaHistory) setTimeout(refocus, 0);
     }
-    const done = () => { if (layer.dataset.open === 'closing') { delete layer.dataset.open; layer.hidden = true; if (!calm) small.wake(); } };
+    const done = () => { if (layer.dataset.open === 'closing') { delete layer.dataset.open; layer.hidden = true; } };
     if (calm) done();
     else {
       scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease', fill: 'forwards' });

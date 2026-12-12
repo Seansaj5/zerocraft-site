@@ -1,5 +1,5 @@
 {
-  "note": "The modpack as the Modpack page (modpack.html) shows it. The real pack has not arrived yet, so every pack fact is empty and \"ready\" is false: the page then says plainly that the pack is not ready, and shows a Coming soon card where the download will be. When the pack exists, fill in name and either link (a https address) or file (a path of this site, for a download), optionally format, and set ready to true: nothing else changes. Do not put anything here that is not true of the real pack. tools/check.mjs says every run that this is still a stand-in.",
+  "note": "The modpack as the How to join page (join.html) shows it. The real pack has not arrived yet, so every pack fact is empty and \"ready\" is false: the page then says plainly that the pack is not ready, and shows a Coming soon card where the download will be. When the pack exists, fill in name and either link (a https address) or file (a path of this site, for a download), optionally format, and set ready to true: nothing else changes. Do not put anything here that is not true of the real pack. tools/check.mjs says every run that this is still a stand-in.",
   "ready": false,
   "name": null,
   "file": null,

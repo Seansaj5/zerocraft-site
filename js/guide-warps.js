@@ -14,7 +14,7 @@ export function mountPostcards({ warps, locked, places, run }) {
   if (!box || !list || !shown.length) return;
   const picture = (art) => el('span', { class: 'postcard-art' }, el('img', { src: art, alt: '', width: '54', height: '36', loading: 'lazy', decoding: 'async' }));
   list.append(...shown.map((warp) => el('li', { class: 'postcard' },
-    el('button', { class: 'postcard-go', type: 'button', 'data-warp': warp.id, 'data-glow': true },
+    el('button', { class: 'postcard-go', type: 'button', 'data-warp': warp.id, 'data-press': true },
       el('span', { class: 'postcard-frame' }, picture(warp.art), el('b', { class: 'postcard-name' }, warp.name)),
       warp.about && el('span', { class: 'postcard-about' }, warp.about),
       el('code', {}, el('span', { class: 'sr' }, 'Try '), `/warp ${warp.id}`)),

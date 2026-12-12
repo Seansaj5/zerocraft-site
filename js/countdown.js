@@ -1,5 +1,9 @@
 // The countdown to launch. One moment for every visitor, whatever their time zone, and "Live now" from then on.
+// A countdown in a [data-opens] block also says so there: the block's data-state is "counting" or "open", its
+// [data-open] line reads "The server is open.", and data-opened="now" marks that it happened during this visit
+// (css/home.css brings the line in; arriving after the launch, it is simply there).
 import { LAUNCH } from './config.js';
+import { still, swap } from './speeding.js';
 
 /**
  * What is left until launch. Pure: give it the time, it gives the answer.
@@ -36,12 +40,17 @@ const UNITS = [['days', 'days'], ['hours', 'hours'], ['minutes', 'min'], ['secon
 /**
  * Keeps `el` showing the time left, ticking once a second, then "Live now".
  * An element marked [data-launch-label] in the same block gets the date in words.
+ * `el` gets data-live="1" at zero.
+ * In a [data-opens] block (the front page) only the number that changed slips to its next value (js/speeding.js).
+ * (There they are under a scratch-off, and js/scratch-date.js speeds them up into place as it opens.)
  */
 export function mountCountdown(el) {
   const label = el.parentElement?.querySelector('[data-launch-label]');
   const words = launchWords(LAUNCH);
+  const block = el.closest('[data-opens]');
   const cells = {};
   let timer = 0, built = false;
+  let hold = 0;   // until then the numbers are on their way up and are left alone
   function build() {
     el.textContent = '';
     for (const [key, name] of UNITS) {
@@ -55,21 +64,39 @@ export function mountCountdown(el) {
     const left = timeLeft(Date.now(), LAUNCH);
     if (left.live) {
       clearInterval(timer);
+      for (const cell of Object.values(cells)) still(cell.number);
       el.textContent = 'Live now'; el.dataset.live = '1';
       if (label) label.textContent = `Open since ${words.day}`;
+      if (block) open(built);
       return;
     }
     if (!built) build();
     for (const [key] of UNITS) {
-      const text = String(left[key]);
-      if (cells[key].number.textContent !== text) cells[key].number.textContent = text;
+      cells[key].value = left[key];
+      show(cells[key]);
     }
     cells.days.cell.hidden = left.days === 0;
   }
+  /** Puts a cell's latest value on screen. */
+  function show(cell) {
+    const text = String(cell.value);
+    if (cell.number.textContent === text) return;
+    if (block && cell.number.textContent && performance.now() >= hold) swap(cell.number, text, { duration: 250, travel: 5, maxBlur: 2 });
+    else if (performance.now() >= hold) cell.number.textContent = text;
+  }
+  /** `now`: it reached zero while this page was open. */
+  function open(now) {
+    block.dataset.state = 'open';
+    if (now) block.dataset.opened = 'now';
+    const line = block.querySelector('[data-open]');
+    if (line) { line.hidden = false; line.textContent = 'The server is open.'; }
+  }
+  if (block) block.dataset.state = 'counting';
   if (label) {
     label.textContent = `Opens ${words.day} · ${words.time}`;
     if (words.local) { const mine = document.createElement('span'); mine.className = 'local'; mine.textContent = ` · ${words.local}`; label.append(mine); }
   }
   tick();
   if (!el.dataset.live) timer = setInterval(tick, 1000);
+  block?.addEventListener('scratchreveal', () => { hold = performance.now() + 1600; });
 }

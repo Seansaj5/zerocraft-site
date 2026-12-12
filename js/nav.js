@@ -15,7 +15,7 @@ export const PAGES = [
   { href: 'codex.html', name: 'Codex', about: 'Every relic and crystal, and what each one does.' },
   { href: 'guide.html', name: 'Field guide', about: 'Commands, resource packs, voice chat and the rules.' },
   { href: 'discord.html', name: 'Discord', about: 'Ask to be whitelisted, and talk to everyone.' },
-  { href: 'modpack.html', name: 'Modpack', about: 'Join with the PvP modpack, step by step in Prism Launcher.' },
+  { href: 'join.html', name: 'How to join', about: 'The steps to get in, with the modpack or without it.' },
 ];
 /** An open foldable: two screens side by side with a hinge down the middle. The same query is in css/base.css. */
 export const DUO = '(horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px)';
@@ -216,10 +216,8 @@ function mountMenu(bar, sheet, toggle) {
 export function mountNav() {
   if (document.querySelector('header.nav')) return;
   const here = pageName(location.pathname);
-  const home = here === 'index';
   const current = (href) => (pageName(href) === here ? 'page' : false);
   const link = (href, text, cls) => el('a', { href, class: cls ?? false, 'aria-current': current(href) }, text);
-  const join = home ? '#join' : 'index.html#join';
 
   const toggle = el('button', { class: 'menu-toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'site-menu' },
     el('span', { class: 'sr' }, 'Menu'), el('i', { 'aria-hidden': 'true' }), el('i', { 'aria-hidden': 'true' }));
@@ -231,8 +229,7 @@ export function mountNav() {
         el('li', { class: 'nav-pages' }, link('codex.html', 'Codex')),
         el('li', { class: 'nav-pages' }, link('guide.html', 'Field guide')),
         el('li', { class: 'wide' }, link('discord.html', 'Discord')),
-        el('li', { class: 'nav-pages' }, link('modpack.html', 'Modpack')),
-        el('li', {}, el('a', { class: 'join', href: join }, 'Join')),
+        el('li', {}, link('join.html', 'Join', 'join')),
         el('li', { class: 'nav-menu' }, toggle))));
 
   const row = (href, name, about, i, attrs = {}) => el('li', { style: `--i: ${i}` },
@@ -259,8 +256,7 @@ export function mountNav() {
           el('li', {}, link('codex.html', 'Codex')),
           el('li', {}, link('guide.html', 'Field guide')),
           el('li', {}, link('discord.html', 'Discord')),
-          el('li', {}, link('modpack.html', 'Modpack')),
-          el('li', {}, el('a', { href: join }, 'How to join'))))),
+          el('li', {}, link('join.html', 'How to join'))))),
     el('div', { class: 'foot-address' }, el('span', { class: 'eyebrow' }, 'Server address'), footCode, footCopy, footNote),
     el('p', { class: 'fine' }, 'A private survival server. Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft.')));
   mountCopy({ button: footCopy, source: footCode, status: footNote, text: ADDRESS, done: 'Copied. Paste it into Add Server.' });

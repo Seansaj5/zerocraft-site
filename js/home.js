@@ -3,30 +3,29 @@
 // counts and all ("Ten relics" is the length of data/relics.json).
 //
 // What answers a tap, a drag or a key, section by section:
-//   arrival   the wordmark: a tap decides, a hold collapses it (js/hero.js); the planet's sunrise is dragged along the rim
-//             (js/planet.js); the countdown's orbit spins (js/orbit.js); shooting stars can be caught and a
-//             constellation traced (js/sky-fx.js)
+//   arrival   the stream of letters behind the name (js/stream.js; the planet where it cannot run, js/planet.js);
+//             shooting stars can be caught and a constellation traced (js/sky-fx.js)
 //   new       what changed lately: choose one and it opens beside the list (under it on a phone), with a link to where it
-//             lives; the ones not looked at yet are lit, and looking is remembered (localStorage)
+//             lives; the ones not looked at yet are marked, and looking is remembered (localStorage)
 //   relics    a reel of the showcased relics: swipe, drag, arrow keys, arrows, or their names; each opens its Codex entry
-//   crystals  choose a crystal or a tier; the readout links to its Codex entry
+//   crystals  press a crystal (or a tier) and its crafting table opens under the shelf (js/crystal-shelf.js)
 //   bosses    what each one is keeping stays sealed until you ask (one has no relic yet, and says so)
-//   places    the build views drift, lean under the pointer and answer a press; the Ski Resort's is its trail map,
+//   places    the build views lean under the pointer and answer a press; the Ski Resort's is its trail map,
 //             which opens (js/ski-map.js)
-//   server    the numbers count up the first time they are seen
-//   join      tick the six steps off (remembered), a line fills, and the last tick is a welcome
+//   server    five figures, each arriving in its own way, again every time the section comes back into view
+//   (how to join is a page of its own, join.html)
 //   a folding phone gets its own two layouts and an unfold (js/fold.js)
-import { ADDRESS, DISCORD, VERSION } from './config.js';
 import { mountCountdown } from './countdown.js';
+import { mountCrystalShelf } from './crystal-shelf.js';
 import { mountFold } from './fold.js';
 import { mountFrontStream } from './front-stream.js';
 import { mountInside } from './inside.js';
 import { mountNav } from './nav.js';
-import { mountOrbit } from './orbit.js';
 import { mountPlanet } from './planet.js';
 import { mountReveals, whenSeen } from './reveal.js';
 import { mountSkyFx } from './sky-fx.js';
 import { mountSpace } from './space.js';
+import { countTo, spinTo, still, swap } from './speeding.js';
 
 // Which relics get the big treatment, in order, and the one move each is shown with (by name, from the data).
 // A relic that is not in the data is skipped; a move that is not there falls back to the relic's first.
@@ -40,7 +39,6 @@ const SHOWCASE_TIERS = ['mythic', 'santa'];
 const TIER = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic', santa: 'Santa' };
 const OBTAIN = { boss: 'Won from a boss', 'rare-drop': 'A rare drop', recipe: 'Forged from crystals', shop: 'In the shop, once a day', present: 'Found in a present', chosen: 'It chooses you' };
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
-const SAVED = 'zerocraft.join';   // localStorage: the join steps already ticked off
 const NEWS_SEEN = 'zerocraft.news';   // localStorage: the ids of the news items this visitor has already looked at
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,6 +47,34 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const codex = (id) => `codex.html#${id}`;
 const inner = () => document.documentElement.dataset.duo === 'inner';
+
+/** A spring, 0 to 1 over its time: quick away, a breath past, and settled. */
+const spring = (t) => (t >= 1 ? 1 : 1 - Math.exp(-7.5 * t) * (Math.cos(5.2 * t) + 1.44 * Math.sin(5.2 * t)));
+// The same curve for CSS and the Web Animations API, where the browser can take a curve of points.
+const SPRING = window.CSS?.supports?.('transition-timing-function', 'linear(0, 1)') ? `linear(${Array.from({ length: 33 }, (_, i) => +spring(i / 32).toFixed(4)).join(', ')})` : 'cubic-bezier(.2, .8, .2, 1)';
+
+// How each of the server's figures arrives, by what it counts: the data gives the words, this gives each its own way
+// of speeding in (js/speeding.js). Each is small and over in half a second or so.
+const ENTRANCE = { 'blocks across': 'climb', 'of each relic': 'spin', netherite: 'none', 'seconds in combat': 'down', 'anticheat, always': 'switch' };
+const numberOf = (text) => Number(text.replace(/,/g, ''));
+const MOVES = {
+  // A big number races up to itself.
+  climb: (stage, text, { done }) => countTo(stage, numberOf(text), { duration: 500, maxBlur: 6, done }),
+  // There is only one: it runs down to it in words.
+  spin: (stage, text, { done }) => spinTo(stage, ['Three', 'Two', text], { duration: 150, travel: 10, maxBlur: 4, done }),
+  // Nothing at all: a short count down to nought, and then the word.
+  none: (stage, text, { done }) => countTo(stage, 0, { from: 9, duration: 300, maxBlur: 4, done: () => swap(stage, text, { duration: 220, travel: 10, maxBlur: 4, done }) }),
+  // The combat timer: it runs down from a hundred.
+  down: (stage, text, { done }) => countTo(stage, numberOf(text), { from: 100, duration: 500, maxBlur: 6, done }),
+  // It is switched over, from off to on.
+  switch(stage, text, { after, done }) {
+    stage.textContent = 'Off';
+    stage.classList.add('off');
+    after(250, () => swap(stage, text, { duration: 260, travel: 14, maxBlur: 4, done: () => { stage.classList.remove('off'); done(); } }));
+  },
+  // A figure nothing was written for simply slips in.
+  slip: (stage, text, { done }) => swap(stage, text, { duration: 300, travel: 10, maxBlur: 4, done }),
+};
 
 /** A small element builder: el('p', { class: 'x' }, 'text', child). Null and false children are left out. */
 function el(tag, attrs = {}, ...kids) {
@@ -68,11 +94,11 @@ let ART = {};
  * With `model` (a relic id) the cut-out sits alone in a [data-model] box: js/model-viewer.js, when it is there,
  * turns that box into the real thing you can spin, and the picture stays as what you see until it has.
  */
-function lit(src, alt, { pixel = false, eager = false, cls = '', model = null } = {}) {
+function lit(src, alt, { pixel = false, eager = false, cls = '', model = null, halo = true } = {}) {
   const meta = ART[src];
   const box = el('span', { class: `lit ${cls}`.trim(), style: meta ? `--ar: ${(meta.w / meta.h).toFixed(4)}; --mx: ${meta.mx}; --my: ${meta.my}` : null });
   const load = eager ? 'eager' : 'lazy';
-  if (meta?.halo) box.append(el('img', { class: 'halo', src: meta.halo, alt: '', loading: load, decoding: 'async' }));
+  if (halo && meta?.halo) box.append(el('img', { class: 'halo', src: meta.halo, alt: '', loading: load, decoding: 'async' }));
   const cut = el('img', { class: pixel ? 'cut pixel' : 'cut', src, alt, width: meta?.w, height: meta?.h, loading: load, decoding: 'async' });
   box.append(model ? el('span', { class: 'model', 'data-model': model }, cut) : cut);
   return box;
@@ -104,6 +130,9 @@ function linked(text) {
 // On a desk, ?duo=inner (and friends) turns this window into a stand for a phone-sized copy of the page: nothing
 // else starts here. On a phone, or inside that stand, the page is the page.
 const stand = document.documentElement.hasAttribute('data-duo-stage');
+// The join steps have a page of their own now: an old link, or a bookmark, to index.html#join goes there.
+const toJoin = () => { if (location.hash === '#join') location.replace('join.html'); };
+if (!stand) { addEventListener('hashchange', toJoin); toJoin(); }
 if (!stand) mountNav();
 // (The stand has no sky of its own: the same handles, doing nothing.)
 const QUIET = { stop() {}, well() {}, zoom() {}, pulse() {}, shoot: () => 0, meteors: () => [], take: () => null, skip() {}, peek: () => ({ clock: 0, running: false, stars: 0, meteors: 0, well: 0, lens: 0, warp: 0, nebula: 0 }) };
@@ -115,33 +144,30 @@ if (!stand) {
   mountSkyFx({ sky, section: $('.arrival') });
   // The stream of letters behind the name; a device that cannot run it gets the planet, as before.
   mountArrival(mountFrontStream($('.arrival')) ? null : mountPlanet($('.arrival')));
-  mountOrbit($('.opens'), { sky });
-  mountConfig();
-  mountCopy();
+  document.documentElement.style.setProperty('--spring', SPRING);
 
   // ---- the data ----
   const load = (path) => fetch(path).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); });
   try {
     // (The news is an extra: without it the page is whole, and the section steps aside.)
-    const [relics, crystals, bosses, places, commands, server, art, news] = await Promise.all([
-      ...['data/relics.json', 'data/crystals.json', 'data/bosses.json', 'data/places.json', 'data/commands.json', 'data/server.json', 'img/art.json'].map(load),
+    const [relics, crystals, bosses, places, server, art, news] = await Promise.all([
+      ...['data/relics.json', 'data/crystals.json', 'data/bosses.json', 'data/places.json', 'data/server.json', 'img/art.json'].map(load),
       load('data/news.json').catch(() => [])]);
     ART = art;
     THINGS = new Map([...relics.map((r) => [r.name, { ...r, kind: 'relic' }]), ...crystals.map((c) => [c.name, { ...c, kind: 'crystal' }])]);
     drawNews(news);
     drawRelics(relics);
-    drawCrystals(crystals);
+    drawCrystals(crystals, bosses);
     drawBosses(bosses);
     drawPlaces(places);
     drawServer(server);
-    drawFirst(commands);
     drawCounts({
       relics: relics.length, crystals: crystals.length, bosses: bosses.length, places: places.length,
-      hidden: places.filter((p) => p.hidden).length, tiers: new Set(crystals.map((c) => c.tier)).size, steps: $$('.steps > li').length,
+      hidden: places.filter((p) => p.hidden).length, tiers: new Set(crystals.map((c) => c.tier)).size,
     });
     $('main').dataset.ready = '1';
   } catch (error) {
-    // Say so on the page, where the missing parts would have been. The join steps do not need the data and still work.
+    // Say so on the page, where the missing parts would have been.
     $('#new')?.remove();
     for (const hole of $$('[data-reel], [data-crystals], [data-bosses], [data-places], [data-server]')) {
       hole.replaceChildren(el(hole.tagName === 'UL' ? 'li' : 'p', { class: 'failed' }, 'This part did not load. Refresh the page to try again.'));
@@ -150,11 +176,10 @@ if (!stand) {
     $('main').dataset.ready = 'error';
     console.error(error);
   }
-  mountJoin();
   mountStatement();
   mountReveals();
   fold.settle();
-  // The sections grew after the page loaded: if the address asked for one (index.html#join), go to it now.
+  // The sections grew after the page loaded: if the address asked for one (index.html#bosses), go to it now.
   // (index.html#place/<id> is a place's card: see drawPlaces.)
   if (location.hash.length > 1 && !goToPlace()) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
 }
@@ -173,8 +198,11 @@ function commanded(text) {
  * folding phone the open one's detail is a pane beside the list; on a phone it unfolds under its own line.
  * Choose with a tap, a click, the arrow keys, or (with a mouse, beside the list) by moving over one.
  *
- * An item this visitor has not looked at yet is lit. Looking is: choosing it, following its link, or having it open
- * on screen for a moment. That is kept on this device (localStorage), so the next visit lights only what came since.
+ * The moves: the highlight glides from line to line, the old detail fades out as the new one slides in, its pictures
+ * one after another, and on a phone the two details fold and unfold in height while the line you tapped stays put.
+ *
+ * An item this visitor has not looked at yet is marked. Looking is: choosing it, following its link, or having it open
+ * on screen for a moment. That is kept on this device (localStorage), so the next visit marks only what came since.
  *
  * The pictures of the ones that are shut are not asked for until the list is nearly on screen.
  */
@@ -192,29 +220,36 @@ function drawNews(news) {
     const head = el('button', { class: 'signal', type: 'button', id: headId, 'aria-expanded': 'false', 'aria-controls': bodyId },
       el('span', { class: 'dot', 'aria-hidden': 'true' }), el('span', { class: 'how' }, item.kind), el('span', { class: 'name' }, item.title), tag);
     const link = el('a', { class: 'more', href: item.href }, item.link.split(/(\/[a-z]+)/).map((part, i) => (i % 2 ? el('b', { class: 'cmd' }, part) : part)).filter(Boolean));
-    const art = item.art?.length
-      ? el('div', { class: 'signal-art', 'data-n': String(item.art.length) })
-      : el('div', { class: 'signal-art glow', 'aria-hidden': 'true' }, el('i'));   // nothing to picture: its light
+    const art = item.art?.length ? el('div', { class: 'signal-art', 'data-n': String(item.art.length) }) : null;
     const body = el('div', { class: 'signal-body', id: bodyId, role: 'region', 'aria-labelledby': headId },
       art,
       el('p', { class: 'how', 'aria-hidden': 'true' }, item.kind),
       el('p', { class: 'title', 'aria-hidden': 'true' }, item.title),
       el('p', { class: 'text' }, commanded(item.text)),
       link);
-    const li = el('li', { 'data-news': item.id, style: item.light ? `--light: ${item.light}` : null }, el('h3', {}, head), body);
-    return { item, li, head, body, link, tag, art, drawn: false };
+    const li = el('li', { 'data-news': item.id }, el('h3', {}, head), body);
+    return { item, li, head, body, link, tag, art, drawn: false, gone: 0 };
   });
   list.append(...items.map((it) => it.li));
   /** Puts an item's pictures in. `now`: ask for them at once, even while the item is shut. */
   const picture = (it, now = true) => {
-    if (it.drawn) return;
+    if (it.drawn || !it.art) return;
     it.drawn = true;
-    it.art.append(...(it.item.art ?? []).map((src) => el('div', { class: 'art' }, lit(src, '', { pixel: src.includes('/place-') || src.startsWith('art/codex/'), eager: now }))));
+    it.art.append(...it.item.art.map((src, n) => el('div', { class: 'art', style: `--n: ${n}` }, lit(src, '', { pixel: src.includes('/place-') || src.startsWith('art/codex/'), eager: now, halo: false }))));
   };
 
   const two = () => inner() || (!document.documentElement.dataset.duo && innerWidth >= 900);
   let current = Math.max(0, items.findIndex((it) => !seen.has(it.item.id)));
   let onScreen = false, timer = 0;
+
+  /** Where the open line sits in the list: the highlight goes there. */
+  const lineTop = () => items[current].head.parentElement.offsetTop;
+  /** Where the highlight is drawn at this moment, part of the way through a glide or not. */
+  const barTop = () => {
+    const transform = getComputedStyle(list, '::before').transform;
+    return transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).m42 : lineTop();
+  };
+  const place = (y) => list.style.setProperty('--y', `${y.toFixed(1)}px`);
 
   const paint = () => {
     const fresh = items.filter((it) => !seen.has(it.item.id)).length;
@@ -226,19 +261,31 @@ function drawNews(news) {
       it.body.hidden = !on;
       it.tag.hidden = !isNew;
     });
-    // The light that marks the open one slides to it.
-    const head = items[current].head.parentElement;
-    list.style.setProperty('--y', `${head.offsetTop}px`);
-    list.style.setProperty('--h', `${head.offsetHeight}px`);
+    if (!list.classList.contains('tracking')) place(lineTop());
     section.dataset.fresh = String(fresh);
     clear.hidden = fresh === 0;
     const say = fresh === 0 ? `You have seen all ${word(items.length)}.` : fresh === items.length ? `${word(fresh, true)} things are new. Choose one.` : `${word(fresh, true)} you have not looked at yet.`;
     if (count.textContent !== say) count.textContent = say;
   };
-  /** The pane beside the list keeps room for the tallest detail, so choosing never moves the page. */
+  /** A detail that has finished leaving, or must leave at once. */
+  const settle = (it) => {
+    clearTimeout(it.gone);
+    it.body.classList.remove('leaving');
+    it.body.inert = false;
+    for (const a of it.body.getAnimations()) a.cancel();
+  };
+  /**
+   * The lines are all as tall as the tallest (so the highlight only ever moves), and the pane beside the list keeps
+   * room for the tallest detail, so choosing never moves the page.
+   */
   const panes = () => {
+    items.forEach(settle);
     box.dataset.panes = two() ? '2' : '1';
     list.style.minHeight = '';
+    list.style.removeProperty('--row');
+    const row = Math.max(...items.map((it) => it.head.offsetHeight));
+    list.style.setProperty('--row', `${row}px`);
+    list.style.setProperty('--h', `${row}px`);
     if (two()) {
       list.classList.add('measuring');
       const tallest = Math.max(...items.map((it) => it.body.offsetHeight));
@@ -258,22 +305,78 @@ function drawNews(news) {
     const id = items[current].item.id;
     if (onScreen && !seen.has(id)) timer = setTimeout(() => { if (onScreen && items[current].item.id === id) mark([id]); }, 1400);
   };
+
+  // While details fold and unfold, the line under the finger is held where it is and the highlight follows its line
+  // frame by frame. Scrolling by hand lets go at once.
+  let loop = 0, grip = null;
+  const letGo = () => { grip = null; };
+  for (const type of ['touchstart', 'wheel']) addEventListener(type, letGo, { passive: true });
+  const follow = (delta) => {
+    cancelAnimationFrame(loop);
+    list.classList.add('tracking');
+    const t0 = performance.now(), ms = 440;
+    const frame = (now) => {
+      const p = clamp((now - t0) / ms, 0, 1);
+      if (grip) { const by = grip.node.getBoundingClientRect().top - grip.top; if (Math.abs(by) > 0.5) scrollBy({ top: by, behavior: 'instant' }); }
+      place(lineTop() + delta * (1 - spring(p)));
+      if (p < 1) loop = requestAnimationFrame(frame); else { grip = null; list.classList.remove('tracking'); }
+    };
+    frame(t0);
+  };
+
+  /** A phone's detail folding to nothing, or unfolding from it. */
+  const fold = (body, from, to) => {
+    const style = getComputedStyle(body), pad = { paddingTop: style.paddingTop, paddingBottom: style.paddingBottom }, none = { paddingTop: '0px', paddingBottom: '0px' };
+    const at = (h) => ({ height: `${h}px`, overflow: 'hidden', ...(h ? pad : none) });
+    return body.animate([at(from), at(to)], { duration: 400, easing: 'cubic-bezier(.3, .7, .1, 1)', fill: to ? 'none' : 'forwards' });
+  };
+
   const choose = (i, { chosen = false, from = null } = {}) => {
     const to = clamp(i, 0, items.length - 1), moved = to !== current;
-    // On a phone the detail is under its line: when one above closes, the page is held where the finger is.
-    const before = from && !two() ? from.getBoundingClientRect().top : null;
+    if (!moved) { if (chosen) mark([items[to].item.id]); look(); return; }
+    const was = items[current], now = items[to], beside = two();
+    // (Read before anything changes: a choice made in the middle of the last one carries on from where that had got to.)
+    const held = from && !beside ? from.getBoundingClientRect().top : null;
+    const bar = barTop(), wasTall = was.body.offsetHeight;
+    const nowTall = now.body.classList.contains('leaving') ? now.body.offsetHeight : 0;
+    list.style.setProperty('--dir', to > current ? '1' : '-1');
+    items.forEach((it) => { if (it !== was) settle(it); });
+    for (const a of was.body.getAnimations()) a.cancel();
     current = to;
-    picture(items[to]);
-    if (chosen) mark([items[to].item.id]);
-    if (moved || chosen) paint();
-    if (before !== null) { const after = from.getBoundingClientRect().top; if (Math.abs(after - before) > 1) scrollBy({ top: after - before, behavior: 'instant' }); }
-    if (moved && !calm) { const body = items[to].body; body.classList.remove('arriving'); void body.offsetWidth; body.classList.add('arriving'); }
+    picture(now);
+    if (chosen) seen.add(now.item.id), save();
+    now.body.classList.remove('arriving');
+    was.body.classList.remove('arriving');
+    if (calm) {
+      paint();
+      if (held !== null) scrollBy({ top: from.getBoundingClientRect().top - held, behavior: 'instant' });
+      look();
+      return;
+    }
+    // The old one stays in sight while it leaves (it is already hidden to everything but the eye).
+    was.body.classList.add('leaving');
+    was.body.inert = true;
+    was.gone = setTimeout(() => settle(was), beside ? 220 : 420);
+    paint();
+    void now.body.offsetWidth;
+    now.body.classList.add('arriving');
+    if (!beside) {
+      grip = held === null ? null : { node: from, top: held };
+      // (Its line moves as the one above folds: the highlight starts from where it is drawn and lands on the line.)
+      const full = now.body.offsetHeight;
+      fold(was.body, wasTall, 0);
+      fold(now.body, nowTall, full);
+      follow(bar - lineTop());
+    }
     look();
   };
 
+  let intent = 0;
   items.forEach((it, i) => {
-    it.head.addEventListener('click', () => choose(i, { chosen: true, from: it.head }));
-    it.li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && two() && i !== current) choose(i); });
+    it.head.addEventListener('click', () => { clearTimeout(intent); choose(i, { chosen: true, from: it.head }); });
+    // A mouse passing over on its way somewhere else does not open every line it crosses.
+    it.li.addEventListener('pointerenter', (e) => { clearTimeout(intent); if (e.pointerType === 'mouse' && two() && i !== current) intent = setTimeout(() => choose(i), 70); });
+    it.li.addEventListener('pointerleave', () => clearTimeout(intent));
     it.head.addEventListener('keydown', (e) => {
       const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
       if (to === undefined || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -283,15 +386,6 @@ function drawNews(news) {
       choose(next, { chosen: true, from: items[next].head });
     });
     it.link.addEventListener('click', () => mark([it.item.id]));
-    // The detail's own light follows the pointer across it.
-    if (!calm) {
-      let queued = false, x = 50, y = 30;
-      it.body.addEventListener('pointermove', (e) => {
-        const r = it.body.getBoundingClientRect();
-        x = (e.clientX - r.left) / r.width * 100; y = (e.clientY - r.top) / r.height * 100;
-        if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; it.body.style.setProperty('--px', `${x.toFixed(1)}%`); it.body.style.setProperty('--py', `${y.toFixed(1)}%`); }); }
-      });
-    }
   });
   clear.addEventListener('click', () => { mark(items.map((it) => it.item.id)); items[current].head.focus({ preventScroll: true }); });
 
@@ -320,9 +414,9 @@ function drawRelics(relics) {
         el('h3', {}, el('a', { href: codex(relic.id) }, relic.name)),
         el('p', {}, relic.tagline),
         el('p', { class: 'how' }, OBTAIN[relic.obtain.kind])),
-      el('div', { class: 'art', 'data-live': true },
+      el('div', { class: 'art' },
         show.behind && el('img', { class: 'backdrop', src: show.behind, alt: '', loading: 'lazy', decoding: 'async' }),
-        lit(relic.render, relic.name, { cls: 'float', model: relic.id })),
+        lit(relic.render, relic.name, { model: relic.id })),
       el('div', { class: 'note right' },
         el('span', { class: 'how' }, move.how),
         el('h3', {}, move.name),
@@ -445,54 +539,9 @@ function mountReel(showcase, relics) {
   }, '60% 0px');
 }
 
-function drawCrystals(crystals) {
-  const shelf = $('[data-crystals]'), readout = $('[data-crystal-readout]');
-  const buttons = new Map(), tiers = [...new Set(crystals.map((c) => c.tier))], tierButtons = new Map();
-  let chosen = null;
-  const choose = (crystal, { tier = false } = {}) => {
-    chosen = crystal;
-    for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === crystal.id));
-    for (const [name, button] of tierButtons) button.setAttribute('aria-pressed', String(tier && name === crystal.tier));
-    if (tier) shelf.dataset.tier = crystal.tier; else delete shelf.dataset.tier;
-    readout.replaceChildren(
-      el('span', { class: 'tier' }, TIER[crystal.tier]),
-      el('h3', {}, el('a', { href: codex(crystal.id) }, crystal.name)),
-      el('p', {}, crystal.tagline),
-      el('p', { class: 'effect' }, crystal.effect),
-      el('a', { class: 'more', href: codex(crystal.id), 'aria-label': `${crystal.name} in the Codex` }, 'Open it in the Codex'));
-  };
-  shelf.append(...tiers.map((tier) => {
-    const mine = crystals.filter((c) => c.tier === tier);
-    const head = el('button', { class: 'tier', type: 'button', 'data-tier': tier, 'aria-pressed': 'false', 'aria-label': `${TIER[tier]} crystals: ${word(mine.length)}` }, TIER[tier]);
-    head.addEventListener('click', () => choose(mine[0], { tier: true }));
-    tierButtons.set(tier, head);
-    return el('div', { class: 'group', 'data-group': tier },
-      head,
-      el('div', { class: 'row' }, mine.map((crystal) => {
-        const button = el('button', { type: 'button', 'data-crystal': crystal.id, 'aria-pressed': 'false', 'aria-label': `${crystal.name}, ${TIER[crystal.tier]} crystal` }, lit(crystal.art, '', { pixel: true }));
-        button.addEventListener('click', () => choose(crystal));
-        button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') choose(crystal); });
-        button.addEventListener('focus', () => { if (chosen !== crystal) choose(crystal); });
-        buttons.set(crystal.id, button);
-        return button;
-      })));
-  }));
-  // Keep room for the tallest readout, so choosing a crystal never moves the page under your finger.
-  const reserve = () => {
-    const keep = chosen ?? crystals.at(-1), tier = shelf.dataset.tier;
-    readout.style.minHeight = '';
-    let tallest = 0;
-    for (const crystal of crystals) { choose(crystal); tallest = Math.max(tallest, readout.offsetHeight); }
-    readout.style.minHeight = `${tallest}px`;
-    if (keep) choose(keep, { tier: !!tier });   // start on (or go back to) the rarest one: it is the one people ask about
-  };
-  if (crystals.length) {
-    reserve();
-    let wide = innerWidth;
-    addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; reserve(); } });
-    addEventListener('zc:duo', reserve);
-    document.fonts?.ready.then(reserve);
-  }
+/** The crystal shelf, and the crafting table of whichever one is pressed (js/crystal-shelf.js). */
+function drawCrystals(crystals, bosses) {
+  mountCrystalShelf({ shelf: $('[data-crystals]'), station: $('[data-crystal-readout]'), crystals, bosses, tierNames: TIER, word, el, codex });
 }
 
 /**
@@ -512,7 +561,7 @@ function drawBosses(bosses) {
       el('span', { class: 'shapes', 'aria-hidden': 'true' },
         things.map((thing) => thing && el('img', { class: 'pixel', src: thing.art, alt: '', loading: 'lazy', decoding: 'async' })),
         unmade && el('i', { class: 'unmade' })),
-      el('span', { class: 'label' }, 'See what it drops'));
+      el('span', { class: 'btn quiet label' }, 'See what it drops'));
     const loot = el('ul', { class: 'loot' },
       boss.drops.map((drop, n) => {
         const thing = things[n];
@@ -554,8 +603,8 @@ function drawBosses(bosses) {
 }
 
 /**
- * The places. Each is a view that floats on the sky and leans to the pointer; a press sends a ring of light out from
- * it, and a hidden place sits a little in the dark until it is pointed at. Nothing is said that the data does not say.
+ * The places. Each is a view that stands on the sky and leans to the pointer; a press is felt as a small dip, and a
+ * hidden place sits a little in the dark until it is pointed at. Nothing is said that the data does not say.
  * A place with a "map" (the Ski Resort: data/ski.json) has its map for a picture, and the picture opens the whole
  * map (js/ski-map.js). index.html#place/<id> goes to a place's card, and opens its map if it has one.
  */
@@ -563,13 +612,13 @@ function drawPlaces(places) {
   const list = $('[data-places]');
   list.append(...places.map((place, i) => {
     const view = place.map
-      ? el('a', { class: 'art wide map', href: `#place/${place.id}`, 'data-lean': true, 'data-map': 'wait', 'aria-label': `${place.name}: open the trail map` }, el('span', { class: 'open-map', 'aria-hidden': 'true' }, 'Trail map'))
+      ? el('a', { class: 'art wide map', href: `#place/${place.id}`, 'data-lean': true, 'data-map': 'wait', 'aria-label': `${place.name}: open the trail map` }, el('span', { class: 'btn quiet open-map', 'aria-hidden': 'true' }, 'Trail map'))
       : place.art && place.inside
         // A build with a view of its inside: the picture is a link that opens it (js/inside.js).
-        ? el('a', { class: 'art wide inside', href: `#place/${place.id}`, 'data-lean': true, 'data-live': true, 'data-inside': place.id, 'aria-label': `${place.name}: look inside` },
-          lit(place.art, '', { pixel: true }), el('span', { class: 'open-map', 'aria-hidden': 'true' }, 'Look inside'))
+        ? el('a', { class: 'art wide inside', href: `#place/${place.id}`, 'data-lean': true, 'data-inside': place.id, 'aria-label': `${place.name}: look inside` },
+          lit(place.art, '', { pixel: true, halo: false }), el('span', { class: 'btn quiet open-map', 'aria-hidden': 'true' }, 'Look inside'))
         : place.art
-          ? el('div', { class: 'art wide', 'data-lean': true, 'data-live': true }, lit(place.art, `${place.name}, seen from above`, { pixel: true }))
+          ? el('div', { class: 'art wide', 'data-lean': true }, lit(place.art, `${place.name}, seen from above`, { pixel: true, halo: false }))
         : el('div', { class: 'art wide words', 'aria-hidden': 'true', 'data-lean': true }, el('span', {}, place.name));   // no picture: the name, set large, is the picture
     return el('li', { class: place.hidden ? 'place hidden-place' : 'place', 'data-place': place.id, 'data-reveal': true, style: `--i: ${i % 3}; --n: ${i}` },
       view,
@@ -580,7 +629,7 @@ function drawPlaces(places) {
   }));
   for (const view of $$('[data-lean]', list)) {
     if (!calm) mountLean(view);
-    // A press answers with a ring of light, and lights a hidden place for a moment.
+    // A press answers with a small dip, and lights a hidden place for a moment.
     let dim = 0;
     view.addEventListener('pointerdown', () => {
       if (calm) return;
@@ -588,7 +637,7 @@ function drawPlaces(places) {
       clearTimeout(dim);
       dim = setTimeout(() => view.classList.remove('found'), 2600);
     });
-    view.addEventListener('animationend', (e) => { if (e.animationName === 'place-ping') view.classList.remove('ping'); });
+    view.addEventListener('animationend', (e) => { if (e.animationName === 'place-press') view.classList.remove('ping'); });
   }
   // The inside of a build: one layer for all of them, made when one is first asked for. It listens to the address
   // before the trail map does (which is mounted later), so each closes before the other opens.
@@ -646,37 +695,68 @@ function mountLean(view) {
   for (const type of ['pointerleave', 'pointerup', 'pointercancel']) view.addEventListener(type, (e) => { if (type !== 'pointerup' || e.pointerType !== 'mouse') rest(); });
 }
 
+/**
+ * The server in five figures. Each one speeds in its own way when it comes into view. When the whole section has left
+ * the screen they all go back to waiting, so they play again the next time, scrolling down or up. Screen readers get
+ * the figure itself, not the run, and with reduced motion they are simply there.
+ */
 function drawServer(server) {
-  $('[data-server]').append(...server.map((fact, i) => {
+  const list = $('[data-server]');
+  const figures = server.map((fact) => {
+    const kind = ENTRANCE[fact.unit] ?? (/^\d[\d,]*$/.test(fact.figure) ? 'climb' : 'slip');
     const figure = el('b', { class: 'figure' }, fact.figure);
-    const item = el('li', reveal(i), figure, el('span', { class: 'how' }, fact.unit), el('p', {}, fact.text));
-    const to = Number(fact.figure.replace(/,/g, ''));
-    if (!calm && Number.isFinite(to) && to > 1 && /^[\d,]+$/.test(fact.figure)) {
-      // A number counts up to itself the first time it is seen. Screen readers get the number, not the counting.
-      const shown = el('span', { 'aria-hidden': 'true' }, '0');
-      figure.replaceChildren(el('span', { class: 'sr' }, fact.figure), shown);
-      figure.dataset.counting = 'wait';
-      whenSeen(item, () => {
-        const t0 = performance.now(), ms = 1500 + i * 90;
-        figure.dataset.counting = 'up';
-        const step = (now) => {
-          const p = clamp((now - t0) / ms, 0, 1), eased = 1 - (1 - p) ** 4;
-          shown.textContent = Math.round(to * eased).toLocaleString('en-US');
-          if (p < 1) requestAnimationFrame(step); else { figure.textContent = fact.figure; figure.dataset.counting = 'done'; }
-        };
-        requestAnimationFrame(step);
-      });
-    }
-    return item;
-  }));
-}
+    const item = el('li', { 'data-enter': kind, 'data-state': 'done' }, figure, el('span', { class: 'how' }, fact.unit), el('p', {}, fact.text));
+    // (The one place the moving figure is drawn, the same every time: js/speeding.js keeps its blur by the element.)
+    return { fact, kind, figure, item, stage: el('span', { 'aria-hidden': 'true' }), turn: 0, timers: [], moves: [] };
+  });
+  list.append(...figures.map((f) => f.item));
+  if (calm || !('IntersectionObserver' in window)) return;
 
-/** The commands in "your first five minutes" say what the Field guide says about them. */
-function drawFirst(commands) {
-  for (const row of $$('[data-first] [data-cmd]')) {
-    const command = commands.find((c) => c.cmd === row.dataset.cmd);
-    if (command) $('span', row).textContent = command.what;
-  }
+  const rest = (f) => {
+    f.turn += 1;
+    for (const timer of f.timers.splice(0)) clearTimeout(timer);
+    for (const move of f.moves.splice(0)) move.cancel();
+    still(f.stage);
+    f.figure.textContent = f.fact.figure;
+    f.item.dataset.state = 'wait';
+  };
+  const play = (f, wait) => {
+    const turn = ++f.turn;
+    const live = () => f.turn === turn;
+    const after = (ms, then) => f.timers.push(setTimeout(() => { if (live()) then(); }, ms));
+    f.stage.className = 'stage';
+    f.stage.textContent = '';
+    f.figure.replaceChildren(el('span', { class: 'sr' }, f.fact.figure), f.stage);
+    f.item.dataset.state = 'play';
+    after(wait, () => MOVES[f.kind](f.stage, f.fact.figure, {
+      after,
+      done: () => {
+        if (!live()) return;
+        f.figure.textContent = f.fact.figure;
+        f.item.dataset.state = 'done';
+      },
+    }));
+    // The words under the figure follow it in.
+    for (const [n, node] of [...f.item.children].slice(1).entries()) {
+      f.moves.push(node.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: wait + 80 + n * 40, easing: SPRING, fill: 'backwards' }));
+    }
+  };
+
+  figures.forEach(rest);
+  const byItem = new Map(figures.map((f) => [f.item, f]));
+  const arrive = new IntersectionObserver((entries) => {
+    let n = 0;
+    for (const e of entries) {
+      const f = byItem.get(e.target);
+      if (e.isIntersecting && e.intersectionRatio >= 0.3 && f.item.dataset.state === 'wait') play(f, n++ * 80);
+    }
+  }, { threshold: 0.35, rootMargin: '0px 0px -4% 0px' });
+  for (const f of figures) arrive.observe(f.item);
+  new IntersectionObserver((entries) => {
+    if (entries.at(-1).isIntersecting) return;
+    figures.forEach(rest);
+    for (const f of figures) { arrive.unobserve(f.item); arrive.observe(f.item); }   // (so each is looked at afresh on the way back)
+  }).observe(list.closest('section'));
 }
 
 /** Every [data-count="relics"] and friends gets its number as a word; [data-cap] ones start with a capital. */
@@ -688,144 +768,6 @@ function drawCounts(counts) {
 }
 
 // ---- behaviour ----
-
-/** The address, version and Discord link on the page are the ones in js/config.js. */
-function mountConfig() {
-  for (const node of $$('[data-address]')) node.textContent = ADDRESS;
-  for (const node of $$('[data-version]')) node.textContent = VERSION;
-  for (const node of $$('[data-discord]')) node.href = DISCORD;
-}
-
-/**
- * The copy buttons (step one, and the welcome). With the Clipboard API one copies and says so. Without it (a
- * plain-http preview, an old phone), or when the browser refuses, it selects the address and says how to copy it:
- * it never does nothing.
- */
-function mountCopy() {
-  for (const block of $$('.address')) {
-    const button = $('[data-copy]', block), address = $('[data-address]', block);
-    const status = block.nextElementSibling?.matches('[data-copy-status]') ? block.nextElementSibling : null;
-    if (!button || !address || !status) continue;
-    let timer = 0;
-    const say = (text, state) => {
-      status.textContent = text; status.dataset.state = state;
-      button.textContent = state === 'done' ? 'Copied' : 'Copy';
-      clearTimeout(timer);
-      if (state === 'done') timer = setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; delete status.dataset.state; }, 2600);
-    };
-    const select = () => {
-      const range = document.createRange(); range.selectNodeContents(address);
-      const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
-    };
-    button.addEventListener('click', async () => {
-      try {
-        if (!navigator.clipboard?.writeText) throw new Error('no Clipboard API');
-        await navigator.clipboard.writeText(ADDRESS);
-        say('Copied. Paste it into Add Server.', 'done');
-      } catch {
-        select();
-        const touch = matchMedia('(pointer: coarse)').matches, mac = /Mac|iPhone|iPad/.test(navigator.platform ?? '');
-        say(touch ? 'The address is selected. Tap it and choose Copy.' : `The address is selected. Press ${mac ? '⌘C' : 'Ctrl+C'} to copy it.`, 'manual');
-      }
-    });
-    address.addEventListener('click', select);
-  }
-}
-
-/**
- * The join checklist. Each step has a tick that is remembered on this device (localStorage), a line fills as they
- * go, and ticking the last one is the welcome: the stars gather on the address and the page says you are ready.
- * On the open screen of a folding phone the steps are a list on the left and the chosen step's detail on the right.
- */
-function mountJoin() {
-  const list = $('[data-steps]'), steps = $$(':scope > li', list), track = $('[data-progress]'), note = $('[data-progress-note]'), welcome = $('[data-welcome]');
-  if (!list || !steps.length) return;
-  const total = steps.length;
-  let done = new Set();
-  try { done = new Set(JSON.parse(localStorage.getItem(SAVED) ?? '[]')); } catch { /* private mode, or nothing saved: start clean */ }
-  const save = () => { try { localStorage.setItem(SAVED, JSON.stringify([...done])); } catch { /* it still works for this visit */ } };
-  const key = (step) => step.dataset.step;
-  let current = Math.max(0, steps.findIndex((step) => !done.has(key(step))));
-
-  const paint = () => {
-    const n = steps.filter((step) => done.has(key(step))).length;
-    steps.forEach((step, i) => {
-      const on = done.has(key(step)), tick = $('.tick', step);
-      step.classList.toggle('done', on);
-      tick.setAttribute('aria-pressed', String(on));
-      step.classList.toggle('current', i === current);
-    });
-    track.setAttribute('aria-valuenow', String(n)); track.setAttribute('aria-valuemax', String(total));
-    track.style.setProperty('--p', (n / total).toFixed(4));
-    note.textContent = n === 0 ? 'Tick each step off as you go.' : n === total ? `All ${word(total)} done.` : `${word(n, true)} of ${word(total)} done.`;
-    list.closest('section').dataset.done = String(n);
-    return n;
-  };
-  const choose = (i) => { current = clamp(i, 0, total - 1); paint(); panes(); };
-
-  // The open foldable: the step titles become the list you choose from, and room is kept for the tallest detail.
-  const panes = () => {
-    const two = inner();
-    for (const [i, step] of steps.entries()) {
-      const head = $('.head h3', step);
-      if (two) { head.setAttribute('role', 'button'); head.tabIndex = 0; head.setAttribute('aria-expanded', String(i === current)); } else { head.removeAttribute('role'); head.removeAttribute('tabindex'); head.removeAttribute('aria-expanded'); }
-    }
-    list.style.minHeight = '';
-    if (!two) return;
-    list.classList.add('measuring');
-    const tallest = Math.max(...steps.map((step) => $('.body', step).offsetHeight));
-    list.classList.remove('measuring');
-    list.style.minHeight = `${tallest}px`;
-  };
-
-  steps.forEach((step, i) => {
-    const head = $('.head h3', step);
-    head.addEventListener('click', () => { if (inner()) choose(i); });
-    head.addEventListener('keydown', (e) => { if (inner() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(i); } });
-    $('.tick', step).addEventListener('click', () => {
-      const before = done.size;
-      if (done.has(key(step))) done.delete(key(step)); else done.add(key(step));
-      save();
-      // On the two-pane layout the detail follows you: tick one and the next thing to do is shown.
-      if (done.has(key(step))) { const next = steps.findIndex((s, n) => n > i && !done.has(key(s))); current = next >= 0 ? next : i; } else current = i;
-      const n = paint(); panes();
-      if (n === total && before < total) arrive(true); else if (n < total) leave();
-    });
-  });
-
-  let rush = 0;
-  function arrive(fresh) {
-    welcome.hidden = false;
-    list.closest('section').classList.add('ready');
-    if (!fresh || calm) return;
-    welcome.classList.remove('arriving'); void welcome.offsetWidth; welcome.classList.add('arriving');
-    // The stars gather on the address, then let go.
-    requestAnimationFrame(() => {
-      welcome.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      const t0 = performance.now();
-      cancelAnimationFrame(rush);
-      const step = (now) => {
-        const t = (now - t0) / 1000, box = $('[data-address]', welcome).getBoundingClientRect();
-        const pull = t < 0.8 ? 1 - (1 - t / 0.8) ** 3 : Math.max(0, 1 - (t - 0.8) / 1.5) ** 2;
-        sky.well(box.left + box.width / 2, box.top + box.height / 2, Math.min(innerWidth, innerHeight) * 0.42, -0.82 * pull);
-        if (t < 2.3) rush = requestAnimationFrame(step); else sky.well(0, 0, 1, 0);
-      };
-      rush = requestAnimationFrame(step);
-    });
-    $('h3', welcome).focus({ preventScroll: true });
-  }
-  function leave() {
-    welcome.hidden = true; welcome.classList.remove('arriving');
-    list.closest('section').classList.remove('ready');
-  }
-
-  const n = paint(); panes();
-  if (n === total) arrive(false);
-  addEventListener('zc:duo', () => { current = Math.max(0, steps.findIndex((step) => !done.has(key(step)))); paint(); panes(); });
-  let wide = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; panes(); } });
-  document.fonts?.ready.then(panes);
-}
 
 /** Slow gravity: as you scroll away, the planet rises a little, its sun comes up, and the wordmark sinks and dims. Off with reduced motion. */
 function mountArrival(planet) {

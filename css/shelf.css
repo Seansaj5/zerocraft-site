@@ -1,0 +1,104 @@
+/* ZeroCraft: the crafting table, and the front page's crystal shelf.
+   The table (.bench) is drawn by js/craft.js and is the same on both pages: square, rounded slots on one calm dark
+   surface, one arrow, and the slot the thing comes out in. No circles, no coloured frames, no glows. The Codex's panel
+   and small bench size it further in css/craft.css.
+   Under that, the front page's shelf and station (js/crystal-shelf.js, index.html #crystals). */
+
+/* ---- the table ---- */
+.bench { position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, .62fr) minmax(0, 1.24fr); align-items: center; justify-items: center; column-gap: 2.5%; width: 100%; padding: 14px; border-radius: 22px; }
+/* The one surface. (On the Codex it is a part of its own, so that it can fade in under a grid still on its way.) */
+.bench.flat, .bench > .surface { background: #100c1b; box-shadow: inset 0 0 0 1px #ffffff14; }
+.bench > .surface { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.bench > :not(.surface) { position: relative; }
+.bench .grid { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; aspect-ratio: 1; }
+.bench .slot { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--r-s); background: #ffffff0b; color: inherit; -webkit-tap-highlight-color: transparent; transition: background-color .2s; }
+.bench button.slot { cursor: default; }
+.bench .slot.filled { background: #ffffff12; }
+.bench a.slot, .bench button.slot[data-chain] { cursor: pointer; }
+.bench .slot.filled:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+@media (hover: hover) { .bench .slot.filled:is(a, button):hover { background: #ffffff1f; } }
+/* A crystal that is an ingredient leads on to its own table: a little arrow in its corner says so. */
+.bench :is(a, button).slot.crystal::after { content: ""; position: absolute; right: 10%; top: 9%; width: 6px; height: 6px; border: solid var(--soft); border-width: 1.5px 1.5px 0 0; rotate: 45deg; }
+.bench .ing { position: relative; display: block; width: 68%; height: 68%; object-fit: contain; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+.bench .bench-arrow { width: 100%; max-width: 40px; height: auto; fill: none; stroke: var(--dim); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bench .result { position: relative; width: 100%; aspect-ratio: 1; border-radius: var(--r); background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1c; }
+.bench .result-in, .bench .source-in { position: absolute; inset: 0; }
+.bench .lit > .halo { display: none; }
+/* The flat table of the front page: pictures only. */
+.bench.flat .result-in img { position: absolute; inset: 17%; width: 66%; height: 66%; object-fit: contain; }
+.bench .xt-source { display: grid; place-content: center; justify-items: center; gap: 4px; width: 100%; aspect-ratio: 1; padding: 8px; border-radius: var(--r); background: #ffffff0b; text-align: center; font-size: 14px; line-height: 1.3; color: var(--dim); }
+.bench .xt-source b { font-weight: 600; color: var(--ink); }
+.bench .xt-source .xt-boss { display: block; width: min(56%, 104px); aspect-ratio: 1; object-fit: contain; margin-bottom: 4px; }
+.bench .xt-source .xt-command { font-size: 26px; letter-spacing: -.02em; }
+.xt-num { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---- the shelf: a tier at a time ---- */
+#crystals .shelf { max-width: 1100px; margin: clamp(36px, 4vw, 56px) auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px clamp(14px, 2.4vw, 36px); }
+#crystals .group { display: grid; gap: 8px; justify-items: center; align-content: start; }
+#crystals .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; transition: opacity .35s; }
+#crystals .xt-head { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-s); background: none; color: var(--soft); font-size: 15px; font-weight: 600; cursor: pointer; transition: color .2s, background-color .2s; -webkit-tap-highlight-color: transparent; }
+#crystals .xt-head::before, .xt-tier::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--gem, var(--ink)); }
+[data-tier="common"] { --gem: #cfd9e6; }
+[data-tier="rare"] { --gem: #5cc8f5; }
+[data-tier="epic"] { --gem: #b08cff; }
+[data-tier="santa"] { --gem: #ff5468; }
+#crystals .shelf[data-tier] { --gem: initial; }
+#crystals .xt-head[aria-pressed="true"] { color: var(--ink); background: #ffffff12; }
+@media (hover: hover) { #crystals .xt-head:hover { color: var(--ink); background: #ffffff0d; } }
+#crystals .row button { display: grid; place-items: center; width: clamp(62px, 6vw, 76px); aspect-ratio: 1; padding: 0; border: 1px solid #ffffff14; border-radius: var(--r); background: #ffffff0a; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .35s cubic-bezier(.3, 1.2, .45, 1), background-color .2s, border-color .2s; }
+#crystals .row button img { display: block; width: 62%; height: 62%; object-fit: contain; pointer-events: none; transition: transform .35s cubic-bezier(.3, 1.2, .45, 1); }
+#crystals .row button[data-wait] { opacity: 0; }
+@media (hover: hover) {
+  #crystals .row button:hover { transform: translateY(-3px); border-color: #ffffff47; }
+  #crystals .row button:hover img { transform: scale(1.08); }
+}
+#crystals .row button:focus-visible img { transform: scale(1.08); }
+#crystals .row button[aria-pressed="true"] { border-color: #c79bff80; background: linear-gradient(165deg, #9a4dff8f, #5a1fb08a); box-shadow: inset 0 1px 0 #ffffff2e; transform: translateY(-3px); }
+#crystals .row button:active { transform: scale(.94); transition-duration: .12s; }
+/* A tier was chosen: the other tiers step back. */
+#crystals .shelf[data-tier="common"] .group:not([data-group="common"]) .row, #crystals .shelf[data-tier="rare"] .group:not([data-group="rare"]) .row,
+#crystals .shelf[data-tier="epic"] .group:not([data-group="epic"]) .row, #crystals .shelf[data-tier="santa"] .group:not([data-group="santa"]) .row { opacity: .35; }
+
+/* ---- the station: closed to a line of words, opening on to the table of whichever crystal was pressed ---- */
+.xt { max-width: 960px; margin: clamp(22px, 3vw, 32px) auto 0; }
+.xt-hint { color: var(--dim); font-size: 15px; transition: opacity .25s; }
+.xt[data-open="true"] .xt-hint { opacity: 0; }
+.xt-drop { display: grid; grid-template-rows: 0fr; grid-template-columns: minmax(0, 1fr); visibility: hidden; transition: grid-template-rows .45s var(--ease), visibility 0s .45s; }
+.xt[data-open="true"] .xt-drop { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .45s var(--ease), visibility 0s; }
+.xt-clip { min-height: 0; overflow: hidden; }
+.xt-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: center; padding: 2px 0 6px; text-align: left; opacity: 0; transform: translateY(14px) scale(.985); transition: opacity .25s, transform .45s var(--ease); }
+.xt[data-open="true"] .xt-card { opacity: 1; transform: none; transition: opacity .4s .08s, transform .5s var(--ease); }
+@media (min-width: 900px) { .xt-card { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 52px); } }
+.xt-bench { display: grid; justify-self: center; width: 100%; max-width: 480px; }
+.xt-bench > .bench { grid-area: 1 / 1; min-width: 0; }
+.xt-words { min-width: 0; align-self: center; width: 100%; max-width: 480px; justify-self: center; }
+.xt-gauge { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
+.xt-tier { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--dim); }
+.xt-words h3 { font-size: clamp(26px, 3vw, 36px); margin: 6px 0 6px; text-wrap: balance; }
+.xt-words p { text-wrap: pretty; }
+.xt-tagline { color: var(--soft); font-size: 16px; }
+.xt-how { margin-top: 10px; color: var(--dim); font-size: 15px; }
+.xt-needs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.xt-needs li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px 6px 8px; border-radius: var(--r-s); background: #ffffff0f; font-size: 14px; color: var(--soft); white-space: pre; }
+.xt-needs img { width: 22px; height: 22px; object-fit: contain; }
+.xt-needs b { color: var(--ink); text-align: right; }
+.xt-words .effect { margin-top: 12px; font-size: 14px; color: var(--faint); }
+.xt-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.xt-acts .btn { min-height: 46px; padding: 0 20px; font-size: 15px; }
+
+/* ---- an open foldable: the shelf on the left screen, the table on the right ---- */
+html[data-duo="inner"] .crystals > .lede { grid-row: 1; }   /* there is no small label above the heading: they share a row */
+html[data-duo="inner"] #crystals .shelf { grid-column: 1; display: grid; gap: 14px; justify-items: start; margin: 34px 0 0; }
+html[data-duo="inner"] #crystals .group { justify-items: start; }
+html[data-duo="inner"] #crystals .xt-head { padding-left: 0; justify-content: flex-start; }
+html[data-duo="inner"] #crystals .row { justify-content: flex-start; }
+html[data-duo="inner"] #crystals .row button { width: 62px; }
+html[data-duo="inner"] .readout.xt { grid-column: 2; align-self: start; position: sticky; top: 96px; margin: 34px 0 0; max-width: none; text-align: left; }
+html[data-duo="inner"] .xt-card { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+html[data-duo="inner"] .xt .bench { padding: 9px; }
+html[data-duo="inner"] .xt .bench .grid { gap: 4px; }
+html[data-duo="inner"] .xt-words h3 { font-size: 26px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #crystals .row, #crystals .row button, #crystals .row button img, .xt-hint, .xt-drop, .xt-card, .bench .slot { transition: none !important; }
+}

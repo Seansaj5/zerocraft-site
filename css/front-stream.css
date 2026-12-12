@@ -7,8 +7,6 @@
     linear-gradient(180deg, transparent calc(var(--line-y, 50%) - .17em), rgb(139 124 255 / .85) calc(var(--line-y, 50%) - .048em), #fff var(--line-y, 50%), rgb(139 124 255 / .85) calc(var(--line-y, 50%) + .048em), transparent calc(var(--line-y, 50%) + .17em)),
     linear-gradient(#fff 30%, #d9cdf3 78%, #8f7bbd);
 }
-/* No circle round the countdown. */
-.arrival .opens .ring, .arrival .opens .orbit { display: none; }
 /* Into the next part of the page: the stream fades out over a long stretch, and the section under it has no backing of
    its own (the planet's was solid, and left a hard edge across the page). */
 .arrival.has-stream > canvas:first-child { -webkit-mask-image: linear-gradient(#000 52%, #000000b3 68%, #0000004d 84%, #0000); mask-image: linear-gradient(#000 52%, #000000b3 68%, #0000004d 84%, #0000); }

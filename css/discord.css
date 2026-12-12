@@ -1,107 +1,67 @@
 /* ZeroCraft Discord: the page about the Discord. Three parts, top to bottom:
-     top      the words and the way in, and beside them the logo with a light in orbit for every member;
+     top      the words and the way in, and beside them the logo with a small square for every member;
      inside   a window into the server (a picture, or an animation) and a list of what is in there to open;
      steps    what to do when you join, to tick off.
-   The look is the rest of the site's: no boxes, no panels, colour only as light. The two pictures sit in frames
-   with no edge of their own: the picture fades out into the sky at its sides, and a hairline of the brand's light
-   catches two corners of the glass. Nothing here uses a blur filter, a backdrop filter or a blend mode.
+   The look is the rest of the site's: calm, solid surfaces, rounded squares, one accent, and motion that explains
+   something. Nothing here uses a blur filter, a backdrop filter or a blend mode.
    Laid out three ways: one column on a phone (and a closed foldable), two columns on a desktop, and two panes on an
    open foldable, pictures on the left of the hinge and words on the right, with nothing to read or press across it.
    The colours Discord uses for itself are not used here, and nothing here is drawn to look like its app. */
-
 .discord { overflow-x: clip; }
-.discord .eyebrow { font-weight: 500; }
 .discord .display i { font-style: normal; }
 .discord .fine { font-size: 13px; line-height: 1.6; color: var(--faint); }
 
 /* ---- the top ---- */
 .dc-top { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); align-items: center; gap: 34px clamp(30px, 5vw, 96px); max-width: 1320px; min-height: 100svh; margin: 0 auto; padding: calc(var(--nav-h) + 36px) var(--edge-r) 64px var(--edge-l); }
 .dc-top h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: 1.03; margin: 22px 0 26px; }
-/* The word that matters is lit, not slanted. */
-.dc-top h1 i { color: #ffe3f7; text-shadow: 0 0 22px #ff5fd2b3, 0 0 60px #b24bff99; }
+/* The word that matters is coloured, not slanted. */
+.dc-top h1 i { color: var(--accent); }
 .dc-top .lede { max-width: 27em; margin-inline: 0; }
 
-/* Who is there: two numbers and a light that beats. It keeps its room whether or not Discord answers, so nothing jumps. */
-.counts { display: flex; align-items: center; gap: 13px; min-height: 34px; margin-top: 24px; font-size: 16.5px; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; visibility: hidden; opacity: 0; transition: opacity .9s ease, visibility 0s .9s; }
-.counts[data-on] { visibility: visible; opacity: 1; transition: opacity .9s ease; }
-.counts b { font-family: var(--display); font-weight: 600; font-size: 1.36em; letter-spacing: -.02em; color: var(--ink); }
+/* Who is there: two numbers and a small square. It keeps its room whether or not Discord answers, so nothing jumps. */
+.counts { display: flex; align-items: center; gap: 13px; min-height: 34px; margin-top: 24px; font-size: 16.5px; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; visibility: hidden; opacity: 0; transition: opacity .5s ease, visibility 0s .5s; }
+.counts[data-on] { visibility: visible; opacity: 1; transition: opacity .5s ease; }
+.counts b { display: inline-block; font-family: var(--display); font-weight: 600; font-size: 1.36em; letter-spacing: -.02em; color: var(--ink); text-align: right; }
 .counts .sep { font-style: normal; margin: 0 .28em; color: var(--faint); }
-.beat { position: relative; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ffe3f7; box-shadow: 0 0 9px 1px #ff9de6, 0 0 22px 4px #b24bff99; }
-.beat::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid #ff9de6b3; animation: dc-beat 2.8s cubic-bezier(.2, .6, .3, 1) infinite; }
-@keyframes dc-beat { from { transform: scale(1); opacity: .8; } 70%, to { transform: scale(2.7); opacity: 0; } }
+.beat { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
 
 .dc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 22px; }
-/* Join: the one bright thing on the page. While it is pointed at, held or in focus it is something heavy, and the
-   stars lean in to it (js/discord.js sets --pull, 0 to 1, and bends the sky to match). */
-.dc-join { --pull: 0; position: relative; min-height: 56px; padding: 0 36px; font-size: 17px; }
-.dc-join::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--pull); box-shadow: 0 0 0 1px #ffe3f7, 0 0 44px -4px #ff5fd2, 0 0 100px -14px #8000ff; }
+.dc-join { min-height: 56px; padding: 0 36px; font-size: 17px; }
 .invite { display: inline-flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; }
 .invite code { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: -.01em; color: var(--ink); -webkit-user-select: all; user-select: all; cursor: text; overflow-wrap: anywhere; }
 .invite-copy, .text-copy, .frame figcaption button { min-width: 44px; min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--soft); font-size: 15px; text-decoration: underline; text-decoration-color: #ffffff59; text-underline-offset: 5px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { .invite-copy:hover, .text-copy:hover, .frame figcaption button:hover { color: var(--ink); text-decoration-color: currentColor; } }
 .discord .copy-note { margin-top: 6px; color: var(--soft); }
 
-/* ---- the logo, and everyone round it ----
-   A square the rings are measured against (--r is a ring's radius as a share of its width, in hundredths).
-   Every light on a ring is one member, or a few; the bright ones are online now (js/discord.js draws them from the
-   numbers). The rings turn by themselves, slowly, and only while they are on screen; .spin is turned by a drag. */
-.dc-orbit { justify-self: center; width: min(100%, 540px); }
-.system { position: relative; container-type: inline-size; width: 100%; aspect-ratio: 1; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-/* A pool of the brand's light, a long way behind the logo. */
-.system::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, #b24bff3d, #8000ff1f 38%, #8000ff0a 62%, #8000ff00 78%); }
-.spin { position: absolute; inset: 0; will-change: transform; }
-.ring { position: absolute; inset: calc((50 - var(--r)) * 1%); border-radius: 50%; border: 1px solid #ffffff12; animation: dc-turn var(--t, 160s) linear infinite; animation-play-state: paused; }
-.ring.back { animation-direction: reverse; }
-.system.live .ring { animation-play-state: running; }
-@keyframes dc-turn { to { rotate: 360deg; } }
-/* One light. --a is where on the ring it is, --n its place in the order they arrive in. */
-.ring i { position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: #c9c1dc; opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--r) * 1cqw)) scale(var(--k, 1)); transition: opacity .7s ease calc(var(--n, 0) * 9ms), background .6s ease, box-shadow .9s ease, transform .6s var(--ease); }
-.system[data-counted] .ring i { opacity: .62; }
-.system[data-counted] .ring i.on { --k: 1.7; opacity: 1; background: #fff; box-shadow: 0 0 6px 1px #ffe3f7, 0 0 14px 3px #ff5fd299, 0 0 26px 6px #b24bff59; transition-delay: calc(var(--n, 0) * 9ms), calc(.5s + var(--n, 0) * 9ms), calc(.5s + var(--n, 0) * 9ms), calc(.5s + var(--n, 0) * 9ms); }
-/* The ring of light a press sends out, and the rings taking a breath as it passes. */
-.wave { position: absolute; left: 50%; top: 50%; width: 44%; aspect-ratio: 1; margin: -22% 0 0 -22%; border-radius: 30%; border: 1.5px solid #ffe3f7; box-shadow: 0 0 22px #ff5fd2cc, inset 0 0 22px #b24bff80; opacity: 0; pointer-events: none; }
-.system.pinged .wave { animation: dc-wave 1.5s cubic-bezier(.2, .6, .3, 1) both; }
-@keyframes dc-wave { from { transform: scale(.94); opacity: .95; border-radius: 30%; } to { transform: scale(2.5); opacity: 0; border-radius: 50%; } }
-.system.pinged .spin { animation: dc-breathe 1.3s var(--ease) both; }
-@keyframes dc-breathe { 0% { scale: 1; } 34% { scale: 1.045; } 100% { scale: 1; } }
-.legend { min-height: 1.6em; margin-top: 14px; text-align: center; font-size: 14.5px; color: var(--dim); text-wrap: balance; opacity: 0; transition: opacity .9s ease .9s; }
+/* ---- the logo, and everyone in there ----
+   A square for every member, or for every few; the lit ones are online now (js/discord.js draws them from the
+   numbers). Pressing the logo asks again. */
+.dc-who { justify-self: center; width: min(100%, 460px); }
+.system { display: flex; flex-direction: column; align-items: center; gap: 26px; -webkit-tap-highlight-color: transparent; }
+.roster { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px; width: 100%; min-height: 58px; }
+.roster i { width: 10px; height: 10px; border-radius: 3px; background: #ffffff24; }
+.roster i.on { background: var(--accent); }
+.legend { min-height: 1.6em; margin-top: 14px; text-align: center; font-size: 14.5px; color: var(--dim); text-wrap: balance; opacity: 0; transition: opacity .5s ease .4s; }
 .legend[data-on] { opacity: 1; }
 
-/* ---- a frame: a picture with no edge of its own ----
-   The picture fades into the sky at its sides (--fade is how far in), and a hairline of light catches two corners of
-   the glass. Under the pointer or a finger a brighter light runs along that hairline, and a faint sheen follows over
-   the picture (--px and --py are where, --lit whether: js/discord.js). With no picture the frame is still a frame:
-   the hairline, a faint depth, and a line that says what is coming (.empty). */
-.frame { --px: 50%; --py: 0px; --lit: 0; --fade: 9%; position: relative; margin: 0; }
-.frame .pic { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: inherit; transition: opacity .8s ease;
-  -webkit-mask-image: linear-gradient(90deg, #0000, #000 var(--fade), #000 calc(100% - var(--fade)), #0000), linear-gradient(#0000, #000 var(--fade), #000 calc(100% - var(--fade)), #0000);
-  mask-image: linear-gradient(90deg, #0000, #000 var(--fade), #000 calc(100% - var(--fade)), #0000), linear-gradient(#0000, #000 var(--fade), #000 calc(100% - var(--fade)), #0000);
-  -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* ---- a frame: a picture in a rounded square ----
+   With no picture the frame is still a frame: a quiet surface and a line that says what is coming (.empty). */
+.frame { position: relative; margin: 0; }
+.frame .pic { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: inherit; transition: opacity .5s ease; }
 .js .frame:not([data-state="shown"]) .pic { opacity: 0; }
 .frame[data-state="empty"] .pic { display: none; }
-.frame .rim { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from 18deg, #0000 0deg, #b24bff 22deg, #ff9de6 45deg, #b24bff 68deg, #0000 96deg, #0000 198deg, #8000ffcc 226deg, #b24bff80 246deg, #0000 276deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.frame .rim::after { content: ""; position: absolute; inset: 0; opacity: var(--lit); transition: opacity .45s ease; background: radial-gradient(230px circle at var(--px) var(--py), #fff, #ffe3f7 26%, #ff9de600 72%); }
-/* The sheen: over the picture, under the hairline. */
-.frame .lit-on { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--lit); transition: opacity .45s ease; background: radial-gradient(280px circle at var(--px) var(--py), #ffffff17, #fff0 70%); }
-.frame .empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 12%; border-radius: inherit; text-align: center;
-  background: radial-gradient(120% 90% at 30% 0%, #1d133499, #0b061800 70%), radial-gradient(90% 70% at 80% 100%, #2a0f4a59, #0b061800 70%); }
+.frame .empty { position: absolute; inset: 0; display: grid; place-content: center; padding: 12%; border-radius: inherit; background: #0c0817; border: 1px solid #ffffff1f; text-align: center; }
 .frame .empty[hidden] { display: none; }
-.frame .empty b { font-size: 11.5px; font-weight: 500; letter-spacing: .26em; text-indent: .26em; text-transform: uppercase; color: var(--dim); text-wrap: balance; }
-/* A small ring with a moon on it: something is on its way round. */
-.frame .empty i { position: relative; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #ffffff3d; animation: dc-turn 9s linear infinite; }
-.frame .empty i::before { content: ""; position: absolute; left: 50%; top: -3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 1px #ffe3f7, 0 0 18px 4px #b24bff99; }
+.frame .empty b { font-size: 15px; font-weight: 600; color: var(--dim); text-wrap: balance; }
 
-/* The logo: a rounded square in the middle of the rings, shown whole. It leans a little towards the pointer. */
-.frame.logo { --tx: 0; --ty: 0; position: absolute; left: 28%; top: 28%; width: 44%; aspect-ratio: 1; border-radius: 24%; transform: perspective(900px) rotateX(calc(var(--ty) * -7deg)) rotateY(calc(var(--tx) * 7deg)); transition: transform .7s var(--ease); box-shadow: 0 0 70px -22px #b24bffb3; }
-.frame.logo.leaning { transition-duration: .18s; }
+/* The logo: shown whole, in a rounded square. */
+.frame.logo { width: min(64%, 270px); aspect-ratio: 1; border-radius: 24%; transition: transform .4s var(--spring); }
 .frame.logo .pic { object-fit: contain; }
-.frame.logo .empty { gap: 12px; padding: 10%; }
+.frame.logo .empty { padding: 10%; }
 /* Pressing the logo asks who is there. The whole frame is the button; it has no look of its own. */
 .ping { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ping:focus-visible { outline-offset: 6px; }
-.frame.logo:has(.ping:active) { transform: perspective(900px) scale(.975); transition-duration: .15s; }
+.frame.logo:has(.ping:active) { transform: scale(.975); }
 
 /* ---- inside: the window, and what is in there ---- */
 .dc-inside { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 clamp(34px, 5.4vw, 100px); max-width: 1320px; margin: 0 auto; padding: clamp(70px, 9vw, 130px) var(--edge-r) clamp(70px, 9vw, 130px) var(--edge-l); }
@@ -111,56 +71,43 @@
 .dc-inside .lede { margin-inline: 0; }
 /* The window takes the picture's own shape (--ar, its width over its height: js/discord.js reads it off the file).
    A tall one, a phone screenshot, is sized by its height; anything else by the room it has across. */
-.frame.window { --ar: 1.3333; --fade: 7%; }
-.frame.window .pane { position: relative; width: 100%; aspect-ratio: var(--ar); border-radius: clamp(22px, 2.4vw, 32px); cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; box-shadow: 0 0 90px -34px #8000ffcc; }
+.frame.window { --ar: 1.3333; }
+.frame.window .pane { position: relative; width: 100%; aspect-ratio: var(--ar); border-radius: var(--r); overflow: hidden; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.frame.window .pane::after { content: ""; position: absolute; inset: 0; border: 1px solid #ffffff1f; border-radius: inherit; pointer-events: none; }
 .frame.window[data-shape="tall"] .pane { width: min(100%, calc(min(74svh, 660px) * var(--ar))); margin-inline: auto; }
-.frame.window[data-shape="tall"] { --fade: 5%; }
 .frame.window figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px 20px; flex-wrap: wrap; min-height: 44px; margin-top: 8px; padding: 0 6px; font-size: 14.5px; color: var(--dim); }
 .frame.window[data-shape="tall"] figcaption { justify-content: center; }
 .frame figcaption button[hidden] { display: none; }
 
 /* The list: a row to a place. A row opens to say what the place is for, and a short made-up exchange is typed out. */
 .places { margin-top: clamp(22px, 2.6vw, 34px); border-top: 1px solid var(--line); }
-.place { --px: 50%; --py: 0px; --lit: 0; position: relative; border-bottom: 1px solid var(--line); }
-/* Under the pointer or a finger: light along the row's top edge, and a faint sheen. */
-.place::before { content: ""; position: absolute; inset: -1px 0 0; pointer-events: none; opacity: var(--lit); transition: opacity .45s ease;
-  background: radial-gradient(200px 1.5px at var(--px) 0, #ffe3f7, #ff9de600) top / 100% 2px no-repeat, radial-gradient(260px circle at var(--px) var(--py), #ffffff0f, #fff0 70%); }
+.place { position: relative; border-bottom: 1px solid var(--line); }
 .place h3 { font: inherit; }
 .place h3 button { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 66px; padding: 14px 2px; border: 0; background: none; text-align: left; cursor: pointer; font-family: var(--display); font-weight: 600; font-size: clamp(19px, 1.7vw, 23px); line-height: 1.2; letter-spacing: -.02em; color: var(--soft); transition: color .25s; -webkit-tap-highlight-color: transparent; }
 .place[data-open] h3 button, .place h3 button:hover { color: var(--ink); }
 .place h3 button:focus-visible { outline-offset: -2px; }
-/* A place's mark: a small ring. It fills with light when the place is open; a place still to come is a broken ring. */
-.place .mark-ring { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid currentColor; transition: background .3s, box-shadow .5s, border-color .3s; }
-.place[data-open] .mark-ring { background: #ffe3f7; border-color: #ffe3f7; box-shadow: 0 0 10px 1px #ff9de6, 0 0 24px 5px #b24bff99; }
-.place[data-soon] .mark-ring { border-style: dashed; }
+/* A place's mark: a small square. It fills when the place is open; a place still to come is a broken one. */
+.place .mark-box { flex: none; width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid currentColor; transition: background .3s, border-color .3s; }
+.place[data-open] .mark-box { background: var(--accent); border-color: var(--accent); }
+.place[data-soon] .mark-box { border-style: dashed; }
 .place .name { flex: 1; min-width: 0; }
-.place .soon { flex: none; font-family: var(--sans); font-size: 10.5px; font-weight: 500; letter-spacing: .22em; text-indent: .22em; text-transform: uppercase; color: var(--dim); border: 1px solid #ffffff33; border-radius: 999px; padding: 5px 11px; }
+.place .soon { flex: none; font-family: var(--sans); font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--soft); background: #ffffff12; border-radius: var(--r-s); padding: 3px 10px; }
 /* The arrow: down when shut, turned round when open. */
 .place .turn { flex: none; width: 9px; height: 9px; margin: -4px 6px 0 2px; border: solid var(--dim); border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate .45s var(--ease), margin .45s var(--ease); }
 .place[data-open] .turn { rotate: 225deg; margin-top: 5px; }
-.place .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s var(--ease); }
+.place .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
 .place[data-open] .fold { grid-template-rows: 1fr; }
-.place .fold > div { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s .55s; }
+.place .fold > div { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s .35s; }
 .place[data-open] .fold > div { visibility: visible; transition-delay: 0s; }
 .place .told { padding: 0 2px 24px 31px; }
 .place .told > p { max-width: 32em; color: var(--dim); text-wrap: pretty; }
-/* The exchange: your line is a filled pill, the answer an outlined one, the way the site's two buttons are. */
+/* The exchange: your line in the accent's glass, the answer on a quiet surface. */
 .talk { display: grid; gap: 8px; margin-top: 18px; max-width: 25em; }
-.talk .label { justify-self: start; margin-bottom: 2px; font-size: 10.5px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: var(--faint); }
-.talk .said { max-width: 86%; min-height: 42px; padding: 10px 17px; border-radius: 21px; font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.talk .label { justify-self: start; margin-bottom: 2px; font-size: 14px; font-weight: 600; color: var(--dim); }
+.talk .said { max-width: 86%; min-height: 42px; padding: 10px 17px; border-radius: var(--r); font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; }
 .talk .said[hidden] { display: none; }
-.talk .you { justify-self: end; background: var(--ink); color: #0b0714; border-bottom-right-radius: 7px; }
-.talk .them { justify-self: start; border: 1px solid #ffffff47; color: var(--ink); border-bottom-left-radius: 7px; }
-.talk .said.arriving { animation: dc-arrive .5s var(--ease) both; }
-@keyframes dc-arrive { from { opacity: 0; transform: translateY(8px) scale(.97); } }
-/* The line where your words are being typed, and the three dots while the answer is on its way. */
-.talk .caret { display: inline-block; width: 1.5px; height: 1.05em; margin-left: 2px; vertical-align: -.16em; background: currentColor; animation: dc-blink 1s steps(2, jump-none) infinite; }
-@keyframes dc-blink { to { opacity: 0; } }
-.talk .dots { display: inline-flex; gap: 5px; padding: 6px 1px 4px; }
-.talk .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--soft); animation: dc-dot 1.1s ease-in-out infinite; }
-.talk .dots i:nth-child(2) { animation-delay: .16s; }
-.talk .dots i:nth-child(3) { animation-delay: .32s; }
-@keyframes dc-dot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+.talk .you { justify-self: end; background: var(--glass); border: 1px solid var(--glass-line); color: #fff; }
+.talk .them { justify-self: start; background: #ffffff0f; border: 1px solid #ffffff1f; color: var(--ink); }
 .inside-list > .fine { margin-top: 16px; }
 .inside-list > .fine[hidden] { display: none; }
 /* The list could not be had: its part of the page says nothing at all. */
@@ -170,29 +117,27 @@
 .dc-steps { max-width: 924px; margin: 0 auto; padding: clamp(60px, 8vw, 120px) var(--edge-r) clamp(50px, 6vw, 90px) var(--edge-l); }
 .steps-head { text-align: center; }
 .dc-steps h2 { margin-inline: auto; }
-/* The line that fills as the steps are ticked (js/discord.js sets --p, from 0 to 1): light, with a bright head. */
+/* The line that fills as the steps are ticked (js/discord.js sets --p, from 0 to 1). */
 .dc-steps .progress { margin-top: clamp(30px, 4vw, 54px); text-align: left; }
-.dc-steps .track { position: relative; height: 2px; background: var(--line); }
-.dc-steps .track span { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform .9s var(--ease); background: linear-gradient(90deg, #8000ff, #ff5fd2 62%, #ffe3f7); }
-.dc-steps .track::after { content: ""; position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); width: 70px; height: 22px; margin: -11px 0 0 -35px; opacity: min(1, calc(var(--p, 0) * 12)); transition: left .9s var(--ease), opacity .4s;
-  background: radial-gradient(closest-side, #fff, #ffd9f4cc 14%, #ff9de64d 42%, #ff9de600); }
-.dc-steps .tally { margin-top: 14px; font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+.dc-steps .track { position: relative; height: 6px; border-radius: 3px; overflow: hidden; background: #ffffff17; }
+.dc-steps .track span { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform .5s var(--spring); background: var(--accent); }
+.dc-steps .tally { margin-top: 14px; font-size: 15px; color: var(--dim); }
 .todo { margin-top: 22px; }
 .todo > li { display: grid; grid-template-columns: clamp(50px, 9vw, 110px) minmax(0, 1fr); gap: 0 clamp(8px, 2vw, 26px); padding: clamp(26px, 3.2vw, 40px) 0; border-top: 1px solid var(--line); }
 .todo > li:first-child { border-top-color: #0000; }
 .todo > li:last-child { border-bottom: 1px solid var(--line); }
-.todo .n { font-family: var(--display); font-weight: 600; font-size: clamp(40px, 5.4vw, 68px); line-height: .9; letter-spacing: -.04em; color: var(--faint); font-variant-numeric: lining-nums tabular-nums; transition: color .5s, text-shadow .5s; }
+.todo .n { font-family: var(--display); font-weight: 600; font-size: clamp(40px, 5.4vw, 68px); line-height: .9; letter-spacing: -.04em; color: var(--faint); font-variant-numeric: lining-nums tabular-nums; transition: color .5s; }
 .todo .head { display: flex; align-items: flex-start; gap: 12px; }
 .todo h3 { flex: 1; font-family: var(--display); font-weight: 600; font-size: clamp(24px, 2.6vw, 33px); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
-/* The tick: a ring that fills. Its numeral lights up with it. */
-.tick { position: relative; flex: none; width: 44px; height: 44px; margin: -5px -8px 0 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
-.tick::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid #ffffff5c; transition: background .3s, border-color .3s, box-shadow .4s, transform .4s var(--ease); }
+/* The tick: a rounded square that fills. Its numeral colours with it. */
+.tick { position: relative; flex: none; width: 44px; height: 44px; margin: -5px -8px 0 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r-s); -webkit-tap-highlight-color: transparent; }
+.tick::before { content: ""; position: absolute; inset: 8px; border-radius: 8px; border: 1.5px solid #ffffff5c; transition: background .3s, border-color .3s, transform .4s var(--spring); }
 .tick::after { content: ""; position: absolute; left: 16px; top: 16.5px; width: 12px; height: 6.5px; border: solid #0b0714; border-width: 0 0 1.8px 1.8px; rotate: -45deg; opacity: 0; transition: opacity .2s; }
 @media (hover: hover) { .tick:hover::before { border-color: var(--ink); } }
-.tick[aria-pressed="true"]::before { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 16px #ffffff8c; }
+.tick[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
 .tick[aria-pressed="true"]::after { opacity: 1; }
 .tick:active::before { transform: scale(.9); }
-.todo > li.done .n { color: #ffe3f7; text-shadow: 0 0 22px #ff5fd2b3, 0 0 60px #b24bff99; }
+.todo > li.done .n { color: var(--accent); }
 .todo .body { transition: opacity .5s; }
 .todo > li.done .body { opacity: .8; }
 .todo > li.done:hover .body, .todo > li.done:focus-within .body { opacity: 1; }
@@ -206,25 +151,25 @@
 .ready { margin-top: clamp(44px, 6vw, 80px); text-align: center; }
 .ready[hidden] { display: none; }
 .ready .display { font-size: clamp(32px, 4.6vw, 62px); margin: 18px auto 16px; outline: none; }
-.ready p:not(.eyebrow) { max-width: 30em; margin: 0 auto; color: var(--dim); text-wrap: pretty; }
+.ready p { max-width: 30em; margin: 0 auto; color: var(--dim); text-wrap: pretty; }
 .ready .more { margin-top: 12px; min-height: 44px; padding: 11px 0; }
-.ready.arriving > * { animation: dc-rise 1.1s var(--ease) both; }
-.ready.arriving > :nth-child(2) { animation-delay: .14s; }
-.ready.arriving > :nth-child(n + 3) { animation-delay: .4s; }
-@keyframes dc-rise { from { opacity: 0; transform: translateY(22px); } }
 .dc-mark { max-width: 924px; margin: 0 auto; padding: 0 var(--edge-r) clamp(50px, 6vw, 80px) var(--edge-l); text-align: center; }
 
 /* ---- one column: a tablet, a phone, a closed foldable ---- */
 @media (max-width: 899px) {
   .dc-top { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 6px; min-height: 0; padding-top: calc(var(--nav-h) + 6px); padding-bottom: 40px; text-align: center; }
-  .dc-orbit { order: -1; width: min(100%, 372px, 44svh); }
+  .dc-who { order: -1; width: min(100%, 372px); }
+  .system { gap: 16px; }
+  .frame.logo { width: min(52%, 200px, 22svh); }
+  .roster { gap: 4px; min-height: 40px; }
+  .roster i { width: 8px; height: 8px; border-radius: 2px; }
   .dc-top h1 { margin: 14px 0 18px; }
   .dc-top .lede { margin-inline: auto; }
   .counts { justify-content: center; margin-top: 16px; }
   .dc-actions { flex-direction: column; gap: 4px; margin-top: 14px; }
   .invite { justify-content: center; }
   .discord .dc-words .copy-note { margin-top: 0; }
-  .legend { width: calc(100vw - var(--edge-l) - var(--edge-r)); margin: 2px 0 14px 50%; translate: -50% 0; font-size: 13px; }
+  .legend { margin: 8px 0 10px; font-size: 13.5px; }
   .dc-inside { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; max-width: 660px; }
   .dc-inside .frame.window, .inside-head, .inside-list { grid-column: 1; grid-row: auto; }
   .inside-head { text-align: center; }
@@ -233,11 +178,13 @@
   .dc-inside .frame.window { margin-top: 26px; }
   .places { margin-top: 18px; }
   .place .told { padding-left: 29px; }
-  .dc-steps .tally { font-size: 11.5px; }
 }
-/* A short screen in one column (the Duo closed): a smaller system, so that the way in is still on the first screen. */
+/* A short screen in one column (the Duo closed): a smaller logo, so that the way in is still on the first screen. */
 @media (max-width: 899px) and (max-height: 720px) {
-  .dc-orbit { width: min(100%, 372px, max(200px, 33svh)); }
+  .system { gap: 10px; }
+  .frame.logo { width: 120px; }
+  .roster { gap: 3px; min-height: 0; }
+  .roster i { width: 7px; height: 7px; }
   .dc-top h1 { margin: 10px 0 12px; }
   .legend { margin-bottom: 8px; }
   .counts { margin-top: 10px; }
@@ -245,7 +192,6 @@
 }
 @media (max-width: 420px) {
   .dc-top h1 { font-size: 46px; }
-  .dc-orbit { width: min(78vw, 290px, 36svh); }
   .todo > li { grid-template-columns: 44px minmax(0, 1fr); }
 }
 
@@ -255,7 +201,10 @@
 @media (horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px) {
   .dc-top, .dc-inside, .dc-steps { display: grid; grid-template-columns: calc(var(--fold-a) - var(--fold-gap) - var(--fold-edge)) minmax(0, 1fr); column-gap: calc(var(--fold-b) - var(--fold-a) + var(--fold-gap) * 2); max-width: none; padding-left: var(--fold-edge); padding-right: var(--fold-edge); }
   .dc-top { justify-items: stretch; align-items: center; align-content: center; min-height: 100svh; padding-top: calc(var(--nav-h) + 16px); padding-bottom: 40px; text-align: left; }
-  .dc-orbit { order: 0; grid-column: 1; grid-row: 1; width: 100%; }
+  .dc-who { order: 0; grid-column: 1; grid-row: 1; width: 100%; }
+  .frame.logo { width: min(68%, 220px); }
+  .roster i { width: 8px; height: 8px; }
+  .roster { gap: 4px; }
   .dc-words { grid-column: 2; grid-row: 1; }
   .dc-top h1 { font-size: 50px; margin: 14px 0 18px; }
   .dc-top .lede { margin-inline: 0; font-size: 16.5px; }
@@ -268,9 +217,9 @@
   .inside-head, .inside-list { grid-column: 2; text-align: left; }
   .dc-inside .lede { margin: 0; font-size: 16px; text-align: left; }
   .places { margin-top: 22px; }
-  .place .soon { font-size: 9.5px; letter-spacing: .16em; text-indent: .16em; padding: 4px 8px; }
+  .place .soon { padding: 3px 8px; }
   .dc-inside h2, .dc-steps h2 { font-size: 34px; margin: 14px 0 14px; }
-  .legend { width: auto; margin: 8px 0 0; translate: none; }
+  .legend { margin: 14px 0 0; }
   .frame.window figcaption { padding: 0 2px; font-size: 13.5px; }
   .place h3 button { font-size: 18.5px; gap: 12px; }
   .place .told { padding-left: 25px; }
@@ -290,11 +239,10 @@
   .todo .address code { font-size: 24px; }
   .ready { grid-column: 1; grid-row: 2; margin-top: 40px; text-align: left; }
   .ready .display { font-size: 30px; margin: 14px 0 12px; }
-  .ready p:not(.eyebrow) { margin: 0; }
+  .ready p { margin: 0; }
   .dc-mark { box-sizing: border-box; width: calc(var(--fold-a) - var(--fold-gap)); max-width: none; margin: 0; padding-left: var(--fold-edge); padding-right: 0; text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frame.logo, .frame .pic, .counts, .legend, .ring i, .place .fold, .place .fold > div, .place .turn, .dc-steps .track span, .dc-steps .track::after { transition: none !important; }
-  .frame.logo { transform: none; }
+  .frame.logo, .frame .pic, .counts, .legend, .place .fold, .place .fold > div, .place .turn, .dc-steps .track span { transition: none !important; }
 }

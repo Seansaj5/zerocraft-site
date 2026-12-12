@@ -12,6 +12,7 @@
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/codex.css">
+<link rel="stylesheet" href="css/shelf.css">
 <link rel="stylesheet" href="css/craft.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="module" src="js/codex.js" blocking="render"></script>
@@ -22,17 +23,16 @@
 
 <main id="main" class="codex">
   <header class="top">
-    <p class="eyebrow">Codex</p>
     <h1 class="display">Everything worth <i>holding.</i></h1>
     <p class="lede"><span data-count="relics" data-cap>Nine</span> relics, and only one of each in the world. <span data-count="crystals" data-cap>Sixteen</span> crystals, most of them yours to make. <span data-count="bosses" data-cap>Four</span> bosses keeping the best of it. Choose one to see what it does, and turn it over in your hands.</p>
     <p class="plays">
-      <button class="btn quiet roll-go" type="button" data-roll-go><i class="orb" aria-hidden="true"></i>Roll the void</button>
+      <button class="btn roll-go" type="button" data-roll-go>Roll the void</button>
       <button class="btn quiet" type="button" data-compare-go>Compare two</button>
     </p>
   </header>
 
   <div class="filters" data-filters>
-    <div class="set" role="group" aria-label="Show">
+    <div class="set" role="group" aria-label="Show" data-kinds>
       <button type="button" data-kind="all" aria-pressed="true">Everything</button>
       <button type="button" data-kind="relic" aria-pressed="false">Relics</button>
       <button type="button" data-kind="crystal" aria-pressed="false">Crystals</button>
@@ -88,8 +88,7 @@
       <div class="plate">
         <div class="stage">
           <div class="pedestal">
-            <span class="orbit" aria-hidden="true"><i></i></span>
-            <div class="model" data-stage></div>
+            <div class="model" data-stage data-model-ground="off" data-model-spin="off"></div>
           </div>
           <p class="hint" data-hint>Drag to spin it. Pinch to zoom. Tap twice to put it back.</p>
           <p class="stage-tools" data-tools>
@@ -104,7 +103,6 @@
     </div>
   </div>
   <div class="empty" data-empty>
-    <div class="ring" aria-hidden="true"></div>
     <p>Choose a relic, a crystal or a boss.</p>
   </div>
 </aside>
@@ -112,7 +110,6 @@
 <!-- The void choosing: a reel of relics that slows and lands on one. Over the page, or in the right-hand pane of an open foldable. -->
 <div class="roll" data-roll hidden tabindex="-1" role="dialog" aria-label="The void is choosing">
   <div class="roll-well">
-    <span class="roll-ring" aria-hidden="true"><i></i></span>
     <div class="roll-reel" data-roll-reel aria-hidden="true"></div>
   </div>
   <p class="roll-tier tier" data-roll-tier aria-hidden="true"></p>
@@ -125,7 +122,7 @@
 <aside class="compare" id="compare" data-compare hidden tabindex="-1" aria-label="Compare two">
   <div class="cmp-bar">
     <button class="back" type="button" data-compare-close aria-label="Close the comparison, and go back to the Codex"><span aria-hidden="true"></span><b>Codex</b></button>
-    <p class="cmp-title eyebrow" aria-hidden="true">Compare</p>
+    <p class="cmp-title" aria-hidden="true">Compare</p>
     <button class="cmp-swap" type="button" data-compare-swap>Swap sides</button>
   </div>
   <div class="cmp-scroller" data-compare-scroller>

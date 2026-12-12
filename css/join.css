@@ -1,0 +1,178 @@
+/* ZeroCraft How to join. Two parts, top to bottom:
+     steps    a heading, the switch between the two ways, a line that fills, and short steps to tick off;
+     finale   a still title card: the ZeroCraft wordmark.
+   Calm, solid surfaces and one accent. Only transforms and opacity move. One column everywhere but an open foldable,
+   where the heading and the switch stay on the left screen and the steps are on the right. */
+
+.join-page { overflow-x: clip; }
+.join-page .fine { font-size: 14px; line-height: 1.55; color: var(--dim); }
+
+/* ---- the heading and the switch ---- */
+.join-grid { max-width: 760px; margin: 0 auto; padding: calc(var(--nav-h) + clamp(26px, 6svh, 70px)) var(--edge-r) clamp(70px, 9vw, 120px) var(--edge-l); }
+.join-side { text-align: center; }
+.join-side h1 { font-size: clamp(42px, 7vw, 80px); line-height: 1.04; margin-bottom: 18px; }
+.join-side .lede { font-size: clamp(16px, 1.4vw, 19px); }
+
+.switch { --at: 0; position: relative; display: grid; grid-template-columns: 1fr 1fr; max-width: 560px; margin: 28px auto 0; padding: 4px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+/* The thumb that slides under the way you are on. */
+.switch::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border: 1px solid var(--glass-line); border-radius: var(--r-s); background: var(--glass); transform: translateX(calc(var(--at) * 100%)); transition: transform .45s var(--spring); }
+.switch button { position: relative; min-width: 0; min-height: 56px; padding: 8px 10px; border: 0; border-radius: var(--r-s); background: none; color: var(--dim); font-size: 15px; font-weight: 700; line-height: 1.25; text-wrap: balance; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .25s; }
+.switch button[aria-pressed="true"] { color: #fff; }
+.switch button span { display: block; font-weight: 500; }
+@media (hover: hover) { .switch button:hover { color: #fff; } }
+html[data-way="pack"] .switch { --at: 1; }
+
+.about-pack { display: none; max-width: 34em; margin: 16px auto 0; font-size: 15px; color: var(--soft); text-wrap: pretty; }
+html[data-way="pack"] .about-pack { display: block; }
+
+.progress { margin-top: 26px; text-align: left; }
+.track { position: relative; height: 6px; border-radius: 3px; overflow: hidden; background: #ffffff14; }
+.track span { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform .5s var(--spring); background: var(--accent); }
+.tally { margin-top: 10px; font-size: 15px; color: var(--dim); font-variant-numeric: lining-nums tabular-nums; }
+.tally b { display: inline-block; font-size: 1.3em; font-weight: 700; color: var(--ink); }
+.welcome { margin-top: 6px; font-size: 19px; font-weight: 600; color: var(--ink); }
+.welcome:not([hidden]) { animation: join-in .5s var(--spring) both; }
+
+/* ---- the steps ---- */
+.steps { margin-top: 22px; counter-reset: step; }
+.steps > li { counter-increment: step; padding: 18px clamp(16px, 3vw, 26px) 22px; border: 1px solid #ffffff17; border-radius: var(--r); background: #0c0817; scroll-margin-top: 0; }
+.steps > li + li { margin-top: 12px; }
+/* The steps of the way you are not taking. (Without a script both are listed.) */
+html[data-way="plain"] .steps > li[data-way="pack"], html[data-way="pack"] .steps > li[data-way="plain"] { display: none; }
+.steps .head { display: flex; align-items: center; gap: 14px; }
+.steps .head::before { content: counter(step); flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-s); background: #ffffff12; font-weight: 700; font-size: 16px; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; }
+.steps h2 { flex: 1; min-width: 0; font-family: var(--display); font-weight: 600; font-size: clamp(20px, 2.4vw, 25px); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.steps h2 [data-version] { white-space: nowrap; }
+/* The tick: a rounded square that fills. */
+.tick { position: relative; flex: none; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0; border-radius: var(--r-s); background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tick::before { content: ""; position: absolute; inset: 8px; border: 1.5px solid #ffffff66; border-radius: var(--r-s); transition: transform .3s var(--spring); }
+.tick::after { content: ""; position: absolute; left: 16px; top: 16.5px; width: 12px; height: 6.5px; border: solid #100820; border-width: 0 0 2px 2px; rotate: -45deg; opacity: 0; transform: scale(.4); transition: opacity .25s, transform .35s var(--spring); }
+.tick[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
+.tick[aria-pressed="true"]::after { opacity: 1; transform: none; }
+.tick:active::before { transform: scale(.88); }
+@media (hover: hover) { .tick:hover::before { border-color: var(--ink); } }
+
+.steps .body { margin-top: 4px; transition: opacity .3s; }
+.steps > li.done .body { opacity: .8; }
+.steps > li.done:hover .body, .steps > li.done:focus-within .body { opacity: 1; }
+.steps .body > p { margin-top: 12px; max-width: 36em; color: var(--dim); text-wrap: pretty; }
+.steps .body > .note { color: var(--soft); }
+.steps .body > .fine { color: var(--dim); }
+.steps .links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.steps .links .more { min-height: 44px; padding: 10px 0; }
+.steps .body > .copy-note { margin-top: 6px; color: var(--soft); max-width: none; }
+.steps .address { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 14px; }
+.steps .address code { font-family: var(--display); font-weight: 600; font-size: clamp(24px, 4.2vw, 38px); line-height: 1.15; letter-spacing: -.025em; -webkit-user-select: all; user-select: all; cursor: text; overflow-wrap: anywhere; }
+
+/* The opening moment, and the time left (js/countdown.js fills it in). */
+.opens { margin-top: 18px; padding: 14px 16px; border-radius: var(--r-s); background: #ffffff0a; }
+.opens .when { font-size: 14px; color: var(--dim); text-wrap: balance; }
+.opens .left { display: flex; flex-wrap: wrap; gap: .3em .9em; min-height: 1.5em; margin-top: 4px; font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.opens .left b { font-weight: 700; display: inline-block; min-width: 1.15em; text-align: right; }
+.opens .left i { font-style: normal; font-weight: 500; font-size: 14px; color: var(--dim); margin-left: .15em; }
+.opens .left [hidden] { display: none; }
+
+.first { margin-top: 12px; display: grid; gap: 10px; }
+.first li { max-width: 36em; color: var(--dim); text-wrap: pretty; }
+.first b { color: var(--ink); font-weight: 600; }
+
+/* Where the modpack download goes: a Coming soon card until data/modpack.json says the pack is ready. */
+.pack { margin-top: 16px; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: var(--r); background: #ffffff08; max-width: 30em; }
+.pack .soon { display: inline-block; padding: 4px 10px; border-radius: var(--r-s); background: #ffffff12; font-size: 14px; font-weight: 600; color: var(--soft); }
+.pack > p:not(.soon) { margin-top: 10px; }
+.pack .pack-name { font-weight: 600; font-size: 19px; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+.pack .pack-format { font-size: 15px; color: var(--dim); }
+.pack[data-state="ready"] { border-color: var(--glass-line); }
+.pack .pack-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.pack .pack-link { display: block; margin-top: 12px; font-size: 14px; color: var(--dim); overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+
+/* The drawings: windows, bars and lists in outline, with the thing to press filled in. Schematics, not screenshots. */
+.pic { margin-top: 18px; max-width: 400px; }
+.pic svg { display: block; width: 100%; height: auto; }
+.s-win { fill: #ffffff08; stroke: #ffffff33; stroke-width: 1.2; }
+.s-bar { fill: #ffffff10; }
+.s-side { fill: #ffffff0a; }
+.s-menu { fill: #0c0716; stroke: #ffffff33; stroke-width: 1.2; }
+.s-panel { fill: #ffffff08; stroke: #ffffff26; stroke-width: 1; }
+.s-dot, .s-line { fill: #ffffff33; }
+.s-dim { fill: #ffffff1c; }
+.s-btn { fill: #ffffff14; stroke: #ffffff33; stroke-width: 1; }
+.s-tile { fill: #ffffff14; stroke: #ffffff26; stroke-width: 1; }
+.s-code { fill: #ffffff12; stroke: #ffffff4d; stroke-width: 1; }
+.s-sel { fill: #ffffff14; }
+.s-hot { fill: #6f34c4; stroke: #c79bff; stroke-width: 1.5; }
+.s-ico { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.s-txt { fill: var(--ink); font-family: var(--sans); font-size: 12.5px; font-weight: 600; }
+.s-txt.s-sm { font-size: 11px; }
+
+/* The switch has just been pressed: the list comes in again. */
+.steps.arriving > li { animation: join-in .45s var(--spring) both; }
+.steps.arriving > li:nth-child(n + 4) { animation-delay: .05s; }
+.steps.arriving > li:nth-child(n + 6) { animation-delay: .1s; }
+@keyframes join-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* ---- the end: a title card ----
+   The ZeroCraft wordmark, in the logo's serif, on black, over the edge of a planet. Still: nothing on it moves. */
+.finale { position: relative; isolation: isolate; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 100vh; min-height: 100svh; overflow: hidden; text-align: center;
+  padding: var(--nav-h) var(--edge-r) max(26px, calc(env(safe-area-inset-bottom, 0px) + 18px)) var(--edge-l);
+  scroll-margin-top: -84px;   /* a jump to the card lands on its top, not under the page's 84px scroll padding: it is one whole screen */
+  background: linear-gradient(#02010600, var(--void) 220px, var(--void)); }
+.finale .horizon { --d: max(190vw, 1500px); --rim: .74; position: absolute; inset: 0 0 -110px 0; z-index: -1; overflow: hidden; contain: strict; pointer-events: none; }
+.finale .planet { position: absolute; left: 50%; top: calc((100% - 110px) * var(--rim)); width: var(--d); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; border: 2px solid #0000;
+  background:
+    radial-gradient(circle at 50% 0%, #140a26 0%, #07040f 9%, #020106 22%) padding-box,
+    conic-gradient(from -42deg, #0000 0deg, #7a4bc9 24deg, #b98bff 42deg, #7a4bc9 60deg, #0000 84deg) border-box; }
+.stage { display: grid; place-items: center; align-self: center; min-width: 0; padding: clamp(30px, 6svh, 70px) 0; }
+.word { display: flex; justify-content: center; font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 17vw, 200px); line-height: 1; letter-spacing: -.035em; font-variation-settings: "opsz" 96; white-space: nowrap; -webkit-user-select: none; user-select: none; }
+/* (Room round each half, taken back again with the margin: letters are only painted inside their own box, and the f reaches past its.) */
+.word span { display: inline-block; padding: .06em .1em .12em; margin: 0 -.1em; color: transparent; background: linear-gradient(#fff 30%, #d9cdf3 78%, #8f7bbd); -webkit-background-clip: text; background-clip: text; }
+
+.end { display: grid; gap: 8px; justify-items: center; padding-top: 10px; }
+.end-address { font-weight: 600; font-size: 20px; color: var(--ink); -webkit-user-select: all; user-select: all; }
+.end-info { font-size: 15px; color: var(--dim); }
+
+@media (max-width: 420px) {
+  .switch button { font-size: 14px; padding: 8px 6px; }
+  .steps .head { gap: 10px; }
+  .steps .head::before { width: 30px; height: 30px; font-size: 15px; }
+  .steps h2 { font-size: 19px; }
+}
+
+/* ---- an open foldable: the heading and the switch on the left screen, the steps on the right ----
+   The same query as DUO in js/nav.js. */
+@media (horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px) {
+  .join-grid { display: grid; grid-template-columns: calc(var(--fold-a) - var(--fold-gap) - var(--fold-edge)) minmax(0, 1fr); column-gap: calc(var(--fold-b) - var(--fold-a) + var(--fold-gap) * 2); align-items: start; max-width: none; padding: calc(var(--nav-h) + 20px) var(--fold-edge) 70px; }
+  .join-side { position: sticky; top: calc(var(--nav-h) + 12px); text-align: left; }
+  .join-side h1 { font-size: 40px; margin-bottom: 14px; }
+  .join-side .lede { margin-inline: 0; font-size: 15.5px; }
+  .switch { margin-top: 20px; }
+  .switch button { font-size: 14px; padding: 8px 6px; }
+  .about-pack { margin-inline: 0; }
+  .steps { margin-top: 0; }
+  .steps > li { padding: 16px 14px 18px; }
+  .steps .head { gap: 8px; }
+  .steps .head::before { width: 28px; height: 28px; font-size: 14px; }
+  .steps h2 { font-size: 18px; }
+  .steps .address code { font-size: 22px; }
+  /* The title card: the name is split by the hinge (Zero on the left of it, Craft on the right), and so is the end card. */
+  .finale { padding-left: var(--fold-edge); padding-right: var(--fold-edge); }
+  .word, .end { display: grid; grid-template-columns: calc(var(--fold-a) - var(--fold-gap) - var(--fold-edge)) minmax(0, 1fr); column-gap: calc(var(--fold-b) - var(--fold-a) + var(--fold-gap) * 2); }
+  .word { font-size: 104px; width: 100%; }
+  .word span:first-child { justify-self: end; }
+  .word span:last-child { justify-self: start; }
+  .end { justify-items: start; text-align: left; }
+  .end-address { grid-column: 1; grid-row: 1; justify-self: end; }
+  .end-info { grid-column: 2; grid-row: 1; align-self: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch::before, .switch button, .track span, .tick::before, .tick::after, .steps .body { transition: none !important; }
+}
+
+/* ---- the film above the steps: it takes the top of the page, so the steps start closer under it ---- */
+.join-film { max-width: 1100px; margin: 0 auto; padding: calc(var(--nav-h) + clamp(18px, 4svh, 48px)) var(--edge-r) 0 var(--edge-l); }
+.join-film + .join-grid { padding-top: clamp(48px, 7vw, 96px); }
+@media (horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px) {
+  .join-film { max-width: none; padding: calc(var(--nav-h) + 16px) var(--fold-edge) 0; }
+  .join-film + .join-grid { padding-top: 40px; }
+}

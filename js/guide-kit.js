@@ -66,31 +66,6 @@ export function flip(nodes, change, { duration = 460, far = 700 } = {}) {
   }
 }
 
-/**
- * The light that follows a pointer: anything marked [data-glow] inside `scope` is told where the pointer or the
- * finger is on it (--px, --py) and that it is there (--lit), and its stylesheet does the rest. A finger lights a
- * thing while it is down on it; a mouse while it is over it.
- */
-export function mountGlow(scope = document) {
-  let lit = null;
-  const off = () => { lit?.style.setProperty('--lit', '0'); lit = null; };
-  const on = (event) => {
-    const target = event.target instanceof Element ? event.target.closest('[data-glow]') : null;
-    if (target !== lit) off();
-    if (!target) return;
-    const box = target.getBoundingClientRect();
-    target.style.setProperty('--px', `${(event.clientX - box.left).toFixed(1)}px`);
-    target.style.setProperty('--py', `${(event.clientY - box.top).toFixed(1)}px`);
-    target.style.setProperty('--lit', '1');
-    lit = target;
-  };
-  scope.addEventListener('pointermove', on, { passive: true });
-  scope.addEventListener('pointerdown', on, { passive: true });
-  scope.addEventListener('pointerleave', off, { passive: true });
-  scope.addEventListener('pointercancel', off, { passive: true });
-  scope.addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') off(); }, { passive: true });
-}
-
 /** The small note at the foot of the screen: `say('Copied /home', 'Paste it into chat')`. Seen, not read out (the page has a live region for that). */
 export function mountToast() {
   const main = el('b'), more = el('span');

@@ -14,7 +14,7 @@ import { DUO, copyText, mountNav } from './nav.js';
 import { mountReveals } from './reveal.js';
 import { mountSpace } from './space.js';
 import { baseOf, holesOf, makeIndex, nameOf, search } from './guide-find.js';
-import { $, $$, calm, el, flip, glyph, mountGlow, mountToast, root, typedNodes, word } from './guide-kit.js';
+import { $, $$, calm, el, flip, glyph, mountToast, root, typedNodes, word } from './guide-kit.js';
 import { mountChat } from './guide-chat.js';
 import { cardInHash, mountCard } from './guide-card.js';
 import { makeGrammar } from './guide-grammar.js';
@@ -29,8 +29,7 @@ const GROUPS = [
   ['social', 'Other players', 'Messages, mail, and who is online.'],
   ['fun', 'For fun', 'Boards, the arena, and things to do in between.'],
 ];
-// What each pack does, from the plugin's own pack menu. `hand` is how big things are in your hand, `motes` how many
-// particles the picture shows and how big, `still` whether anything in it moves.
+// What each pack does, from the plugin's own pack menu.
 const PACKS = [
   { id: 'full', name: 'Full', line: 'The whole look, with everything moving.', best: 'Best for most computers',
     rows: [['In your hand', 'Full size'], ['Fire and particles', 'All of them, full size'], ['The world', 'Twinkling snow, snowy trees, and water, fire and lights that move']] },
@@ -63,7 +62,6 @@ for (const node of $$('[data-version]')) node.textContent = VERSION;
 const spy = mountIndex();
 mountFold();
 mountNear();
-mountGlow();
 /** The commands' cards, once the commands are drawn. */
 let cards = null;
 
@@ -190,7 +188,7 @@ function drawCommands(commands, goals, practice) {
   const chip = (name) => {
     if (!chipFor.has(name)) {
       const command = byName.get(name);
-      chipFor.set(name, el('li', {}, el('button', { class: 'yours-chip', type: 'button', 'data-open': name, 'data-glow': true, 'aria-label': `${baseOf(command.cmd)}: ${command.title}. How it works` },
+      chipFor.set(name, el('li', {}, el('button', { class: 'yours-chip', type: 'button', 'data-open': name, 'data-press': true, 'aria-label': `${baseOf(command.cmd)}: ${command.title}. How it works` },
         glyph('star'), el('code', {}, baseOf(command.cmd)))));
     }
     return chipFor.get(name);
@@ -220,8 +218,8 @@ function drawCommands(commands, goals, practice) {
     $('[data-starters-h]').textContent = `The ${word(starters.length)} you will use most`;
     $('[data-tiles]').append(...starters.map((command, i) => {
       const base = baseOf(command.cmd);
-      return el('li', {}, el('button', { class: 'tile', type: 'button', 'data-open': nameOf(command.cmd), 'data-glow': true, 'aria-label': `${base}: ${command.title}. How it works` },
-        el('span', { class: 'tile-n' }, String(i + 1).padStart(2, '0')), glyph(command.group, 'glyph tile-glyph'),
+      return el('li', {}, el('button', { class: 'tile', type: 'button', 'data-open': nameOf(command.cmd), 'data-press': true, 'aria-label': `${base}: ${command.title}. How it works` },
+        glyph(command.group, 'glyph tile-glyph'),
         el('code', {}, base), el('span', { class: 'tile-title' }, command.title)));
     }));
   }
@@ -233,7 +231,7 @@ function drawCommands(commands, goals, practice) {
     const name = nameOf(command.cmd), base = baseOf(command.cmd);
     const row = { command, name, base, text: el('code', { class: 'cmd-text' }, typedNodes(command.cmd)), what: el('p', { class: 'cmd-what' }, command.what) };
     row.hit = el('button', { class: 'cmd-hit', type: 'button', 'data-open': name, 'aria-label': `${base}: ${command.title}. How it works` });
-    row.li = el('li', { class: 'cmd-row', 'data-cmd': command.cmd, 'data-glow': true }, row.hit, row.text, row.what,
+    row.li = el('li', { class: 'cmd-row', 'data-cmd': command.cmd, 'data-press': true }, row.hit, row.text, row.what,
       el('button', { class: 'cmd-copy', type: 'button', 'data-copy': name, 'aria-label': `Copy ${base}` }, 'Copy'), el('p', { class: 'cmd-say' }));
     return row;
   }
@@ -404,7 +402,7 @@ function mountWant(goals, byName) {
     el('p', { class: 'want-how' }, withCommands(goal.say, lines)),
     el('ul', { class: 'want-use' }, goal.use.map((name) => {
       const command = byName.get(name);
-      return el('li', {}, el('button', { class: 'use', type: 'button', 'data-open': name, 'data-glow': true, 'aria-label': `${baseOf(command.cmd)}: ${command.title}. How it works` },
+      return el('li', {}, el('button', { class: 'use', type: 'button', 'data-open': name, 'data-press': true, 'aria-label': `${baseOf(command.cmd)}: ${command.title}. How it works` },
         el('code', {}, typedNodes(command.cmd)), el('span', {}, command.title)));
     })))));
   for (const panel of panels) panel.inert = true;
@@ -446,16 +444,10 @@ function mountWant(goals, byName) {
 function drawPacks(art) {
   const holder = $('[data-packs]');
   const meta = art[PACK_ART];
-  // The same motes every time: a small seeded generator.
-  let seed = 11;
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const motes = Array.from({ length: 18 }, (_, i) => el('i', { class: i % 2 ? 'few' : null, style: `--x: ${(4 + rand() * 92).toFixed(1)}%; --y: ${(6 + rand() * 80).toFixed(1)}%; --s: ${(2 + rand() * 3.2).toFixed(1)}px; --t: ${(5 + rand() * 6).toFixed(1)}s; --w: ${(-rand() * 8).toFixed(1)}s` }));
-
   const tabs = PACKS.map((pack, i) => el('button', { type: 'button', role: 'tab', id: `pack-tab-${pack.id}`, 'aria-controls': 'pack-panel', 'aria-selected': 'false', tabindex: i ? '-1' : '0', 'data-pack': pack.id }, pack.name));
   const tablist = el('div', { class: 'pack-tabs', role: 'tablist', 'aria-label': 'Choose a pack to see what it changes' }, tabs);
   const caption = el('span', { class: 'pack-caption' });
   const view = el('div', { class: 'pack-view', 'aria-hidden': 'true', 'data-live': true },
-    el('span', { class: 'pack-motes' }, motes),
     el('span', { class: 'pack-cross' }),
     el('span', { class: 'pack-hand' },
       el('span', { class: 'lit', style: meta ? `--ar: ${(meta.w / meta.h).toFixed(4)}; --mx: ${meta.mx}; --my: ${meta.my}` : null },
