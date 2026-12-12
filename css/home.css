@@ -344,6 +344,8 @@
 .track::after { content: ""; position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); width: 70px; height: 22px; margin: -11px 0 0 -35px; opacity: min(1, calc(var(--p, 0) * 12)); transition: left .9s var(--ease), opacity .4s;
   background: radial-gradient(closest-side, #fff, #ffd9f4cc 14%, #ff9de64d 42%, #ff9de600); }
 .tally { margin-top: 14px; font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+.progress .alt { margin-top: 6px; font-size: 15.5px; color: var(--dim); }
+.progress .alt .more { min-height: 44px; padding: 10px 0; font-size: inherit; }
 .steps { max-width: 860px; margin: 22px auto 0; text-align: left; }
 .steps > li { display: grid; grid-template-columns: clamp(50px, 9vw, 110px) minmax(0, 1fr); gap: 0 clamp(8px, 2vw, 26px); padding: clamp(28px, 3.4vw, 42px) 0; border-top: 1px solid var(--line); }
 .steps > li:first-child { border-top-color: #0000; }
@@ -393,7 +395,8 @@
 .modpack .soon { display: inline-block; font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--soft); border: 1px solid #ffffff3d; border-radius: 999px; padding: 6px 14px; }
 .modpack h3 { font-size: clamp(24px, 2.6vw, 33px); margin: 18px 0 10px; }
 .modpack h3 + p { color: var(--dim); max-width: 36em; }
-.modpack .more { margin-top: 10px; font-size: 15px; }
+.modpack .links { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 10px; }
+.modpack .more { min-height: 44px; padding: 10px 0; font-size: 15px; }
 
 /* ---- narrower windows ---- */
 @media (max-width: 1040px) {

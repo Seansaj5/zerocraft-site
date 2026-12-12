@@ -15,6 +15,7 @@ export const PAGES = [
   { href: 'codex.html', name: 'Codex', about: 'Every relic and crystal, and what each one does.' },
   { href: 'guide.html', name: 'Field guide', about: 'Commands, resource packs, voice chat and the rules.' },
   { href: 'discord.html', name: 'Discord', about: 'Ask to be whitelisted, and talk to everyone.' },
+  { href: 'modpack.html', name: 'Modpack', about: 'Join with the PvP modpack, step by step in Prism Launcher.' },
 ];
 /** An open foldable: two screens side by side with a hinge down the middle. The same query is in css/base.css. */
 export const DUO = '(horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px)';
@@ -230,6 +231,7 @@ export function mountNav() {
         el('li', { class: 'nav-pages' }, link('codex.html', 'Codex')),
         el('li', { class: 'nav-pages' }, link('guide.html', 'Field guide')),
         el('li', { class: 'wide' }, link('discord.html', 'Discord')),
+        el('li', { class: 'nav-pages' }, link('modpack.html', 'Modpack')),
         el('li', {}, el('a', { class: 'join', href: join }, 'Join')),
         el('li', { class: 'nav-menu' }, toggle))));
 
@@ -257,6 +259,7 @@ export function mountNav() {
           el('li', {}, link('codex.html', 'Codex')),
           el('li', {}, link('guide.html', 'Field guide')),
           el('li', {}, link('discord.html', 'Discord')),
+          el('li', {}, link('modpack.html', 'Modpack')),
           el('li', {}, el('a', { href: join }, 'How to join'))))),
     el('div', { class: 'foot-address' }, el('span', { class: 'eyebrow' }, 'Server address'), footCode, footCopy, footNote),
     el('p', { class: 'fine' }, 'A private survival server. Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft.')));
