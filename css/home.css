@@ -699,3 +699,6 @@ html[data-duo-stage] body > :not(.duo-stand) { display: none !important; }
 .arrival.has-stream > canvas:first-child { -webkit-mask-image: linear-gradient(#000 74%, #0000 98%); mask-image: linear-gradient(#000 74%, #0000 98%); }
 html .arrival.has-stream .copy { margin-top: -7svh; }
 .arrival.has-stream .copy::before { content: ""; position: absolute; inset: -10% 8%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, #020106b8, #02010680 55%, #02010600); }
+
+/* The builds sit straight on the sky: no coloured halo behind them (the owner: "these shouldn't glow purple"). */
+.place .halo { display: none; }
