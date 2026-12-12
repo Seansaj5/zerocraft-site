@@ -65,9 +65,9 @@
 /* The canvas js/hero.js lays over the letters. While it is drawing them (.inked) the real ones are not shown. */
 .arrival .ink { position: absolute; left: 0; width: 100%; pointer-events: none; }
 .arrival.inked h1 { opacity: 0; }
-/* Until js/hero.js has decided what to do, the wordmark and the tagline wait; if it never does, they show themselves. */
-.js .arrival:not(.settled):not(.inked) h1, .js .arrival:not(.settled):not(.speak) .said { animation: late .6s 3.2s both; }
-@keyframes late { from { opacity: 0; } }
+/* The wordmark and the tagline fade in as the stream behind them arrives. */
+@media (prefers-reduced-motion: no-preference) { .arrival h1 { animation: late 1.1s .25s var(--ease) both; } .arrival .said { animation: late 1.1s .7s var(--ease) both; } }
+@keyframes late { from { opacity: 0; transform: translateY(14px); } }
 /* The tagline is part of the logo: the one other line set in the serif. A little heavier than the wordmark, so its hairlines hold at this size. */
 .tagline { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(24px, 2.5vw, 36px); color: var(--soft); letter-spacing: .005em; }
 .tagline em { font-style: italic; }

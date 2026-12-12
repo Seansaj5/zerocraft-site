@@ -145,12 +145,13 @@ html.menu-open { overflow: hidden; }
 /* A word made of light. Used twice on the whole site: "deciding" and "one". */
 .lit-word { color: #ffe3f7; text-shadow: 0 0 22px #ff5fd2b3, 0 0 60px #b24bff99; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--ink); color: #0b0714; font-weight: 600; font-size: 16px; letter-spacing: .01em; cursor: pointer; transition: transform .25s var(--ease), background .2s; }
-.btn:active { transform: scale(.98); }
-@media (hover: hover) { .btn:hover { background: #fff; transform: scale(1.03); } .btn:hover:active { transform: scale(.98); } }
-/* The quiet button: an outline, for the second thing you could do. */
-.btn.quiet { background: none; color: var(--ink); border: 1px solid #ffffff3d; }
-@media (hover: hover) { .btn.quiet:hover { background: var(--ink); color: #0b0714; border-color: var(--ink); } }
+/* Buttons: rounded rectangles of soft violet glass (never pills). Tags and chips take --r-s. */
+:root { --r: 14px; --r-s: 9px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 28px; border: 1px solid #c79bff4d; border-radius: var(--r); background: linear-gradient(165deg, #9a4dff8f, #5a1fb08a); box-shadow: inset 0 1px 0 #ffffff2e, inset 0 -10px 20px -14px #14002e; color: #fff; font-weight: 700; font-size: 16px; letter-spacing: 0; cursor: pointer; transition: transform .25s var(--ease), background-color .2s, border-color .2s, filter .2s; }
+.btn:active { transform: scale(.975); }
+@media (hover: hover) { .btn:hover { border-color: #e0c6ff80; filter: brightness(1.14); transform: translateY(-1px); } .btn:hover:active { transform: scale(.975); } }
+/* The quiet button: the same shape in clear glass, for the second thing you could do. */
+.btn.quiet { background: linear-gradient(165deg, #ffffff17, #ffffff0a); border-color: #ffffff2b; color: var(--ink); }
 .more { font-size: 16px; color: var(--ink); display: inline-block; padding: 8px 0; }
 .more::after { content: "\203A"; display: inline-block; margin-left: .35em; color: var(--dim); transition: transform .25s var(--ease); }
 @media (hover: hover) { .more:hover::after { transform: translateX(4px); } }

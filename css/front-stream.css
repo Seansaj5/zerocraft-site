@@ -1,0 +1,11 @@
+/* The line through the name. js/front-stream.js gives --line-y (halfway up a capital), --pulse-x and --pulse (a pulse
+   passing along the line) and --touch-x and --touch (the pointer). The letters are lit where the line crosses them. */
+.arrival.has-stream h1 {
+  background-image:
+    radial-gradient(150px 75% at var(--pulse-x, -999px) var(--line-y, 50%), rgb(255 95 210 / var(--pulse, 0)), rgb(178 75 255 / calc(var(--pulse, 0) * .6)) 45%, transparent 72%),
+    radial-gradient(95px 60% at var(--touch-x, -999px) var(--line-y, 50%), rgb(122 96 255 / var(--touch, 0)), transparent 72%),
+    linear-gradient(180deg, transparent calc(var(--line-y, 50%) - .17em), rgb(139 124 255 / .85) calc(var(--line-y, 50%) - .048em), #fff var(--line-y, 50%), rgb(139 124 255 / .85) calc(var(--line-y, 50%) + .048em), transparent calc(var(--line-y, 50%) + .17em)),
+    linear-gradient(#fff 30%, #d9cdf3 78%, #8f7bbd);
+}
+/* No circle round the countdown. */
+.arrival .opens .ring, .arrival .opens .orbit { display: none; }

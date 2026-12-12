@@ -1062,6 +1062,8 @@ const createStream = (root                , settingsRef                       ) 
     compositeUniforms.uFilm.value = film;
     compositeUniforms.uSeed.value = grain;
     draw(compositeMaterial, null);
+    // (For js/front-stream.js: where the line runs, in CSS pixels, and where the pulses on it are.)
+    settings.onLight?.({ x: originX / pixelRatio, y: height - originY / pixelRatio, length: length / pixelRatio, pulses: uniforms.uBursts.value.map((b) => ({ at: b.x, power: b.y })) });
   };
 
   const fire = (power        ) => {

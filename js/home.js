@@ -19,7 +19,7 @@
 import { ADDRESS, DISCORD, VERSION } from './config.js';
 import { mountCountdown } from './countdown.js';
 import { mountFold } from './fold.js';
-import { mountHero } from './hero.js';
+import { mountFrontStream } from './front-stream.js';
 import { mountInside } from './inside.js';
 import { mountNav } from './nav.js';
 import { mountOrbit } from './orbit.js';
@@ -27,7 +27,6 @@ import { mountPlanet } from './planet.js';
 import { mountReveals, whenSeen } from './reveal.js';
 import { mountSkyFx } from './sky-fx.js';
 import { mountSpace } from './space.js';
-import { mountStream } from './stream.js';
 
 // Which relics get the big treatment, in order, and the one move each is shown with (by name, from the data).
 // A relic that is not in the data is skipped; a move that is not there falls back to the relic's first.
@@ -112,11 +111,10 @@ const sky = stand ? QUIET : mountSpace($('.sky canvas'));
 const fold = mountFold({ sky });
 if (!stand) {
   for (const timer of $$('[data-countdown]')) mountCountdown(timer);
-  // In this order: a press goes to a shooting star first, then the planet, then the wordmark.
+  // In this order: a press goes to a shooting star first, then the planet.
   mountSkyFx({ sky, section: $('.arrival') });
   // The stream of letters behind the name; a device that cannot run it gets the planet, as before.
   mountArrival(mountFrontStream($('.arrival')) ? null : mountPlanet($('.arrival')));
-  mountHero($('.arrival'), { sky });
   mountOrbit($('.opens'), { sky });
   mountConfig();
   mountCopy();
@@ -159,29 +157,6 @@ if (!stand) {
   // The sections grew after the page loaded: if the address asked for one (index.html#join), go to it now.
   // (index.html#place/<id> is a place's card: see drawPlaces.)
   if (location.hash.length > 1 && !goToPlace()) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
-}
-
-/**
- * The front page's backdrop (js/stream.js): streams of letters that run out from behind the name, lit in the brand's
- * violet and pink. It takes the planet's place. The centre of it is kept on the name, wherever the layout puts that; on
- * a tall screen the stream stands upright. index.html?plain leaves it off (the look a device without WebGL2 gets).
- */
-function mountFrontStream(section) {
-  const name = section && $('[data-wordmark]', section);
-  if (!name || new URLSearchParams(location.search).has('plain')) return null;
-  const aim = () => {
-    let top = 0;
-    for (let node = name; node && node !== section; node = node.offsetParent) top += node.offsetTop;
-    const off = 2 * (top + name.offsetHeight / 2) / section.clientHeight - 1;
-    // (Upright, the bright line down the middle would run through every line of text: it and its flare are turned down.)
-    return section.clientWidth / section.clientHeight < 0.85 ? { originX: off, originY: 0, beam: 0.3, flare: 0.45 } : { originX: 0, originY: off, beam: 1, flare: 1 };
-  };
-  section.classList.add('has-stream');   // (first, so the name is measured where it will be)
-  const stream = mountStream(section, { backgroundColor: '#020106', clear: true, ...aim() });
-  if (!stream) { section.classList.remove('has-stream'); return null; }
-  new ResizeObserver(() => stream.set(aim())).observe(name);
-  addEventListener('resize', () => stream.set(aim()), { passive: true });
-  return stream;
 }
 
 // ---- sections ----
