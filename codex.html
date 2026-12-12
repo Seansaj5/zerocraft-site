@@ -16,16 +16,20 @@
 <link rel="stylesheet" href="css/craft.css">
 <link rel="stylesheet" href="css/fx/shader-card.css">
 <link rel="stylesheet" href="css/fx/glyph-lottery.css">
+<link rel="stylesheet" href="css/fx/glass-coins.css">
+<link rel="stylesheet" href="css/fx/smoke-type.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="module" src="js/codex.js" blocking="render"></script>
+<script type="module" src="js/fx/glass-coins.js"></script>
+<script type="module" src="js/fx/smoke-type.js"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"><canvas></canvas></div>
 <div class="grain" aria-hidden="true"></div>
 
 <main id="main" class="codex">
-  <header class="top">
-    <h1 class="display">Everything worth <i>holding.</i></h1>
+  <header class="top" data-fx-coins="float">
+    <h1 class="display" data-fx-smoke>Everything worth <i>holding.</i></h1>
     <p class="lede"><span data-count="relics" data-cap>Nine</span> relics, and only one of each in the world. <span data-count="crystals" data-cap>Sixteen</span> crystals, most of them yours to make. <span data-count="bosses" data-cap>Four</span> bosses keeping the best of it. Choose one to see what it does, and turn it over in your hands.</p>
     <p class="plays">
       <button class="btn roll-go" type="button" data-roll-go>Roll the void</button>

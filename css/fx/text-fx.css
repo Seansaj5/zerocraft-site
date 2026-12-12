@@ -1,0 +1,124 @@
+/* The owner's text effects (js/fx/text-fx.js and the modules it loads). Words stay real text; this only places them. */
+
+/* Staggered words: inline blocks so they can move, still wrapping like words. */
+.fx-word { display: inline-block; will-change: transform, filter, opacity; }
+
+/* Glitch: the coloured copies sit over the heading and never take a click. */
+[data-fx-glitch] { position: relative; }
+[data-fx-glitch] > .fx-glitch { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Words round the Discord logo: behind it, faint, slow. */
+.dc-who .system { position: relative; }
+.fx-orbit { position: absolute; z-index: 0; pointer-events: none; overflow: visible; opacity: 0; transition: opacity 1.4s ease; }
+.fx-orbit.on { opacity: 1; }
+.fx-orbit text { fill: #c9b2ff8c; font: 500 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.dc-who .frame.logo { position: relative; z-index: 1; }
+
+/* Key words marked with a violet stroke that sweeps in from the left. */
+.fx-mark { background: linear-gradient(#8b5cf659, #8b5cf659) no-repeat 0 88% / 0% 38%; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 1s cubic-bezier(.22, 1, .36, 1); color: #f4eeff; }
+.fx-mark.on { background-size: 100% 38%; }
+
+/* The name in specks that closes the front page. */
+.fx-sign { height: clamp(120px, 22vw, 300px); margin: clamp(20px, 4vw, 60px) auto clamp(10px, 3vw, 40px); width: min(100% - 2 * var(--edge, 24px), 1200px); position: relative; }
+.fx-sign > canvas { display: block; width: 100%; height: 100%; }
+
+@media (prefers-reduced-motion: reduce) { .fx-orbit, .fx-mark { transition: none; } }
+
+/* Ghost type under the Join heading: its own line, room kept for the longest ending. */
+.fx-ghost { display: grid; grid-template-columns: minmax(0, max-content); justify-content: var(--ghost-at, start); font-weight: 500; letter-spacing: -.01em; line-height: 1.2; margin: -.2em 0 .7em; color: #f4eeff; cursor: default; }
+.fx-ghost > * { grid-area: 1 / 1; white-space: pre-wrap; }
+.fx-ghost-room { visibility: hidden; }
+.fx-ghost-faint { color: #f4eeff5c; }
+.fx-ghost-caret { display: inline-block; width: max(2px, .06em); height: .95em; vertical-align: -.14em; margin: 0 calc(-1 * max(2px, .06em)) 0 0; border-radius: 1px; background: #8b5cf6; }
+.fx-ghost-caret.blink { animation: fx-caret 1.06s ease-in-out infinite; }
+.fx-ghost.away .fx-ghost-caret { animation-play-state: paused; }
+@keyframes fx-caret { 0%, 46% { opacity: 1; } 54%, 94% { opacity: 0; } 100% { opacity: 1; } }
+.fx-ghost-key { display: inline-block; font: 500 .42em/1 var(--sans); padding: .42em .68em; margin-left: 1.2em; border-radius: .55em; vertical-align: .5em; background: #f4eeff17; color: #f4eeff94; opacity: 0; visibility: hidden; transform: translateY(.25em); transition: opacity .26s cubic-bezier(.2,.8,.2,1), transform .26s cubic-bezier(.2,.8,.2,1), visibility 0s linear .34s; }
+.fx-ghost-key.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.fx-ghost .picked { background: #8b5cf64d; border-radius: .08em; }
+
+/* The places in pictures (js/fx/skewed-carousel.js): cards turn away either side of the front one. */
+.fx-skew { --w: clamp(150px, 19vw, 220px); position: relative; display: flex; flex-direction: column; align-items: center; margin: clamp(26px, 4vw, 52px) 0 clamp(34px, 5vw, 70px); overflow: hidden; outline: none; -webkit-user-select: none; user-select: none; }
+.fx-skew:focus-visible { outline: 2px solid #c9b2ff; outline-offset: 6px; border-radius: 12px; }
+.fx-skew-view { width: var(--w); touch-action: pan-y; }
+.fx-skew-strip { display: flex; width: max-content; transform: translateX(calc(var(--at, 0) * -1 * var(--w))); transition: transform .8s cubic-bezier(.3, 1.25, .5, 1); }
+.fx-skew-slot { perspective: 800px; }
+.fx-skew-card { position: relative; display: block; width: var(--w); aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: #0d0a1a; border: 1px solid #c9b2ff1f; transform: rotateY(calc(var(--off, 0) * -60deg)) scale(.85); transition: transform 1s cubic-bezier(.25, 1.1, .4, 1), filter .6s ease; filter: brightness(.62) saturate(.8); will-change: transform; }
+.fx-skew-card.front { transform: none; filter: none; }
+.fx-skew-card img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; pointer-events: none; }
+.fx-skew-card::after { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(#05030c00, #05030c66 45%, #05030ccc); opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.fx-skew-name { visibility: hidden; position: absolute; z-index: 1; inset: auto 0 0; padding: 0 14px 12px; text-align: left; font: 500 14px/1.3 var(--sans); letter-spacing: -.01em; color: #f4eeff; opacity: 0; filter: blur(2px); transform: translateY(10px); transition: opacity .6s ease, filter .6s ease, transform .6s cubic-bezier(.25, 1.1, .4, 1), visibility 0s linear .6s; pointer-events: none; }
+.fx-skew-card.front::after, .fx-skew-card.front .fx-skew-name { opacity: 1; filter: none; transform: none; }
+.fx-skew-card.front .fx-skew-name { visibility: visible; transition-delay: 0s; }
+.fx-skew-card:focus-visible { outline: 2px solid #c9b2ff; outline-offset: 4px; }
+.fx-skew-bar { display: flex; align-items: center; gap: 16px; margin-top: 30px; color: #e9ddff; }
+.fx-skew-arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; opacity: .45; transition: opacity .2s; }
+.fx-skew-arrow:hover { opacity: 1; }
+.fx-skew-arrow:disabled { opacity: .15; pointer-events: none; }
+.fx-skew-rail { display: flex; align-items: center; gap: 6px; width: clamp(150px, 18vw, 224px); }
+.fx-skew-tick { position: relative; flex: 1; height: 2px; padding: 0; border: 0; border-radius: 0; background: #e9ddff33; cursor: pointer; transition: background .2s; }
+.fx-skew-tick::before { content: ""; position: absolute; inset: -10px 0; }
+.fx-skew-tick[aria-current], .fx-skew-tick.on { background: #c9b2ff; }
+.fx-skew-tick:hover { background: #e9ddff73; }
+.fx-skew-tick[aria-current] { background: #c9b2ff; }
+/* The open folding phone: the strip stays in the left screen, clear of the hinge. */
+html[data-duo="inner"] .fx-skew { --w: 120px; width: min(100%, calc(324px - var(--edge-l, 24px) - 8px)); margin-left: 0; margin-right: auto; }
+@media (prefers-reduced-motion: reduce) { .fx-skew-strip, .fx-skew-card, .fx-skew-name, .fx-skew-card::after { transition: none; } }
+
+/* The Codex's own pointer (js/fx/gyroscope-cursor.js): a violet arrow over a fixed, click-through layer. While it is
+   on, the system pointer is hidden there, except over text fields, which keep theirs. */
+.fx-gyro { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; overflow: hidden; }
+.fx-gyro-body { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; will-change: transform, opacity; filter: drop-shadow(0 1px 2px #0000004d) drop-shadow(0 3px 7px #8b5cf640); }
+.fx-gyro svg { position: absolute; overflow: visible; will-change: transform; }
+.fx-gyro path { fill: #8b5cf6; stroke: #f4eeff; }
+.fx-gyro-tag { position: absolute; left: 0; top: 0; opacity: 0; padding: .36em .62em .4em; border-radius: .55em; font: 600 12px/1 var(--sans); letter-spacing: .01em; white-space: nowrap; transform-origin: 0 0; background: #8b5cf6; color: #f4eeff; box-shadow: 0 0 0 1.5px #f4eeff, 0 3px 8px #00000059; will-change: transform, opacity; }
+.fx-gyro-ring { position: absolute; left: -21px; top: -21px; width: 42px; height: 42px; border: 2px solid #a78bfa; border-radius: 50%; opacity: 0; }
+.fx-gyro-on, .fx-gyro-on * { cursor: none !important; }
+.fx-gyro-on :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable]) { cursor: auto !important; }
+
+/* The update log as a wheel of titles (js/fx/arc-list.js): the picture on a dark plate beside it, above it on a small screen. */
+.fx-arc { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 60px); align-items: stretch; height: 420px; max-width: 1080px; margin: clamp(30px, 4vw, 56px) auto 0; text-align: left; outline: none; -webkit-user-select: none; user-select: none; }
+.fx-arc:focus-visible { outline: 2px solid #c9b2ff; outline-offset: 8px; border-radius: var(--r, 14px); }
+.fx-arc-plate { position: relative; overflow: hidden; border-radius: var(--r, 14px); background: #0d0a1a; box-shadow: 0 0 0 1px #c9b2ff1f inset; cursor: pointer; }
+.fx-arc-pic { position: absolute; inset: 0; background: center / contain no-repeat; image-rendering: pixelated; opacity: 0; transform: scale(1.04); filter: blur(4px); transition: opacity .7s ease, transform .9s cubic-bezier(.2, .8, .2, 1), filter .7s ease; }
+.fx-arc-pic.on { opacity: 1; transform: none; filter: none; }
+.fx-arc-wheel { position: relative; overflow: hidden; touch-action: pan-y; cursor: grab; -webkit-mask-image: linear-gradient(#0000, #000 22%, #000 78%, #0000); mask-image: linear-gradient(#0000, #000 22%, #000 78%, #0000); }
+.fx-arc.dragging .fx-arc-wheel { cursor: grabbing; }
+.fx-arc-item { position: absolute; left: 0; top: 50%; width: calc(100% - 44px); padding: 8px 0; border: 0; background: none; color: #f4eeff; font: inherit; text-align: left; cursor: pointer; transform-origin: 0 50%; will-change: transform, opacity; }
+.fx-arc-title { display: block; font: 600 clamp(17px, 1.7vw, 21px)/1.25 var(--sans); letter-spacing: -.01em; color: #f4eeffa8; transition: color .5s ease; }
+.fx-arc-sub { display: block; margin-top: 3px; font: 400 14px/1.3 var(--sans); color: #e9ddff73; }
+.fx-arc-item.front .fx-arc-title { color: #f4eeff; }
+.fx-arc-item:focus-visible { outline: 2px solid #c9b2ff; outline-offset: 2px; border-radius: 6px; }
+/* Narrow: the picture above, the titles across under it. */
+.fx-arc.across { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 96px; gap: 14px; height: 360px; }
+.fx-arc.across .fx-arc-wheel { -webkit-mask-image: linear-gradient(90deg, #0000, #000 18%, #000 82%, #0000); mask-image: linear-gradient(90deg, #0000, #000 18%, #000 82%, #0000); touch-action: pan-y; }
+.fx-arc.across .fx-arc-item { left: 50%; top: 0; width: var(--item, 240px); text-align: center; transform-origin: 50% 0; }
+/* A folding phone's open screen: the picture in the left pane, the titles in the right one, the hinge between. */
+html[data-duo="inner"] .fx-arc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; max-width: none; width: 100%; margin: 40px 0 0; }
+html[data-duo="inner"] .fx-arc-item { width: calc(100% - 12px); }
+@media (max-width: 420px) { .fx-arc-title { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .fx-arc-pic, .fx-arc-title { transition: none; } .fx-arc-pic { transform: none; filter: none; } }
+
+/* A picture opened by scrolling (js/fx/scroll-mask.js): the stage stays pinned while the opening grows. */
+.fx-mask { --open: 0%; --zoom: 1.1; --words: 0; position: relative; height: calc((1 + var(--run, 1)) * 100vh); height: calc((1 + var(--run, 1)) * 100svh); }
+.fx-mask-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; padding: clamp(14px, 3vw, 40px) var(--edge, 24px); box-sizing: border-box; }
+.fx-mask-stage { position: relative; overflow: hidden; border-radius: var(--r, 14px); background: #0d0a1a; border: 1px solid #c9b2ff1f;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--open) - var(--feather, 16%)), #0000 var(--open)); mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--open) - var(--feather, 16%)), #0000 var(--open)); }
+.fx-mask-pic { position: absolute; inset: 0; background: center / contain no-repeat; image-rendering: pixelated; transform: scale(var(--zoom)); will-change: transform; }
+.fx-mask-shade { position: absolute; inset: 0; background: #05030c8c; pointer-events: none; }
+.fx-mask-words { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 24px; text-align: center; font-size: clamp(38px, 8vw, 104px); color: #f4eeff; opacity: var(--words); transform: translateY(calc((1 - var(--words)) * 20px)); background: radial-gradient(closest-side, #05030ca6, #05030c00); pointer-events: none; }
+/* A tall screen: the stage is only as tall as the picture needs, centred in the pinned view. */
+@media (max-aspect-ratio: 1/1) { .fx-mask-stage { align-self: center; aspect-ratio: 5 / 4; } }
+/* A folding phone's open screen: the words stay in the left pane, off the hinge. */
+html[data-duo="inner"] .fx-mask-words { right: 50%; padding-right: 30px; padding-left: 16px; font-size: 44px; }
+/* Reduced motion: the picture is just shown, not pinned. */
+.fx-mask.still { height: auto; }
+.fx-mask.still .fx-mask-pin { position: static; height: min(70vh, 560px); }
+.fx-mask.still .fx-mask-stage { -webkit-mask-image: none; mask-image: none; }
+.fx-mask.still .fx-mask-pic { transform: none; }
+.fx-mask.still .fx-mask-words { opacity: 1; transform: none; }
+/* How to join on the open folding phone (the page's own query for it, css/join.css): the words over spawn stay on the
+   left screen, clear of the hinge. */
+@media (horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px) {
+  .join-page .fx-mask-words { left: 0; right: auto; width: calc(50vw - 10px - 44px); padding: 0 12px; font-size: 40px; }
+}

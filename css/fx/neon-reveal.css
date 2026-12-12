@@ -1,0 +1,5 @@
+/* Neon reveal (js/fx/neon-reveal.js): a layer behind the section's content, over its own background, that takes no taps.
+   It never changes a box. The tube fades out at the section's sides so no edge shows. */
+[data-fx-neon] { position: relative; isolation: isolate; }
+.fx-neon-stage { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.fx-neon-stage canvas { display: block; width: 100%; height: 100%; }

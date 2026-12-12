@@ -1,0 +1,14 @@
+/* Smoke type (js/fx/smoke-type.js). The heading keeps its own text and its own box; while the picture of it condenses the text is
+   transparent and the canvas lies over it. It takes no taps. */
+[data-fx-smoke] { position: relative; }
+[data-fx-smoke][data-fx-state="wait"], [data-fx-smoke][data-fx-state="play"],
+[data-fx-smoke][data-fx-state="wait"] *, [data-fx-smoke][data-fx-state="play"] * { color: transparent; }
+[data-fx-smoke][data-fx-state="done"], [data-fx-smoke][data-fx-state="done"] * { transition: color .3s ease; }
+.fx-smoke-canvas { position: absolute; display: block; pointer-events: none; z-index: 0; }
+
+/* Until the picture is ready the heading is not shown, so that plain text never flashes before it. If the script never gets
+   there, the heading is shown anyway after two and a half seconds. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-fx-smoke]:not([data-fx-state]) { opacity: 0; animation: fx-smoke-failsafe 1ms 2.5s forwards; }
+}
+@keyframes fx-smoke-failsafe { to { opacity: 1; } }

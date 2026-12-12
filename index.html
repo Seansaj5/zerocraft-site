@@ -19,6 +19,8 @@
 <script type="module" src="js/scratch-date.js"></script>
 <link rel="stylesheet" href="css/ski.css">
 <link rel="stylesheet" href="css/inside.css">
+<link rel="stylesheet" href="css/fx/rising-lines.css">
+<script type="module" src="js/fx/rising-lines.js"></script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -124,7 +126,7 @@
     </div>
   </section>
 
-  <section class="band server" id="server" aria-labelledby="server-h">
+  <section class="band server" id="server" data-fx-rising aria-labelledby="server-h">
     <h2 class="display" id="server-h" data-reveal>How the world works.</h2>
     <ul class="figures" data-server></ul>
     <a class="more" href="guide.html#rules" data-reveal>Read the rules in the Field guide</a>

@@ -19,8 +19,8 @@
 // ingredients are img/items.
 //
 // The panel's showpiece (see "Restraint" in the look rules) is three quiet effects, all in js/fx/ and all off or still for
-// anyone who asked for less motion: a few tiny sparks as each ingredient lands (sparks.js), a slow shader-card glow
-// behind the thing that comes out, in its own colour (shader-card.js, fetched when a panel first opens), and the letters
+// anyone who asked for less motion: a few tiny sparks as each ingredient lands (sparks.js)
+// (the owner had the shader-card glow behind the made thing taken out, 2026-12-12), and the letters
 // of its name rolling once and settling on the real name (glyph-lottery.js). The models in the panel turn slowly and
 // can be dragged, like everywhere else in the Codex.
 import { glyphLottery } from './fx/glyph-lottery.js';
@@ -61,12 +61,6 @@ const glyph = (kind) => svg('0 0 24 24', [[GLYPH[kind] ?? GLYPH.plain]], 'glyph'
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 // The game's own present (art/models/present.json), and its picture, which stands in until the model is drawn.
 const PRESENT_ART = 'art/models/tex/crystal_present.png';
-// The glow behind what comes out: slow and dim, in the thing's own colour. (js/fx/shader-card.js lists every option.)
-const GLOW = { speed: 0.2, intensity: 0.8, bloom: 0.35, blur: 0.3, grain: 0.14, flash: 0, contours: 1.5, fade: 0.7, scale: 3, effectBoost: 0.45, positionY: 0, waveAmount: 0.08, branchIntensity: 0.8, body: 0.3, chroma: 1, opacity: 0.55, hueShift: 0.1, tiltStrength: 3, parallax: 0, hoverRise: 0.6, dpr: 3, minDpr: 2 };
-let shaderModule = null;
-/** js/fx/shader-card.js, fetched the first time a panel wants it (the front page, which shares this file, never does). */
-const loadShader = () => (shaderModule ??= import('./fx/shader-card.js').catch(() => null));
-
 // ---- the table, as both pages draw it ------------------------------------------------------------------------------
 
 const plural = (name) => (/s$/.test(name) ? name : `${name}s`);
@@ -267,32 +261,17 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
     const at = slot.getBoundingClientRect(), box = bench.getBoundingClientRect();
     return { x: at.left - box.left + at.width / 2, y: at.top - box.top + at.height / 2, color: colourOf(slot.querySelector('.ing'), lightOf(now)) };
   }
-  /** The glow behind the made thing, in its light. It rises when the thing lands (`fx.lands`, on the clock of performance.now). */
-  function mountGlow(bench, { still }) {
-    const result = $('.result', bench), token = ++fx.token, color = lightOf(now);
-    if (!result) return;
-    loadShader().then((module) => {
-      if (!module || token !== fx.token || !result.isConnected) return;
-      const card = module.shaderCard(result, { ...GLOW, color, reduced: still, intro: still ? false : 'wait', listen: result });
-      if (!card) return;
-      fx.card = card;
-      if (!still) card.replay({ delay: Math.max(0, fx.lands - performance.now()) });
-    });
-  }
   /** Everything an effect still has to do is done at once (a press, closing, the next panel). The glow is left to its own end. */
   function fxStop() {
     fx.reels?.finish();
     fx.reels = null;
     fx.sparks?.stop();
-    fx.card?.hurry();
   }
   /** And all of it taken away: the bench is going. */
   function fxClear() {
     fxStop();
     fx.sparks?.destroy();
     fx.sparks = null;
-    fx.card?.destroy();
-    fx.card = null;
     fx.token++;
   }
 
@@ -326,7 +305,7 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
   function play(origin, { first }) {
     stop();
     const bench = $('.bench', benchBox);
-    if (calm.matches) { mountGlow(bench, { still: true }); host.dataset.state = 'ready'; return; }
+    if (calm.matches) { host.dataset.state = 'ready'; return; }
     host.dataset.state = 'playing';
     const mine = ++turn, list = [];
     const run = (node, frames, options) => { if (node) list.push(node.animate(frames, { fill: 'backwards', ...options })); };
@@ -352,7 +331,6 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
     // The thing comes out at `show.ready`: the name starts to roll just before, and the glow rises as it lands.
     fx.lands = performance.now() + show.ready;
     fx.reels?.spin({ delay: show.ready - 60 });
-    mountGlow(bench, { still: false });
     Promise.all([...list.map((a) => a.finished), fx.reels?.done]).then(() => { if (turn === mine) host.dataset.state = 'ready'; }, () => {});
   }
   /** Straight to the end: everything lands at once. */

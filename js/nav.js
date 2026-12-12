@@ -215,6 +215,7 @@ function mountMenu(bar, sheet, toggle) {
 /** Adds the skip link, the top bar and the phone menu to the start of the page and the footer to its end. */
 export function mountNav() {
   if (document.querySelector('header.nav')) return;
+  import('./fx/text-fx.js').catch(() => {});
   const here = pageName(location.pathname);
   const current = (href) => (pageName(href) === here ? 'page' : false);
   const link = (href, text, cls) => el('a', { href, class: cls ?? false, 'aria-current': current(href) }, text);

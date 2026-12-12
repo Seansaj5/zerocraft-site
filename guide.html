@@ -20,6 +20,8 @@
 <script type="module" src="js/guide.js" blocking="render"></script>
 <!-- The heading condenses out of vapour once (js/fx/vapor-type.js), and then it is plain type. -->
 <script type="module" src="js/fx/vapor-type.js"></script>
+<link rel="stylesheet" href="css/fx/glitter-warp.css">
+<script type="module" src="js/fx/glitter-warp.js"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"><canvas></canvas></div>
@@ -35,7 +37,7 @@
 </svg>
 
 <main id="main" class="guide">
-  <header class="guide-head">
+  <header class="guide-head" data-fx-warp>
     <h1 class="display" data-fx-vapor>Find your way around.</h1>
     <p class="lede">Say what you want to do and get the command for it. Then the three resource packs, voice chat and the rules. Come back whenever you forget one.</p>
   </header>

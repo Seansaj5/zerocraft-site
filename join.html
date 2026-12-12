@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/join.css">
 <link rel="stylesheet" href="css/join-video.css">
+<link rel="stylesheet" href="css/fx/neon-reveal.css">
 <!-- Before the first frame: scripts are on, and which way in is shown (from the address, or the one chosen last). -->
 <script>(function (d) {
   d.classList.add('js');
@@ -26,6 +27,7 @@
 <!-- blocking="render": the top bar is in the first frame, so it holds still when you arrive from another page. -->
 <script type="module" src="js/join.js" blocking="render"></script>
 <script type="module" src="js/join-video.js"></script>
+<script type="module" src="js/fx/neon-reveal.js"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"><canvas></canvas></div>
@@ -220,7 +222,7 @@
   </div>
 
   <!-- The end: a still title card (css/join.css draws it). The name stays real text in the heading. -->
-  <section class="finale" id="finale" aria-labelledby="finale-h">
+  <section class="finale" id="finale" data-fx-neon aria-labelledby="finale-h">
     <div class="horizon" aria-hidden="true"><div class="planet"></div></div>
     <div class="stage">
       <h2 class="word" id="finale-h"><span>Zero</span><span>Craft</span></h2>
