@@ -3,24 +3,12 @@
 // line, and brighter where a pulse travelling down it, or the pointer, is passing.
 import { mountStream } from './stream.js';
 
-/** How far above the baseline the crossbar of the "t" sits, found in its pixels: the widest row near the top of the
- *  small letters. It is the one flat stroke of the name that runs on past its letters, so the line continues it. */
-const barOf = (font, size) => {
-  const sheet = document.createElement('canvas'), pen = sheet.getContext('2d', { willReadFrequently: true });
-  sheet.width = Math.ceil(size); sheet.height = Math.ceil(size * 1.5);
-  const base = Math.ceil(size * 1.1);
+/** The middle of the small letters, above the baseline: the height every letter of the name has ink at, capitals and
+ *  small letters alike, so the line cuts through all of them (the owner: "even the lower case ones, in the sweet spot"). */
+const middleOf = (font, size) => {
+  const pen = document.createElement('canvas').getContext('2d');
   pen.font = font;
-  const small = pen.measureText('x').actualBoundingBoxAscent || size * 0.45;
-  pen.fillText('t', size * 0.2, base);
-  const from = Math.max(0, Math.floor(base - small * 1.15)), rows = Math.ceil(small * 0.35);
-  const ink = pen.getImageData(0, from, sheet.width, rows).data, widths = [];
-  for (let y = 0; y < rows; y++) {
-    let wide = 0;
-    for (let x = 0; x < sheet.width; x++) if (ink[(y * sheet.width + x) * 4 + 3] > 90) wide++;
-    widths.push(wide);
-  }
-  const most = Math.max(...widths), found = widths.flatMap((wide, y) => (wide >= most * 0.95 ? [y] : []));
-  return most ? base - from - (found[0] + found[found.length - 1] + 1) / 2 : small;
+  return (pen.measureText('x').actualBoundingBoxAscent || size * 0.45) * 0.5;
 };
 
 /** Mounts it in `section`. Returns the stream, or null (the planet's page: ?plain, or a device that cannot draw it). */
@@ -35,11 +23,11 @@ export function mountFrontStream(section) {
   name.firstElementChild?.append(probe);
   let box = { left: 0, width: 0 };
 
-  /** Where the line must run: along the crossbars of the "f" and "t". Also remembers where the name is, for the light on it. */
+  /** Where the line must run: through the middle of the small letters. Also remembers where the name is, for the light on it. */
   const aim = () => {
     const style = getComputedStyle(name), size = parseFloat(style.fontSize), font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     const key = `${font} ${document.fonts?.status}`;
-    if (!bars.has(key)) bars.set(key, barOf(font, size));
+    if (!bars.has(key)) bars.set(key, middleOf(font, size));
     const line = probe.getBoundingClientRect().top - name.getBoundingClientRect().top - bars.get(key);
     let top = 0, left = 0;
     for (let node = name; node && node !== section; node = node.offsetParent) { top += node.offsetTop; left += node.offsetLeft; }

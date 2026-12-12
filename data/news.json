@@ -1,12 +1,28 @@
 [
   {
+    "id": "flow-is-ultimate",
+    "kind": "Relics",
+    "title": "Flow is now Ultimate",
+    "text": "Every relic's big move, the one that used to be its Flow, is now called its Ultimate, or Ult for short. It is the same move under a new name, and the Codex lists it under Ultimate.",
+    "href": "codex.html#krampus-chain",
+    "link": "See one in the Codex",
+    "art": [
+      "img/cut/krampus-chain.png"
+    ],
+    "light": "#8b5cf6"
+  },
+  {
     "id": "boss-crystals",
     "kind": "Crystals",
     "title": "Every boss keeps a Santa crystal",
     "text": "Three new Santa-tier crystals, one for each boss that had none: Krampus already keeps Mrs. Claus's Pocket-Bakery. The Ice Queen's Pocket-Apothecary mixes draughts. The Abominable's Pocket-Snowfort packs things to throw. Emberclaus's Pocket-Forge makes wings and tonics. The first two are a 1% drop for each victor. For now, every victor takes the Pocket-Forge.",
     "href": "codex.html#pocket-apothecary",
     "link": "Open the first of them in the Codex",
-    "art": ["art/codex/pocket_apothecary.png", "art/codex/pocket_snowfort.png", "art/codex/pocket_forge.png"],
+    "art": [
+      "art/codex/pocket_apothecary.png",
+      "art/codex/pocket_snowfort.png",
+      "art/codex/pocket_forge.png"
+    ],
     "light": "#ff5468"
   },
   {
@@ -16,7 +32,9 @@
     "text": "Stormbell is one bell now, with three modes: Skyfall, Faultline and Gale. Crouch twice quickly, or swap hands, to go from one to the next. Each mode has two moves of its own, from Gravity Drop to Speed Blind. The Stormbreaker form and the old moves are gone.",
     "href": "codex.html#stormbell",
     "link": "Open Stormbell in the Codex",
-    "art": ["img/cut/stormbell.png"],
+    "art": [
+      "img/cut/stormbell.png"
+    ],
     "light": "#ff5468"
   },
   {
@@ -26,7 +44,11 @@
     "text": "The relics have new models: the same designs, drawn better. Krampus's Chain keeps the look it has always had. The Codex has the new ones to turn over in your hands.",
     "href": "codex.html#ice-queens-staff",
     "link": "Turn one over in the Codex",
-    "art": ["img/cut/ice-queens-staff.png", "img/cut/timeless-dagger.png", "img/cut/winter-demons-blood.png"]
+    "art": [
+      "img/cut/ice-queens-staff.png",
+      "img/cut/timeless-dagger.png",
+      "img/cut/winter-demons-blood.png"
+    ]
   },
   {
     "id": "emberclaus",
@@ -35,7 +57,9 @@
     "text": "A fourth boss: a great red dragon in a Santa hat, asleep on a nest of gold. He fights from the air and on the ground, in three phases, and marks every big move on the floor before it lands. He drops no relic yet. His is still being made.",
     "href": "codex.html#emberclaus",
     "link": "Meet him in the Codex",
-    "art": ["img/cut/emberclaus.png"],
+    "art": [
+      "img/cut/emberclaus.png"
+    ],
     "light": "#ff6a3c"
   },
   {
@@ -45,7 +69,9 @@
     "text": "A dragon's hall of fire and frost, with eight chests in it and Emberclaus asleep in the middle. Nothing points the way. Find it on foot, and it joins your warp list.",
     "href": "#places",
     "link": "See the places",
-    "art": ["img/cut/place-caldera.png"],
+    "art": [
+      "img/cut/place-caldera.png"
+    ],
     "light": "#ff6a3c"
   },
   {
@@ -55,7 +81,10 @@
     "text": "Stormbell is now Santa tier, the highest there is. The Yeti Hammer is now Mythic.",
     "href": "codex.html#stormbell",
     "link": "Open Stormbell in the Codex",
-    "art": ["img/cut/stormbell.png", "img/cut/yeti-hammer.png"],
+    "art": [
+      "img/cut/stormbell.png",
+      "img/cut/yeti-hammer.png"
+    ],
     "light": "#ff5468"
   },
   {
@@ -65,7 +94,11 @@
     "text": "/bosses shows every boss whose place you have found: ready, resting, or being fought right now. A beaten boss rests 30 minutes. And the chests of a hidden place fill again, for you alone, every six hours.",
     "href": "guide.html#cmd/bosses",
     "link": "/bosses in the Field guide",
-    "art": ["img/cut/krampus.png", "img/cut/ice-queen.png", "img/cut/abominable.png"]
+    "art": [
+      "img/cut/krampus.png",
+      "img/cut/ice-queen.png",
+      "img/cut/abominable.png"
+    ]
   },
   {
     "id": "arena-matches",
@@ -74,6 +107,8 @@
     "text": "1v1, 2v2, or four players in a free-for-all. Leave your pack at the cloakroom, hold a pad in a chamber for three seconds, and the match is sealed: nobody outside can reach in. You fight in the arena's own gear and come out exactly as you went in. Outside a match, nobody in the arena can be hit.",
     "href": "guide.html#cmd/arena",
     "link": "/arena in the Field guide",
-    "art": ["img/cut/place-arena.png"]
+    "art": [
+      "img/cut/place-arena.png"
+    ]
   }
 ]

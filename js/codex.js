@@ -655,7 +655,7 @@ function facts(entry, { tile = false } = {}) {
     keeper && el('a', { class: 'more', href: `#${keeper.id}`, 'data-entry': keeper.id }, `Meet ${keeper.name}`))]);
   if (entry.kind === 'relic') {
     out.push([entry.moves.length === 1 ? 'Move' : 'Moves', el('ul', {}, entry.moves.map((move) => el('li', {}, el('span', { class: 'how' }, move.how), el('b', {}, move.name), el('p', {}, move.what))))]);
-    out.push(['Flow', entry.flow ? el('div', {}, el('b', {}, entry.flow.name), el('p', {}, entry.flow.what)) : null, 'flow']);
+    out.push(['Ultimate', entry.flow ? el('div', {}, el('b', {}, entry.flow.name), el('p', {}, entry.flow.what)) : null, 'flow']);
     out.push([entry.passives?.length === 1 ? 'Passive' : 'Passives', entry.passives?.length ? el('ul', {}, entry.passives.map((p) => el('li', {}, el('b', {}, p.name), el('p', {}, p.what)))) : null]);
   } else {
     // A crystal's ability is written "Name: what it does".
