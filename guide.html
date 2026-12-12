@@ -13,10 +13,13 @@
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/guide.css">
+<link rel="stylesheet" href="css/fx/vapor-type.css">
 <!-- Before the first frame: scripts are on, and whether this is an open foldable (the same query as DUO in js/nav.js). -->
 <script>(function (d) { d.classList.add('js'); if (matchMedia('(horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px)').matches) d.classList.add('duo'); })(document.documentElement);</script>
 <!-- blocking="render": the top bar is in the first frame, so it holds still when you arrive from another page. -->
 <script type="module" src="js/guide.js" blocking="render"></script>
+<!-- The heading condenses out of vapour once (js/fx/vapor-type.js), and then it is plain type. -->
+<script type="module" src="js/fx/vapor-type.js"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"><canvas></canvas></div>
@@ -33,7 +36,7 @@
 
 <main id="main" class="guide">
   <header class="guide-head">
-    <h1 class="display">Find your way around.</h1>
+    <h1 class="display" data-fx-vapor>Find your way around.</h1>
     <p class="lede">Say what you want to do and get the command for it. Then the three resource packs, voice chat and the rules. Come back whenever you forget one.</p>
   </header>
 

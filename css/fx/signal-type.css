@@ -1,0 +1,24 @@
+/* The neon sign type (js/fx/signal-type.js). A letter is three layers: the dark outline of the unlit tube (::before), the
+   glow (::after) and the lit tube (the letter itself). --lit and --glow are how much of each shows; the script sets them
+   while the sign powers on, then lets go and these rules hold them. The tube is the site's white, the glow its violet. */
+[data-fx-signal] { --fx-glow: #9a63f0; --fx-tube: 244 241 250; }
+
+/* Until the sign is built the heading is not shown, so that plain text never flashes before the tube. If the script
+   never gets there, the heading is shown anyway after two and a half seconds (and the sign is then not built: it
+   would be a power-on after the page had been read). */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-fx-signal]:not([data-fx-state]) { opacity: 0; animation: fx-signal-failsafe 1ms 2.5s forwards; }
+}
+@keyframes fx-signal-failsafe { to { opacity: 1; } }
+
+.fx-sg-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.fx-sg-text { -webkit-user-select: text; user-select: text; }
+.fx-sw { display: inline-block; white-space: nowrap; }
+.fx-sg { --lit: 0; --glow: 0; position: relative; display: inline-block; isolation: isolate; color: rgb(var(--fx-tube) / var(--lit)); }
+.fx-sg::before, .fx-sg::after { content: attr(data-ch); position: absolute; left: 0; top: 0; white-space: pre; pointer-events: none; -webkit-user-select: none; user-select: none; }
+/* the unlit tube: only its outline, fading out as the letter lights */
+.fx-sg::before { z-index: -2; -webkit-text-fill-color: #000; color: rgb(var(--fx-tube)); filter: var(--fx-ring, none); opacity: calc(1 - var(--lit)); }
+/* the glow: the letter's own shape, blurred, in violet, behind the lit tube */
+.fx-sg::after { z-index: -1; color: transparent; text-shadow: 0 0 .05em var(--fx-glow), 0 0 .24em var(--fx-glow); opacity: var(--glow); }
+
+[data-fx-signal][data-fx-state="on"] .fx-sg { --lit: 1; --glow: var(--fx-steady, .36); }

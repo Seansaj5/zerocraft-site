@@ -1,0 +1,12 @@
+/* The vapour type (js/fx/vapor-type.js). The heading keeps its own text and its own box; while the picture of it
+   condenses the text is transparent and the canvas lies over it, past its edges, where the haze drifts. */
+[data-fx-vapor] { position: relative; }
+[data-fx-vapor][data-fx-state="wait"], [data-fx-vapor][data-fx-state="play"] { color: transparent; }
+.fx-vapor-stage { position: absolute; display: block; pointer-events: none; }
+
+/* Until the picture is ready the heading is not shown, so that plain text never flashes before it. If the script
+   never gets there, the heading is shown anyway after two and a half seconds (and the picture is then not made). */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-fx-vapor]:not([data-fx-state]) { opacity: 0; animation: fx-vapor-failsafe 1ms 2.5s forwards; }
+}
+@keyframes fx-vapor-failsafe { to { opacity: 1; } }

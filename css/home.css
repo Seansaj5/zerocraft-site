@@ -521,3 +521,27 @@ html .arrival.has-stream .copy { margin-top: -7svh; }
 
 /* The builds sit straight on the sky: no coloured halo behind them (the owner: "these shouldn't glow purple"; js/home.js does not even draw it). */
 .place .halo { display: none; }
+
+/* Switching relics: as a slide slides away its relic sinks back and fades while the next one rises in from depth, and
+   the words fade out before the slide has gone far and in once it is nearly there. Tied to the reel's own scrolling
+   (so a drag or a swipe plays it too, at the finger's speed); with reduced motion, or without scroll timelines, it is the plain slide. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .slide { view-timeline: --relic inline; }
+    .slide > .art { animation: relic-depth linear both; animation-timeline: --relic; animation-range: cover; }
+    .slide > .note { animation: relic-words linear both; animation-timeline: --relic; animation-range: cover; }
+    /* (The slide travels one window width; the relic travels back most of that, so the two meet near the middle.) */
+    @keyframes relic-depth {
+      0% { translate: -72vw 0; scale: .5; opacity: 0; }
+      30% { opacity: .2; }
+      50% { translate: 0 0; scale: 1; opacity: 1; }
+      70% { opacity: .2; }
+      100% { translate: 72vw 0; scale: .5; opacity: 0; }
+    }
+    @keyframes relic-words {
+      0%, 30% { opacity: 0; }
+      50% { opacity: 1; }
+      70%, 100% { opacity: 0; }
+    }
+  }
+}

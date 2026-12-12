@@ -1,17 +1,5 @@
 [
   {
-    "id": "flow-is-ultimate",
-    "kind": "Relics",
-    "title": "Flow is now Ultimate",
-    "text": "Every relic's big move, the one that used to be its Flow, is now called its Ultimate, or Ult for short. It is the same move under a new name, and the Codex lists it under Ultimate.",
-    "href": "codex.html#krampus-chain",
-    "link": "See one in the Codex",
-    "art": [
-      "img/cut/krampus-chain.png"
-    ],
-    "light": "#8b5cf6"
-  },
-  {
     "id": "boss-crystals",
     "kind": "Crystals",
     "title": "Every boss keeps a Santa crystal",

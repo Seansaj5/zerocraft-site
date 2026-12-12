@@ -3,7 +3,7 @@
 // A thing that is crafted gets a crafting table: nine square slots on one calm surface, one arrow, and the slot it
 // comes out in. Its ingredients settle into their squares one after another and the thing itself arrives, turning.
 // A thing that is won, bought or found gets the same table with a different source in the grid's place: the boss that
-// keeps it, the shop's ticket, a present coming open. The grid, the arrow and the way the ingredients land are
+// keeps it, the shop's ticket, the game's own present. The grid, the arrow and the way the ingredients land are
 // exported, and the front page's crystal shelf draws its table with them (js/crystal-shelf.js, css/shelf.css).
 //
 // This file draws two things, and js/codex.js decides when (it owns the address, the history and what is inert):
@@ -17,6 +17,14 @@
 // the panel is simply there, and a press (or Enter) while they run finishes them all at once.
 // The recipes are data/recipes.json (tools/export-recipes.mjs writes it from the plugin); the pictures of vanilla
 // ingredients are img/items.
+//
+// The panel's showpiece (see "Restraint" in the look rules) is three quiet effects, all in js/fx/ and all off or still for
+// anyone who asked for less motion: a few tiny sparks as each ingredient lands (sparks.js), a slow shader-card glow
+// behind the thing that comes out, in its own colour (shader-card.js, fetched when a panel first opens), and the letters
+// of its name rolling once and settling on the real name (glyph-lottery.js). The models in the panel turn slowly and
+// can be dragged, like everywhere else in the Codex.
+import { glyphLottery } from './fx/glyph-lottery.js';
+import { colourOf, createSparks } from './fx/sparks.js';
 import { mountModels } from './model-viewer.js';
 import { countTo, still } from './speeding.js';
 
@@ -51,6 +59,13 @@ function svg(box, paths, cls) {
 }
 const glyph = (kind) => svg('0 0 24 24', [[GLYPH[kind] ?? GLYPH.plain]], 'glyph');
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
+// The game's own present (art/models/present.json), and its picture, which stands in until the model is drawn.
+const PRESENT_ART = 'art/models/tex/crystal_present.png';
+// The glow behind what comes out: slow and dim, in the thing's own colour. (js/fx/shader-card.js lists every option.)
+const GLOW = { speed: 0.2, intensity: 0.8, bloom: 0.35, blur: 0.3, grain: 0.14, flash: 0, contours: 1.5, fade: 0.7, scale: 3, effectBoost: 0.45, positionY: 0, waveAmount: 0.08, branchIntensity: 0.8, body: 0.3, chroma: 1, opacity: 0.55, hueShift: 0.1, tiltStrength: 3, parallax: 0, hoverRise: 0.6, dpr: 3, minDpr: 2 };
+let shaderModule = null;
+/** js/fx/shader-card.js, fetched the first time a panel wants it (the front page, which shares this file, never does). */
+const loadShader = () => (shaderModule ??= import('./fx/shader-card.js').catch(() => null));
 
 // ---- the table, as both pages draw it ------------------------------------------------------------------------------
 
@@ -102,15 +117,19 @@ export function arrowOf() {
 }
 /**
  * The ingredients of the grid in `bench` come to their squares one after another. `run(node, frames, options)` starts
- * each one; `from(row, column)` is where it starts. Returns when the last one has landed (ms from now).
+ * each one; `from(row, column)` is where it starts; `onLand(slot, ms)` hears when each is nearly down (ms from now).
+ * Returns when the last one has landed (ms from now).
  */
-export function landIn(bench, run, { t0 = 0, gap = 25, fall = 280, easing = EASE, from = () => 'translate(0, -16%) scale(1.06)' } = {}) {
+export function landIn(bench, run, { t0 = 0, gap = 25, fall = 280, easing = EASE, from = () => 'translate(0, -16%) scale(1.06)', onLand = null } = {}) {
   const filled = [...bench.querySelectorAll('.slot.filled')];
-  filled.forEach((slot, i) => run(slot.querySelector('.ing'), [
-    { opacity: 0, transform: from(Number(slot.dataset.r), Number(slot.dataset.c)) },
-    { opacity: 1, offset: 0.4 },
-    { opacity: 1, transform: 'none' },
-  ], { duration: fall, delay: t0 + i * gap, easing }));
+  filled.forEach((slot, i) => {
+    run(slot.querySelector('.ing'), [
+      { opacity: 0, transform: from(Number(slot.dataset.r), Number(slot.dataset.c)) },
+      { opacity: 1, offset: 0.4 },
+      { opacity: 1, transform: 'none' },
+    ], { duration: fall, delay: t0 + i * gap, easing });
+    onLand?.(slot, t0 + i * gap + fall * 0.8);   // (when it is nearly down: ms from now)
+  });
   return t0 + Math.max(0, filled.length - 1) * gap + fall;
 }
 
@@ -130,6 +149,7 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
   let running = [];      // the animations of the show
   let closing = 0, turn = 0;
   let counting = [];     // the numbers on their way up (js/speeding.js): [element, what it says at the end]
+  const fx = { card: null, reels: null, sparks: null, token: 0, lands: 0 };   // the three quiet effects (below)
 
   // ---- what a thing takes, and where it comes from -------------------------------------------------------------------
 
@@ -167,7 +187,7 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
       const boss = keeperOf(entry), odds = kind === 'rare-drop' ? oddsOf(entry.obtain.text) : null;
       const face = mini || !heads[boss.id]
         ? el('span', { class: 'source-art art' }, lit(boss.art, '', { eager: !mini }))
-        : el('div', { class: 'source-model', 'data-model': `boss/${boss.id}`, 'data-model-drag': 'off', 'data-model-spin': 'off', 'data-model-ground': 'off', 'data-model-tint': bossLight, 'data-model-size': '1.04' }, el('div', { class: 'fallback art' }, lit(boss.art, '', { eager: true })));
+        : el('div', { class: 'source-model', 'data-model': `boss/${boss.id}`, 'data-model-ground': 'off', 'data-model-tint': bossLight, 'data-model-size': '1.04' }, el('div', { class: 'fallback art' }, lit(boss.art, '', { eager: true })));
       return el('div', { class: 'source keeper', 'data-source': true },
         el('div', { class: 'source-in' }, face),
         odds && odds < 100 ? el('span', { class: 'odds', 'aria-hidden': 'true' }, `${odds}%`) : null);
@@ -180,8 +200,13 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
         el('span', { class: 'ticket-stub' }, facts.price ?? 'Type it in game'));
     }
     if (kind === 'present') {
-      return el('div', { class: 'source gift', 'data-source': true, 'aria-hidden': 'true' },
-        el('i', { class: 'gift-box' }), el('i', { class: 'gift-lid' }));
+      // The game's own present: its model in the panel (turning, draggable), its picture, large and pixelated, until the
+      // model is drawn and in the small bench. In the small bench it is only a drawing (the words are beside it).
+      const picture = el('img', { class: 'pixel', src: PRESENT_ART, alt: mini ? '' : 'A present', decoding: 'async', draggable: 'false' });
+      const face = mini
+        ? el('span', { class: 'source-art gift-art' }, picture)
+        : el('div', { class: 'source-model gift-model', 'data-model': 'present', 'data-model-ground': 'off', 'data-model-size': '1.04' }, el('div', { class: 'fallback art' }, picture));
+      return el('div', { class: 'source gift', 'data-source': true, 'aria-hidden': mini ? 'true' : null }, el('div', { class: 'source-in' }, face));
     }
     return el('div', { class: 'source lone', 'data-source': true, 'aria-hidden': 'true' }, glyph(kind));
   }
@@ -190,7 +215,7 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
     const { src, pixel } = artOf(entry);
     const inner = mini
       ? el('span', { class: 'result-art' }, el('img', { class: 'pixel', src: entry.art, alt: '', decoding: 'async', draggable: 'false' }))
-      : el('div', { class: 'result-model', 'data-model': entry.model || null, 'data-model-drag': 'off', 'data-model-spin': 'off', 'data-model-ground': 'off', 'data-model-tint': lightOf(entry), 'data-model-size': '1.06' }, el('div', { class: 'fallback art' }, lit(src, '', { pixel, eager: true })));
+      : el('div', { class: 'result-model', 'data-model': entry.model || null, 'data-model-ground': 'off', 'data-model-tint': lightOf(entry), 'data-model-size': '1.06' }, el('div', { class: 'fallback art' }, lit(src, '', { pixel, eager: true })));
     return el('div', { class: 'result' }, el('div', { class: 'result-in' }, inner));
   }
 
@@ -205,28 +230,70 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
   // Every animation here runs from somewhere to where the page already is, and holds its first frame until its turn
   // comes (fill: backwards). So stopping them all, or never starting them, leaves the finished bench.
 
-  /** Starts the bench's animations and returns them. `t0` is when the first ingredient sets off; `quick` is the small bench. */
-  function choreograph(bench, { t0 = 0, quick = false } = {}) {
+  /**
+   * Starts the bench's animations and returns them (with `ready` on the list: when the thing comes out, ms from now). `t0`
+   * is when the first ingredient sets off; `quick` is the small bench; `sparks` (the panel's) is told where each lands.
+   */
+  function choreograph(bench, { t0 = 0, quick = false, sparks = null } = {}) {
     const list = [];
     const run = (node, frames, options) => { if (node) list.push(node.animate(frames, { fill: 'backwards', ...options })); };
     const kind = bench.dataset.kind, k = quick ? 0.8 : 1;
     let ready;   // when the source is whole and the arrow can show
 
-    if (kind === 'recipe') ready = landIn(bench, run, { t0, gap: 25 * k, fall: 280 * k });
+    if (kind === 'recipe') ready = landIn(bench, run, { t0, gap: 25 * k, fall: 280 * k, onLand: sparks ? (slot, ms) => sparks.emit(ms, () => spotOf(slot, bench)) : null });
     else {
       const source = $('[data-source]', bench);
-      run($('.source-in, .ticket-top, .gift-box, .glyph', source), [{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 320 * k, delay: t0 + 40, easing: EASE });
+      run($('.source-in, .ticket-top, .glyph', source), [{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 320 * k, delay: t0 + 40, easing: EASE });
       run($('.odds', source), [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260 * k, delay: t0 + 220 * k, easing: EASE });
       run($('.ticket-stub', source), [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 260 * k, delay: t0 + 180 * k, easing: EASE });
-      // A present comes open: its lid lifts.
-      run($('.gift-lid', source), [{ opacity: 0, transform: 'translateY(56%)' }, { opacity: 1, transform: 'translateY(56%)', offset: 0.3 }, { opacity: 1, transform: 'none' }], { duration: 480 * k, delay: t0 + 40, easing: EASE });
       ready = t0 + 400 * k;
     }
 
     // (Where the bench stands up the arrow is turned by CSS's own `rotate`, so this slide points the same way.)
     run($('.bench-arrow', bench), [{ opacity: 0, transform: 'translateX(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 250 * k, delay: ready - 80, easing: EASE });
     run($('.result-in', bench), [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 320 * k, delay: ready, easing: EASE });
+    list.ready = ready;
     return list;
+  }
+
+  // ---- the three quiet effects: sparks as the parts land, a glow behind what comes out, the name rolling ----------------
+  // Each is its own module in js/fx/, drawn by its own clock (not by the Web Animations above), and each has an end that
+  // is where the page already is: sparks leave nothing, the reels give the heading back as plain text, and the glow only
+  // ever sits behind. skip() and stop() bring them to that end; with reduced motion none is started but the glow, as one
+  // still frame.
+
+  /** Where a spark leaves from: the middle of an ingredient's square (in the bench's own pixels), in that ingredient's colour. */
+  function spotOf(slot, bench) {
+    const at = slot.getBoundingClientRect(), box = bench.getBoundingClientRect();
+    return { x: at.left - box.left + at.width / 2, y: at.top - box.top + at.height / 2, color: colourOf(slot.querySelector('.ing'), lightOf(now)) };
+  }
+  /** The glow behind the made thing, in its light. It rises when the thing lands (`fx.lands`, on the clock of performance.now). */
+  function mountGlow(bench, { still }) {
+    const result = $('.result', bench), token = ++fx.token, color = lightOf(now);
+    if (!result) return;
+    loadShader().then((module) => {
+      if (!module || token !== fx.token || !result.isConnected) return;
+      const card = module.shaderCard(result, { ...GLOW, color, reduced: still, intro: still ? false : 'wait', listen: result });
+      if (!card) return;
+      fx.card = card;
+      if (!still) card.replay({ delay: Math.max(0, fx.lands - performance.now()) });
+    });
+  }
+  /** Everything an effect still has to do is done at once (a press, closing, the next panel). The glow is left to its own end. */
+  function fxStop() {
+    fx.reels?.finish();
+    fx.reels = null;
+    fx.sparks?.stop();
+    fx.card?.hurry();
+  }
+  /** And all of it taken away: the bench is going. */
+  function fxClear() {
+    fxStop();
+    fx.sparks?.destroy();
+    fx.sparks = null;
+    fx.card?.destroy();
+    fx.card = null;
+    fx.token++;
   }
 
   /** The numbers of the words run up as the ingredients land; settle() leaves them said, whatever stopped them. */
@@ -258,11 +325,12 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
 
   function play(origin, { first }) {
     stop();
-    if (calm.matches) { host.dataset.state = 'ready'; return; }
+    const bench = $('.bench', benchBox);
+    if (calm.matches) { mountGlow(bench, { still: true }); host.dataset.state = 'ready'; return; }
     host.dataset.state = 'playing';
     const mine = ++turn, list = [];
     const run = (node, frames, options) => { if (node) list.push(node.animate(frames, { fill: 'backwards', ...options })); };
-    const bench = $('.bench', benchBox), flight = flightFrom(origin);
+    const flight = flightFrom(origin);
     if (first) {
       run(host, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
       if (layout() === 'sheet') run(sheet, [{ transform: 'translateY(9%)' }, { transform: 'none' }], { duration: 420, easing: EASE });
@@ -271,18 +339,29 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
     // The source grows out of what was pressed; with nothing to grow from, it simply steps forward.
     if (flight) run(flight.node, [{ transform: flight.transform, opacity: 0.2 }, { opacity: 1, offset: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 440, easing: EASE });
     else run($('[data-source]', benchBox), [{ transform: 'scale(.84)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: EASE });
-    [...words.children].forEach((node, i) => run(node, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 80 + i * 25, easing: EASE }));
+    // The name is not seen until it rolls (below); the rest of the words step in as they always did.
+    const name = $('#craft-name', words);
+    fx.reels = glyphLottery(name, { accent: lightOf(now) });
+    [...words.children].forEach((node, i) => { if (!(fx.reels && node.contains(name))) run(node, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 80 + i * 25, easing: EASE }); });
     run($('.craft-caption', benchBox), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 450 });
-    list.push(...choreograph(bench, { t0: 100 }));
+    if (bench.dataset.kind === 'recipe') fx.sparks = createSparks(bench, { count: 4 });
+    const show = choreograph(bench, { t0: 100, sparks: fx.sparks });
+    list.push(...show);
     running = list;
     count(500);
-    Promise.all(list.map((a) => a.finished)).then(() => { if (turn === mine) host.dataset.state = 'ready'; }, () => {});
+    // The thing comes out at `show.ready`: the name starts to roll just before, and the glow rises as it lands.
+    fx.lands = performance.now() + show.ready;
+    fx.reels?.spin({ delay: show.ready - 60 });
+    mountGlow(bench, { still: false });
+    Promise.all([...list.map((a) => a.finished), fx.reels?.done]).then(() => { if (turn === mine) host.dataset.state = 'ready'; }, () => {});
   }
   /** Straight to the end: everything lands at once. */
   function skip() {
     if (host.dataset.state !== 'playing') return false;
     for (const a of running) { try { a.finish(); } catch { /* already over */ } }
     settle();
+    fx.lands = performance.now();
+    fxStop();
     host.dataset.state = 'ready';
     return true;
   }
@@ -291,6 +370,7 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
     for (const a of running) a.cancel();
     running = [];
     settle();
+    fxStop();
   }
 
   // ---- the words beside the bench --------------------------------------------------------------------------------------
@@ -367,6 +447,7 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
     host.style.setProperty('--tier', lightOf(entry));
     host.style.setProperty('--rank', rankOf(entry));
     const caption = el('p', { class: 'craft-caption', 'data-craft-caption': true, 'aria-hidden': 'true' }, captionOf(entry));
+    fxClear();
     benchBox.replaceChildren(benchOf(entry), caption);
     words.replaceChildren(...wordsOf(entry, { beneath }));
     const before = trail.at(-1);
@@ -397,6 +478,7 @@ export function createCraft({ host, el, lit, artOf, lightOf, rankOf, tierLine, l
       host.dataset.open = 'false';
       host.removeAttribute('data-state');
       for (const a of [host, sheet, benchBox].flatMap((node) => node.getAnimations({ subtree: true }))) a.cancel();
+      fxClear();
       benchBox.replaceChildren();   // and with it the models, and their WebGL contexts
       words.replaceChildren();
       sheet.style.transform = '';

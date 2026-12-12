@@ -17,9 +17,13 @@
     '<link rel="icon" href="img/icon.svg" type="image/svg+xml">' +
     '<link rel="preload" href="fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>' +
     '<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>' +
-    '<link rel="stylesheet" href="css/base.css">');
+    '<link rel="stylesheet" href="css/base.css">' +
+    '<link rel="stylesheet" href="css/fx/signal-type.css">' +
+    '<script type="module" src="js/fx/signal-type.js"><\/script>' +
+    '<script type="module" src="js/fx/stardust-cursor.js"><\/script>');
 })(document);</script>
 <noscript><link rel="stylesheet" href="/css/base.css"></noscript>
+<!-- The two effects of this page, each in its own file (js/fx/): the neon sign for the heading, and a short trail of stardust behind a mouse. -->
 <style>
   /* --sx, --sy: where the lost star starts, as a share of the section (js/lost.js reads them). */
   .lost { --sx: 20; --sy: 76; position: relative; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; text-align: center; padding: calc(var(--nav-h) + 30px) var(--edge-r) 70px var(--edge-l); overflow: hidden; }
@@ -84,7 +88,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', play); else play();
 </script>
 </head>
-<body>
+<body data-fx-dust>
 <div class="sky" aria-hidden="true"><canvas></canvas></div>
 <div class="grain" aria-hidden="true"></div>
 
@@ -92,7 +96,7 @@
   <section class="lost" aria-labelledby="lost-h">
     <div class="lost-in">
       <div class="words">
-        <h1 class="display" id="lost-h">Lost in the void.</h1>
+        <h1 class="display" id="lost-h" data-fx-signal>Lost in the void.</h1>
         <p class="lede">There is no page at this address. It may have moved, or it may never have been here. The way back is short.</p>
         <!-- A small game, and never in the way: one star is lost out here too (js/lost.js). -->
         <p class="lost-hint" data-lost-hint>A star is lost out here too. Drag it home.</p>

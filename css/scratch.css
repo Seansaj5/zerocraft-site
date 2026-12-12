@@ -19,3 +19,11 @@
 .opens .scratch { z-index: 3; }
 html[data-duo="inner"] .opens .scratch { grid-column: 2; justify-self: center; width: calc(100% - 24px); }
 html[data-duo="inner"] .opens .scratch .left { display: flex; justify-content: center; gap: .8em; font-size: 19px; }
+
+/* A mystery until it opens: the holes show question marks, and the date and countdown only fade in once it is open. */
+.scratch-content > p { transition: opacity .4s ease .12s; }
+.scratch:not(.revealed) .scratch-content > p { opacity: 0; visibility: hidden; }
+.scratch-mystery { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .5em; font-family: var(--sans); font-size: 46px; font-weight: 700; line-height: 1; color: #c79bffb3; pointer-events: none; transition: opacity .3s ease; }
+.scratch-mystery b { font-weight: inherit; }
+.scratch.revealed .scratch-mystery { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .scratch-content > p, .scratch-mystery { transition: none; } }

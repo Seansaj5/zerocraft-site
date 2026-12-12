@@ -1,0 +1,15 @@
+/* The letter reels (js/fx/glyph-lottery.js): each letter of a name rolls like a slot-machine reel and settles on its own letter.
+   While it runs, the heading holds the real words twice: once for a screen reader (.gl-sr, clipped to nothing) and once
+   as the reels (.gl-reels, hidden from it). When it is over the heading is put back to plain text, so nothing here
+   is ever left behind. Each reel is the width of the letter it will settle on, so nothing moves sideways while it rolls. */
+.gl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gl-reels { display: inline; }
+.gl-word { display: inline-block; white-space: nowrap; }
+.gl-reel { position: relative; display: inline-block; height: var(--gl-lh, 1.1em); vertical-align: top; clip-path: inset(0 -60%); }
+.gl-reel[data-state="wait"] { opacity: 0; }
+.gl-reel[data-state="roll"] { opacity: .86; }
+.gl-reel[data-state="done"] { transition: color .5s ease, opacity .3s ease; }
+.gl-size { visibility: hidden; white-space: pre; }
+.gl-strip { position: absolute; left: 0; right: 0; top: calc(var(--gl-lh, 1.1em) * -1); will-change: transform; }
+.gl-cell { display: flex; justify-content: center; height: var(--gl-lh, 1.1em); white-space: pre; }
+@media (prefers-reduced-motion: reduce) { .gl-reel[data-state="done"] { transition: none; } }

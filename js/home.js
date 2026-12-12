@@ -207,7 +207,7 @@ function commanded(text) {
  * The pictures of the ones that are shut are not asked for until the list is nearly on screen.
  */
 function drawNews(news) {
-  const section = $('#new'), box = $('[data-news]'), list = $('[data-news-list]'), count = $('[data-news-count]'), clear = $('[data-news-clear]');
+  const section = $('#new'), box = $('[data-news]'), list = $('[data-news-list]'), clear = $('[data-news-clear]');
   if (!section || !list) return;
   if (!Array.isArray(news) || !news.length) { section.remove(); return; }
   let seen = new Set();
@@ -218,12 +218,11 @@ function drawNews(news) {
     const headId = `new-${item.id}-h`, bodyId = `new-${item.id}`;
     const tag = el('span', { class: 'tag' }, 'New');
     const head = el('button', { class: 'signal', type: 'button', id: headId, 'aria-expanded': 'false', 'aria-controls': bodyId },
-      el('span', { class: 'dot', 'aria-hidden': 'true' }), el('span', { class: 'how' }, item.kind), el('span', { class: 'name' }, item.title), tag);
+      el('span', { class: 'dot', 'aria-hidden': 'true' }), el('span', { class: 'name' }, item.title), tag);
     const link = el('a', { class: 'more', href: item.href }, item.link.split(/(\/[a-z]+)/).map((part, i) => (i % 2 ? el('b', { class: 'cmd' }, part) : part)).filter(Boolean));
     const art = item.art?.length ? el('div', { class: 'signal-art', 'data-n': String(item.art.length) }) : null;
     const body = el('div', { class: 'signal-body', id: bodyId, role: 'region', 'aria-labelledby': headId },
       art,
-      el('p', { class: 'how', 'aria-hidden': 'true' }, item.kind),
       el('p', { class: 'title', 'aria-hidden': 'true' }, item.title),
       el('p', { class: 'text' }, commanded(item.text)),
       link);
@@ -264,8 +263,6 @@ function drawNews(news) {
     if (!list.classList.contains('tracking')) place(lineTop());
     section.dataset.fresh = String(fresh);
     clear.hidden = fresh === 0;
-    const say = fresh === 0 ? `You have seen all ${word(items.length)}.` : fresh === items.length ? `${word(fresh, true)} things are new. Choose one.` : `${word(fresh, true)} you have not looked at yet.`;
-    if (count.textContent !== say) count.textContent = say;
   };
   /** A detail that has finished leaving, or must leave at once. */
   const settle = (it) => {

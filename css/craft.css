@@ -24,11 +24,10 @@
 .source.ticket { display: grid; align-content: center; justify-items: center; gap: 12px; padding: 10px; text-align: center; }
 .ticket-top { font-family: var(--display, var(--sans)); font-weight: 600; font-size: clamp(28px, 16cqw, 50px); line-height: 1; letter-spacing: -.035em; color: var(--ink); }
 .ticket-stub { display: block; align-self: stretch; justify-self: stretch; padding-top: 12px; border-top: 1px solid #ffffff1f; font-size: clamp(14px, 4.4cqw, 16px); font-weight: 500; line-height: 1.35; color: var(--soft); }
-/* A present: a box and its lid, already lifting. */
-.gift-box, .gift-lid { position: absolute; border-radius: 6px; background: #6b35b8; }
-.gift-box { left: 24%; right: 24%; bottom: 17%; height: 38%; }
-.gift-lid { left: 19%; right: 19%; bottom: 58%; height: 14%; background: #8a4fe0; rotate: -7deg; }
-.gift-box::before, .gift-lid::before { content: ""; position: absolute; left: 45%; width: 10%; top: 0; bottom: 0; background: #efe6ff; }
+/* A present: the game's own, as a model that turns (js/craft.js). Until it is drawn, and in the small bench, its picture: large, centred, pixelated. */
+.gift-model .fallback { position: absolute; inset: 8%; display: grid; place-items: center; }
+.gift-model .fallback img, .gift-art img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.gift-art { display: grid; place-items: center; }
 .source.lone .glyph { position: absolute; inset: 31%; width: 38%; height: 38%; color: var(--soft); stroke-width: .9; }
 
 /* ---- the tile: a small bench in an open entry's "How to get it" ---- */
@@ -42,7 +41,6 @@
 .tile .ticket-top { font-size: 21px; }
 .tile .ticket-stub { padding-top: 6px; font-size: 10px; }
 .tile .source.ticket { gap: 6px; padding: 6px; }
-.tile .gift-box, .tile .gift-lid { border-radius: 3px; }
 .tile .odds { right: 4%; bottom: 4%; padding: 1px 4px; font-size: 10px; border-radius: 4px; }
 .tile .more { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font-size: 15px; }
 .tile .surface { transition: background-color .25s; }
@@ -51,7 +49,15 @@
   .tile:hover .surface { background: #17112a; }
 }
 /* Until it has been seen, the small bench waits empty (js/craft.js fills it in as it comes on to the screen). */
-.tile[data-wait] :is(.ing, .result-in, .source-in, .ticket-top, .ticket-stub, .gift-lid, .gift-box, .odds, .bench-arrow) { opacity: 0; }
+.tile[data-wait] :is(.ing, .result-in, .source-in, .ticket-top, .ticket-stub, .odds, .bench-arrow) { opacity: 0; }
+
+/* ---- the three quiet effects of the panel (js/craft.js; the files are js/fx/ and css/fx/) ---- */
+/* Sparks as each ingredient lands: one canvas over the bench, never in the way of a press. */
+.craft .bench > .fx-sparks { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+/* The glow behind what comes out sits inside the slot, in the slot's own corners; the hairline is drawn over it so the edge stays. */
+.craft .bench .result.shader-card { background: #0c0916; }
+.craft .bench .result.shader-card::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff1f; pointer-events: none; }
+.craft .bench .result.shader-card > .result-in { z-index: 1; }
 
 /* ---- the panel ---- */
 .craft { --tier: #b24bff; position: fixed; inset: 0; z-index: 36; display: none; outline: 0; }
@@ -116,7 +122,8 @@
 /* ---- page: the whole window, the bench on the left and the words on the right, as an open entry is laid out ---- */
 [data-layout="page"] .craft-plate { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4.6vw, 88px); max-width: 1360px; min-height: 100%; margin: 0 auto; padding: 0 max(var(--edge), env(safe-area-inset-right)) clamp(40px, 9vh, 96px) max(var(--edge), env(safe-area-inset-left)); }
 [data-layout="page"] .craft-words { max-width: 540px; padding: 18px 0; }
-[data-layout="page"] .craft .bench { padding: clamp(16px, 2vw, 28px); border-radius: 28px; max-width: 700px; margin: 0 auto; }
+/* (The slot that comes out is wider than the shelf's: it has the glow behind it.) */
+[data-layout="page"] .craft .bench { grid-template-columns: minmax(0, 3fr) minmax(0, .5fr) minmax(0, 1.5fr); padding: clamp(16px, 2vw, 28px); border-radius: 28px; max-width: 700px; margin: 0 auto; }
 [data-layout="page"] .craft .bench .grid { gap: 10px; }
 [data-layout="page"] .craft .bench .slot, [data-layout="page"] .craft .bench .result, [data-layout="page"] .craft .source { border-radius: var(--r); }
 /* What is under the panel steps back, as the index does for an open entry. */
