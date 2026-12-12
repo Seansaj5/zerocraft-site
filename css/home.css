@@ -69,8 +69,8 @@
 @media (prefers-reduced-motion: no-preference) { .arrival h1 { animation: late 1.1s .25s var(--ease) both; } .arrival .said { animation: late 1.1s .7s var(--ease) both; } }
 @keyframes late { from { opacity: 0; transform: translateY(14px); } }
 /* The tagline is part of the logo: the one other line set in the serif. A little heavier than the wordmark, so its hairlines hold at this size. */
-.tagline { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(24px, 2.5vw, 36px); color: var(--soft); letter-spacing: .005em; }
-.tagline em { font-style: italic; }
+.tagline { font-family: var(--sans); font-weight: 300; font-size: clamp(21px, 2.1vw, 30px); color: var(--soft); letter-spacing: -.01em; }
+.tagline em { font-style: normal; font-weight: 500; }
 /* While the wordmark is held and falling in on itself, everything else on the arrival steps back. */
 .arrival .eyebrow, .arrival .tagline, .arrival .actions, .arrival .opens, .arrival .tilt, .arrival .caught, .arrival .zee { transition: opacity .6s; }
 .arrival.holding :is(.eyebrow, .tagline, .actions, .opens, .tilt, .caught, .zee) { opacity: .28; }
@@ -119,7 +119,7 @@
 .omen { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 0 var(--edge); text-align: center; pointer-events: none;
   background: radial-gradient(closest-side, #020106 0, #020106f7 42%, #02010600); }
 .omen[hidden] { display: none; }
-.omen .line { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(36px, 7.4vw, 104px); line-height: 1.05; color: #fff; text-shadow: 0 0 30px #ff5fd2b3, 0 0 90px #b24bff; }
+.omen .line { font-family: var(--sans); font-weight: 300; letter-spacing: -.02em; font-size: clamp(36px, 7.4vw, 104px); line-height: 1.05; color: #fff; text-shadow: 0 0 30px #ff5fd2b3, 0 0 90px #b24bff; }
 .omen .sub { font-size: 12px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: var(--soft); }
 .omen.show { animation: omen 5.2s both; }
 .omen.show .l { display: inline-block; animation: ignite .9s both; animation-delay: calc(var(--i) * 60ms + 260ms); }
