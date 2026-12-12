@@ -1,7 +1,10 @@
 // The Field guide: commands (say what you want and get the command for it, the ones you will use most, a card for each
 // that says exactly how it is typed and builds it a tap at a time, a search that knows the words players use, a
 // practice chat that suggests as the game does, a short game to learn the basics in it, and the /warp menu's
-// postcards), the three resource packs (and a few questions that pick one for you), voice chat, the rules, the modpack.
+// postcards), the three resource packs (and a few questions that pick one for you), voice chat, the rules, and how to
+// join (the address, version and opening time come from js/config.js).
+// The page is one quiet column of parts, each a heading, a short line and one thing to use: Commands (goals, the
+// everyday ones, every command), Practice (the chat, the five seconds, the postcards), Packs, Voice chat, Rules, Joining.
 // The commands, the goals, the game's tasks, the postcards and the rules are drawn from data/*.json: change the data
 // and the page follows.
 //
@@ -9,7 +12,8 @@
 //   js/guide-grammar.js  what can be typed next in a line         js/guide-chat.js    the practice chat
 //   js/guide-learn.js    the basics game                          js/guide-warps.js   the postcards
 //   js/guide-kit.js      small shared things
-import { VERSION } from './config.js';
+import { ADDRESS, LAUNCH, VERSION } from './config.js';
+import { launchWords } from './countdown.js';
 import { DUO, copyText, mountNav } from './nav.js';
 import { mountReveals } from './reveal.js';
 import { mountSpace } from './space.js';
@@ -59,6 +63,14 @@ const KEPT = 'zc-guide-yours';
 mountNav();
 mountSpace($('.sky canvas'));
 for (const node of $$('[data-version]')) node.textContent = VERSION;
+for (const node of $$('[data-address]')) node.textContent = ADDRESS;
+{
+  const { day, time } = launchWords(LAUNCH), open = Date.now() >= Date.parse(LAUNCH);
+  for (const node of $$('[data-opens-at]')) {
+    node.replaceChildren(el('span', {}, day), ' ', el('span', {}, time));
+    if (open) node.closest('div')?.querySelector('dt')?.replaceChildren('Open since');
+  }
+}
 const spy = mountIndex();
 mountFold();
 mountNear();
@@ -87,7 +99,7 @@ try {
 // (Marked here, not in the page, so that everything can be read if this script never runs; and marked with the
 // transitions off for a moment, so that what is waiting is simply gone, not seen fading out.)
 root.classList.add('setting');
-for (const node of $$('.part > .eyebrow, .part > .display, .part > .lede, .want, .starters > .how, .chat, .cards, .still, .browse-head, .group, .pick, .packs, .pack-music, .near, .soon-card')) node.setAttribute('data-reveal', '');
+for (const node of $$('.part > .display, .part > .lede, .want, .starters > .sub, .chat, .cards, .still, .browse-head, .group, .pick, .packs, .pack-music, .near, .facts')) node.setAttribute('data-reveal', '');
 for (const list of $$('.ways, .rules')) [...list.children].forEach((li, i) => { li.setAttribute('data-reveal', ''); li.style.setProperty('--i', i % 3); });
 $$('.tiles > li').forEach((li, i) => { li.setAttribute('data-reveal', ''); li.style.setProperty('--i', i % 4); });
 for (const group of $$('.group')) $$('.cmd-row', group).forEach((row, i) => row.style.setProperty('--r', Math.min(i, 9)));
@@ -219,7 +231,6 @@ function drawCommands(commands, goals, practice) {
     $('[data-tiles]').append(...starters.map((command, i) => {
       const base = baseOf(command.cmd);
       return el('li', {}, el('button', { class: 'tile', type: 'button', 'data-open': nameOf(command.cmd), 'data-press': true, 'aria-label': `${base}: ${command.title}. How it works` },
-        glyph(command.group, 'glyph tile-glyph'),
         el('code', {}, base), el('span', { class: 'tile-title' }, command.title)));
     }));
   }
@@ -624,8 +635,7 @@ function drawRules(rules) {
     el('span', { class: 'n', 'aria-hidden': 'true' }, String(i + 1)),
     el('div', {},
       el('h3', {}, rule.title),
-      el('p', {}, rule.text),
-      rule.placeholder && el('span', { class: 'tag' }, 'Placeholder')))));
+      el('p', {}, rule.text)))));
 }
 
 // ---- the section index: where you are ----

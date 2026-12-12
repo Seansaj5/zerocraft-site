@@ -19,11 +19,12 @@
 //   - every card answers the pointer or the finger;
 //   - "Roll the void" spins through the relics, lands on one, and opens it;
 //   - "Compare two" (here, or from an open entry) puts two relics or two crystals side by side, both turning;
-//   - an open entry's model can be spun, pinched, lit and put back (js/model-viewer.js), and a boss can be enraged;
+//   - an open entry's model can be spun, pinched, lit and put back (js/model-viewer.js);
 //   - how a thing is got is a show (js/craft.js): a relic's or a crystal's card in the index, or "How to get it" in its
 //     entry, brings up a panel that grows out of what was pressed, and the thing is made, or won, in front of you. The
 //     panel's "Everything about it" goes on to the entry. (A boss's card opens its entry itself.)
 import { createCraft } from './craft.js';
+import { glyphLottery } from './fx/glyph-lottery.js';
 import { canTilt, mountModels, tiltModels, untiltModels } from './model-viewer.js';
 import { mountNav } from './nav.js';
 import { mountSpace } from './space.js';
@@ -33,12 +34,12 @@ const TIER = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legenda
 const TIER_ORDER = ['common', 'rare', 'epic', 'legendary', 'mythic', 'santa'];
 // A tier is told by its colour: the small square by its name, and the light on its model.
 // They are the colours the game gives the tiers, and here, as everywhere on the site, they are only ever light.
-const LIGHT = { common: '#cfd9e6', rare: '#5cc8f5', epic: '#b08cff', legendary: '#ffd27a', mythic: '#ff5fd2', santa: '#ff5468', boss: '#ffe3f7', rage: '#ff6a3c' };
+const LIGHT = { common: '#cfd9e6', rare: '#5cc8f5', epic: '#b08cff', legendary: '#ffd27a', mythic: '#ff5fd2', santa: '#ff5468', boss: '#ffe3f7' };
 const RANK = { common: 1, rare: 2, epic: 3, legendary: 2, mythic: 3, santa: 4, boss: 3 };
 const KIND = { relic: 'relic', crystal: 'crystal', boss: 'boss' };
 const OBTAIN = { boss: 'Won from a boss', 'rare-drop': 'A rare drop', recipe: 'Crafted', shop: 'Sold in the shop', present: 'Found in a present', chosen: 'It chooses you' };
 // The bosses whose heads are in img/boss (tools/export-models.mjs), and whether there is an angrier one to swap to.
-const HEADS = { krampus: { rage: true }, 'ice-queen': {}, abominable: { rage: true }, emberclaus: { rage: true } };
+const HEADS = { krampus: {}, 'ice-queen': {}, abominable: {}, emberclaus: {} };
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const EASE = 'cubic-bezier(.2, .7, .2, 1)';
 const COMPARE = 'compare=', RECIPE = '/recipe';
@@ -84,7 +85,7 @@ const root = document.documentElement, main = $('#main');
 const detail = $('[data-detail]'), sheet = $('[data-sheet]'), bar = $('[data-bar]'), scroller = $('[data-scroller]');
 const stage = $('[data-stage]'), words = $('[data-words]'), hint = $('[data-hint]'), where = $('[data-where]');
 const stageBox = stage.closest('.stage'), stageSay = $('[data-stage-say]');
-const rageButton = $('[data-rage]'), tiltButton = $('[data-tilt]'), resetButton = $('[data-view-reset]');
+const tiltButton = $('[data-tilt]'), resetButton = $('[data-view-reset]');
 const craftBox = $('[data-craft]');
 const fallback = el('div', { class: 'fallback art' });
 stage.append(fallback);
@@ -738,37 +739,18 @@ function picture(entry) {
 
 /** The stage takes the entry's light, and offers what this entry can do. */
 function dressStage(entry) {
-  enrage(false, { quiet: true });
   stageBox.dataset.kind = entry.kind;
   stageBox.style.setProperty('--tier', lightOf(entry));
   stage.dataset.modelTint = lightOf(entry);
-  rageButton.hidden = !(entry.kind === 'boss' && HEADS[entry.id]?.rage);
   stageSay.textContent = '';
 }
 
 /** The live model on the stage. The same box and the same WebGL context serve every entry while the detail is open. */
 function model(entry) {
   if (!entry.model) { stage.removeAttribute('data-model'); return; }
-  stage.dataset.model = entry.rage && raging ? entry.rage : entry.model;
+  stage.dataset.model = entry.model;
   mountModels(stage);
 }
-
-/** A boss, enraged: the angrier head it wears when the fight turns, and the stage's light gone hot. */
-let raging = false;
-function enrage(on, { quiet = false } = {}) {
-  raging = on;
-  rageButton.setAttribute('aria-pressed', String(on));
-  rageButton.textContent = on ? 'Calm down' : 'Enrage';
-  stageBox.toggleAttribute('data-enraged', on);
-  if (quiet || !open) return;
-  const light = on ? LIGHT.rage : lightOf(open);
-  stageBox.style.setProperty('--tier', light);
-  stage.dataset.modelTint = light;
-  model(open);
-  stageSay.textContent = on ? `${open.name} is enraged.` : `${open.name} is calm again.`;
-  if (!calm.matches) stageBox.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
-}
-rageButton.addEventListener('click', () => enrage(!raging));
 
 // Tilting the phone to move the light: phones only let a page read that after a tap that asks, so it is a button.
 if (canTilt()) tiltButton.hidden = false;
@@ -835,6 +817,7 @@ function toCome(entry) {
   return el('div', { class: 'no-drops' }, el('i', { class: 'unmade', 'aria-hidden': 'true' }), el('div', {}, el('b', {}, head), rest && el('p', {}, rest)));
 }
 
+let nameReels = null;   // the letter reels on the open entry's name, while they run
 function write(entry) {
   const list = order(), at = list.indexOf(entry), prev = list.at(at - 1), next = list[(at + 1) % list.length];
   where.replaceChildren(el('b', {}, entry.no), ` / ${String(entries.length).padStart(2, '0')}`);
@@ -880,6 +863,26 @@ function write(entry) {
   const nodes = parts.filter(Boolean);
   nodes.forEach((node, i) => node.style.setProperty('--i', i));
   words.replaceChildren(...nodes);
+  // Every entry's name rolls in on its letter reels, as a made thing's does in the recipe panel (js/craft.js), so a
+  // relic opened straight to its page (one with no recipe shown) gets the same arrival as one that is crafted.
+  // The reels roll on a copy laid exactly over the name (hidden from screen readers); the name itself stays plain
+  // text the whole time, only unseen until the copy has landed.
+  nameReels?.destroy();
+  nameReels = null;
+  const heading = $('#detail-name', words);
+  if (calm.matches || !heading) return;
+  const copy = heading.cloneNode(true);
+  copy.removeAttribute('id'); copy.removeAttribute('tabindex'); copy.setAttribute('aria-hidden', 'true');
+  copy.className = 'name-reels';
+  Object.assign(copy.style, { left: `${heading.offsetLeft}px`, top: `${heading.offsetTop}px`, width: `${heading.offsetWidth}px` });
+  words.append(copy);
+  heading.classList.add('under-reels');
+  const reels = glyphLottery(copy, { accent: lightOf(entry) });
+  if (!reels) { copy.remove(); heading.classList.remove('under-reels'); return; }
+  const end = () => { copy.remove(); heading.classList.remove('under-reels'); };
+  nameReels = { destroy: () => { reels.destroy(); end(); } };
+  reels.spin({ delay: 120 });
+  reels.done.then(end, end);
 }
 
 /** Changes the open entry: the words leave one way and the new ones arrive from the other; the model changes in place. */
@@ -1375,8 +1378,8 @@ try {
   places = new Map(placeList.map((place) => [place.name, place]));
   const things = [...relics.map((r) => ({ ...r, kind: 'relic' })), ...crystals.map((c) => ({ ...c, kind: 'crystal' }))];
   const taken = new Set(things.map((thing) => thing.id));
-  // A boss's model is its head, where the pack has one; its enraged head, where it has that too.
-  const fights = bosses.filter((boss) => !taken.has(boss.id)).map((b) => ({ ...b, kind: 'boss', render: b.art, model: HEADS[b.id] ? `boss/${b.id}` : null, rage: HEADS[b.id]?.rage ? `boss/${b.id}-rage` : null }));
+  // A boss's model is its head, where the pack has one.
+  const fights = bosses.filter((boss) => !taken.has(boss.id)).map((b) => ({ ...b, kind: 'boss', render: b.art, model: HEADS[b.id] ? `boss/${b.id}` : null }));
   entries = [...things, ...fights];
   entries.forEach((entry, i) => { entry.no = String(i + 1).padStart(2, '0'); });
   byId = new Map(entries.map((entry) => [entry.id, entry]));

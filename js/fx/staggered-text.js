@@ -8,7 +8,7 @@ const STEPS = [FROM, { opacity: 0.7, transform: 'translateY(0.05em)', filter: 'b
 const GAP = 80, LENGTH = 600;
 
 /** Splits `node`'s text into word spans (keeping its own child elements, such as <i>, whole). Returns the spans. */
-function split(node) {
+export function split(node) {
   const words = [];
   const walk = (parent) => {
     for (const child of [...parent.childNodes]) {

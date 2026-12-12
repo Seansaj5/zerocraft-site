@@ -122,3 +122,18 @@ html[data-duo="inner"] .fx-mask-words { right: 50%; padding-right: 30px; padding
 @media (horizontal-viewport-segments: 2), (min-width: 600px) and (max-width: 720px) and (min-height: 560px) {
   .join-page .fx-mask-words { left: 0; right: auto; width: calc(50vw - 10px - 44px); padding: 0 12px; font-size: 40px; }
 }
+/* The spawn models: wide cards, the build standing on a faint violet floor rather than cropped to fill. */
+.fx-skew.fx-skew-models { --w: clamp(200px, 25vw, 300px); }
+html[data-duo="inner"] .fx-skew.fx-skew-models { --w: 120px; }
+.fx-skew-models .fx-skew-card { aspect-ratio: 4 / 3; background: radial-gradient(90% 70% at 50% 62%, #2a1f4d, #120d24 62%, #0d0a1a); }
+.fx-skew-models .fx-skew-card img { object-fit: contain; padding: 6% 6% 20%; box-sizing: border-box; image-rendering: auto; }
+.fx-skew-tag { display: block; margin-top: 2px; font-size: .82em; font-weight: 400; color: #c9b2ffcc; letter-spacing: 0; text-transform: none; }
+/* Word rise (word-rise.js): each word behind its own line, with room under it for the tails of g, y and p. */
+.fx-rise-mask { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .06em .16em; margin: 0 -.06em -.16em; }
+.fx-rise-word { display: inline-block; transform-origin: 0 100%; }
+.fx-rise[data-reveal] { opacity: 1; transform: none; }
+/* Scroll fill (scroll-fill.js): the paragraph's own ink, then bright as it is read. */
+.fx-fill-word { transition: color .45s ease; }
+.fx-fill-word.on { color: #f1ebff; }
+/* Text scramble (text-scramble.js): the held width keeps the letters from pushing the others about. */
+.fx-scrambling { display: inline-block; white-space: nowrap; overflow: visible; font-variant-numeric: tabular-nums; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Field guide · ZeroCraft</title>
-<meta name="description" content="The ZeroCraft Field guide: say what you want to do and get the command for it, build each one a tap at a time, try them in a practice chat that suggests as the game does, learn the basics in a quick game, and read up on the resource packs, voice chat and the rules.">
+<meta name="description" content="The ZeroCraft Field guide: say what you want to do and get the command for it, try them in a practice chat that suggests as the game does, learn the basics in a quick game, and read up on the resource packs, voice chat, the rules and how to join.">
 <meta name="theme-color" content="#020106">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
@@ -39,7 +39,7 @@
 <main id="main" class="guide">
   <header class="guide-head" data-fx-warp>
     <h1 class="display" data-fx-vapor>Find your way around.</h1>
-    <p class="lede">Say what you want to do and get the command for it. Then the three resource packs, voice chat and the rules. Come back whenever you forget one.</p>
+    <p class="lede">Every command and how to type it, then the resource packs, voice chat and the rules. Come back whenever you forget one.</p>
   </header>
 
   <div class="guide-body">
@@ -56,6 +56,7 @@
       <nav class="index" aria-label="On this page">
         <ol data-index>
           <li><a href="#commands">Commands</a></li>
+          <li><a href="#practice">Practice</a></li>
           <li><a href="#packs">Packs</a></li>
           <li><a href="#voice">Voice chat</a></li>
           <li><a href="#rules">Rules</a></li>
@@ -67,74 +68,32 @@
     <div class="guide-main">
       <section class="part" id="commands" aria-labelledby="commands-h">
         <h2 class="display" id="commands-h">It all starts with a slash.</h2>
-        <p class="lede">Say what you want to do, or look through all <span data-count="commands">the commands</span>. Tap one to see exactly how it is typed, then try it in the practice chat.</p>
+        <p class="lede">Say what you want to do, or look through all <span data-count="commands">the commands</span>. Tap one to see exactly how it is typed.</p>
 
         <!-- "I want to...": players think in goals, not command names. A goal answers with the command for it (data/goals.json). -->
         <div class="want" data-want>
-          <h3 class="want-say" id="want-h"><span class="how">Start with what you want</span><span class="want-line">I want to <b data-want-goal>&hellip;</b></span></h3>
+          <h3 class="want-say" id="want-h"><span class="want-line">I want to <b data-want-goal>&hellip;</b></span></h3>
           <ul class="want-goals" aria-labelledby="want-h" data-want-goals></ul>
           <div class="want-fold"><div class="want-stack" data-want-stack></div></div>
           <p class="sr" role="status" data-want-live></p>
         </div>
 
-        <!-- The ones a new player uses most (the commands marked "starter" in data/commands.json), as tiles. -->
+        <!-- The ones a new player uses most (the commands marked "starter" in data/commands.json). -->
         <div class="starters" data-starters>
-          <p class="how" id="starters-h" data-starters-h>The ones you will use most</p>
+          <h3 class="sub" id="starters-h" data-starters-h>The ones you will use most</h3>
           <ol class="tiles" aria-labelledby="starters-h" data-tiles></ol>
         </div>
 
         <!-- The commands a visitor has kept (the star on a card). Remembered on this device only. -->
         <div class="yours" data-yours hidden>
-          <p class="how" id="yours-h">Yours</p>
+          <h3 class="sub" id="yours-h">Yours</h3>
           <ul class="yours-list" aria-labelledby="yours-h" data-yours-list></ul>
         </div>
 
-        <!-- A practice chat: type a command as you would in game and see what it does. Nothing is sent anywhere.
-             It never changes height (the replies scroll inside it), so the page holds still under a phone's keyboard. -->
-        <div class="chat" data-chat>
-          <div class="chat-cap" data-chat-cap>
-            <p><span class="how">Practice chat</span><span>Nothing here is sent to the server.</span></p>
-            <!-- The basics game: a task at a time, answered by typing the command into the chat (js/guide-learn.js). -->
-            <button class="learn-go" type="button" data-learn-go hidden><span>Learn the basics</span><small data-learn-go-best></small></button>
-          </div>
-          <div class="learn" role="group" aria-label="Learn the basics" data-learn hidden>
-            <p class="learn-meta"><span class="how" data-learn-n></span><span class="learn-score">Streak <b data-learn-streak>0</b></span><span class="learn-score">Best <b data-learn-best>0</b></span></p>
-            <p class="learn-ask" role="status" data-learn-ask></p>
-          </div>
-          <div class="chat-log" role="log" aria-label="What each command does in game" tabindex="0" data-chat-log>
-            <p class="chat-empty" data-chat-empty>Type a slash below and the game's own suggestions open, or tap a command, and see what it does. &ldquo;Try it&rdquo; on any command sends it here.</p>
-          </div>
-          <!-- What chat offers. A row of the usual commands before anything is typed; typing a slash, a list above the bar, as in game. -->
-          <div class="chat-offer">
-            <ul class="chat-list" id="chat-list" role="listbox" aria-label="Suggestions" data-chat-list></ul>
-            <p class="learn-acts" data-learn-acts hidden><button type="button" data-learn-skip>Skip this one</button><button type="button" data-learn-stop>Stop</button></p>
-          </div>
-          <form class="chat-bar" action="#commands" data-chat-form>
-            <label class="sr" for="chat">Type a command to see what it does</label>
-            <span class="chat-field">
-              <!-- What is still to come, greyed after the cursor: the rest of the word, then what the command takes. -->
-              <span class="chat-ghost" aria-hidden="true" data-chat-ghost></span>
-              <input id="chat" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="chat-list" placeholder="Try /warp" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="80" data-chat-input>
-            </span>
-            <button class="chat-send" type="submit"><span class="sr">Send</span><i aria-hidden="true"></i></button>
-          </form>
-        </div>
-        <!-- The /warp menu's postcards: the places anyone can go (data/practice.json). A tap warps you there in the practice chat. -->
-        <div class="cards" data-postcards hidden>
-          <div class="cards-head">
-            <p class="how" id="cards-h">Places to go</p>
-            <p>In game, <b class="cmd">/warp</b> opens a set of postcards. Tap one here and the practice chat takes you there, five seconds and all.</p>
-          </div>
-          <ul class="postcards" aria-labelledby="cards-h" data-postcard-list></ul>
-        </div>
-        <div class="still" data-teleport-note>
-          <b class="figure" aria-hidden="true">5</b>
-          <p><span class="how">Seconds, standing still</span> Every teleport makes you stand still for 5 seconds first. Use a command that moves you, like <b class="cmd">/spawn</b>, <b class="cmd">/home</b>, <b class="cmd">/warp</b> or <b class="cmd">/tpa</b>, then stay where you are until the count ends.</p>
-        </div>
         <!-- Every command: by group, one group at a time, or (while something is typed in the search) the ones that fit, best first. -->
         <div class="browse" data-browse>
           <div class="browse-head">
-            <h3 class="display" id="all-h">Every command</h3>
+            <h3 class="sub" id="all-h">Every command</h3>
             <div class="pills" role="group" aria-label="Show one kind of command" data-pills></div>
           </div>
           <p class="found" data-find-count role="status"></p>
@@ -149,21 +108,62 @@
         <p class="sr" data-copy-live role="status"></p>
       </section>
 
+      <section class="part" id="practice" aria-labelledby="practice-h">
+        <h2 class="display" id="practice-h">Try them before you play.</h2>
+        <p class="lede">Type a command the way you would in game and see what it does, or let the chat teach you the basics. &ldquo;Try it&rdquo; on any command sends it here.</p>
+        <!-- A practice chat: type a command as you would in game and see what it does. Nothing is sent anywhere.
+             It never changes height (the replies scroll inside it), so the page holds still under a phone's keyboard. -->
+        <div class="chat" data-chat>
+          <div class="chat-cap" data-chat-cap>
+            <p>Nothing here is sent to the server.</p>
+            <!-- The basics game: a task at a time, answered by typing the command into the chat (js/guide-learn.js). -->
+            <button class="learn-go" type="button" data-learn-go hidden><span>Learn the basics</span><small data-learn-go-best></small></button>
+          </div>
+          <div class="learn" role="group" aria-label="Learn the basics" data-learn hidden>
+            <p class="learn-meta"><span class="how" data-learn-n></span><span class="learn-score">Streak <b data-learn-streak>0</b></span><span class="learn-score">Best <b data-learn-best>0</b></span></p>
+            <p class="learn-ask" role="status" data-learn-ask></p>
+          </div>
+          <div class="chat-log" role="log" aria-label="What each command does in game" tabindex="0" data-chat-log>
+            <p class="chat-empty" data-chat-empty>Type a slash below and the game's own suggestions open, or tap one of the commands under this.</p>
+          </div>
+          <!-- What chat offers. A row of the usual commands before anything is typed; typing a slash, a list above the bar, as in game. -->
+          <div class="chat-offer">
+            <ul class="chat-list" id="chat-list" role="listbox" aria-label="Suggestions" data-chat-list></ul>
+            <p class="learn-acts" data-learn-acts hidden><button type="button" data-learn-skip>Skip this one</button><button type="button" data-learn-stop>Stop</button></p>
+          </div>
+          <form class="chat-bar" action="#practice" data-chat-form>
+            <label class="sr" for="chat">Type a command to see what it does</label>
+            <span class="chat-field">
+              <!-- What is still to come, greyed after the cursor: the rest of the word, then what the command takes. -->
+              <span class="chat-ghost" aria-hidden="true" data-chat-ghost></span>
+              <input id="chat" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="chat-list" placeholder="Try /warp" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="80" data-chat-input>
+            </span>
+            <button class="chat-send" type="submit"><span class="sr">Send</span><i aria-hidden="true"></i></button>
+          </form>
+        </div>
+        <p class="still" data-teleport-note><b>Every teleport makes you stand still for 5 seconds first.</b> Use a command that moves you, like <b class="cmd">/spawn</b>, <b class="cmd">/home</b>, <b class="cmd">/warp</b> or <b class="cmd">/tpa</b>, then stay where you are until the count ends.</p>
+        <!-- The /warp menu's postcards: the places anyone can go (data/practice.json). A tap warps you there in the practice chat. -->
+        <div class="cards" data-postcards hidden>
+          <div class="cards-head">
+            <h3 class="sub" id="cards-h">Places to go</h3>
+            <p>In game, <b class="cmd">/warp</b> opens a set of postcards. Tap one here and the practice chat takes you there.</p>
+          </div>
+          <ul class="postcards" aria-labelledby="cards-h" data-postcard-list></ul>
+        </div>
+      </section>
+
       <section class="part" id="packs" aria-labelledby="packs-h">
         <h2 class="display" id="packs-h">One look, three ways to run it.</h2>
         <p class="lede">When you join, the loading screen asks to download the server's resource pack. Say yes: it is required. It comes in three versions, and you can switch whenever you like with <b class="cmd">/packs</b>.</p>
         <!-- Which pack is for me? Two or three taps, and it lands on the pack (js/guide.js fills it). -->
         <div class="pick" role="group" aria-labelledby="pick-h" data-pick>
-          <p class="how" id="pick-h">Which pack is for me?</p>
+          <p class="how" id="pick-h">Not sure which? Answer a question or two.</p>
           <div class="pick-stack" data-pick-stack></div>
           <p class="sr" role="status" data-pick-say></p>
         </div>
         <div class="packs" data-packs></div>
         <!-- The fourth pack: the songs. Never a choice and never required (the plugin's pack service). -->
-        <div class="pack-music" data-pack-music>
-          <span class="pack-music-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <p><span class="how">And a fourth, for the music</span> The Christmas songs at spawn come in a small pack of their own. You do not choose it: it is sent along with whichever of the three you use, and downloads only once. It is optional. Turn it down and everything else is the same; you just hear no music. <b class="cmd">/music</b> switches the songs off for you, and <b class="cmd">/radio</b> plays them wherever you are.</p>
-        </div>
+        <p class="pack-music" data-pack-music><b>And a fourth, for the music.</b> The Christmas songs at spawn come in a small pack of their own. You do not choose it: it is sent along with whichever of the three you use, and downloads only once. It is optional. Turn it down and everything else is the same; you just hear no music. <b class="cmd">/music</b> switches the songs off for you, and <b class="cmd">/radio</b> plays them wherever you are.</p>
       </section>
 
       <section class="part" id="voice" aria-labelledby="voice-h">
@@ -188,18 +188,19 @@
 
       <section class="part" id="rules" aria-labelledby="rules-h">
         <h2 class="display" id="rules-h">Play fair. Keep it fun.</h2>
-        <p class="lede"><span class="tag">Placeholder</span> These are stand-in rules. The real ones are still being written and will replace them before the server opens.</p>
+        <p class="lede" data-rules-lede>The server's rules. Breaking some of them costs you your relics or gets you banned, so read them before you join.</p>
         <ol class="rules" data-rules></ol>
       </section>
 
       <section class="part" id="modpack" aria-labelledby="modpack-h">
         <h2 class="display" id="modpack-h">How to join.</h2>
-        <p class="lede">The steps are on one page, with the modpack or without it.</p>
-        <div class="soon-card">
-          <h3>The PvP modpack</h3>
-          <p class="tag">Coming soon</p>
-          <p>A set of client mods tuned for fighting on ZeroCraft. It is not ready yet. When it is, the download will be here.</p>
-        </div>
+        <p class="lede">The steps are on one page, with the PvP modpack or without it. The modpack itself is coming soon: when it is ready, the download will be there.</p>
+        <dl class="facts">
+          <div><dt>Address</dt><dd data-address>direct.seansaj.net</dd></div>
+          <div><dt>Version</dt><dd>Java Edition <span data-version>1.21.11</span></dd></div>
+          <div><dt>Whitelist</dt><dd>Ask in the Discord</dd></div>
+          <div><dt>Opens</dt><dd data-opens-at><span>Friday 18 December</span> <span>3:30 PM EST</span></dd></div>
+        </dl>
         <p class="onward"><a class="btn" href="join.html">How to join</a><a class="btn quiet" href="join.html#modpack">Join with the modpack</a><a class="more" href="codex.html">Meet the relics and crystals in the Codex</a></p>
       </section>
     </div>

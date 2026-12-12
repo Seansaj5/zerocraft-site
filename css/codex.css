@@ -150,7 +150,6 @@ html { scrollbar-gutter: stable; --left: 50vw; --right: 50vw; }
 .model .fallback { position: absolute; inset: 15%; transform: perspective(760px) rotateY(calc(var(--lx, 0) * 13deg)) rotateX(calc(var(--ly, 0) * -10deg)); transition: transform .5s var(--ease); }
 .model .fallback .halo { translate: calc(var(--lx, 0) * -12px) calc(var(--ly, 0) * -9px); transition: translate .5s var(--ease); }
 .model .fallback .lit.px { width: min(46%, 208px); }
-.stage[data-enraged] .pedestal { background: #1d0d0e; }
 .stage-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 44px; margin-top: 10px; }
 .stage-tools button { min-height: 44px; padding: 0 18px; border: 1px solid #ffffff2b; border-radius: var(--r); background: linear-gradient(165deg, #ffffff17, #ffffff0a); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .2s, background-color .2s, transform .25s var(--ease); -webkit-tap-highlight-color: transparent; }
 .stage-tools button:active { transform: scale(.975); }
@@ -388,3 +387,7 @@ html[data-modal][data-layout="sheet"] .codex { transform: scale(.955); transform
 @media (prefers-reduced-motion: reduce) {
   .codex, .card, .card::after, .card .art, .card .art > .lit, .preview, .pedestal, .model, .model .fallback, .hint, .thumb-glass, .roll-well, .roll-name, .roll-tier { transition: none; }
 }
+/* The open entry's name rolling in (js/codex.js write()): the reels run on a copy over the name, which waits unseen. */
+.words { position: relative; }
+.words > .name-reels { position: absolute; margin: 0; pointer-events: none; animation: none !important; }
+#detail-name.under-reels { color: transparent; }
