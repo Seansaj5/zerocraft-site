@@ -27,7 +27,7 @@ export function mountFrontStream(section) {
     name.style.setProperty('--line-y', `${line.toFixed(1)}px`);
     const off = 2 * (top + line) / section.clientHeight - 1;
     // (A tall screen would stand the stream on end; it is laid flat there too, so the line always goes through the name.)
-    return section.clientWidth / section.clientHeight < 0.85 ? { angle: -90, originX: off, originY: 0, flare: 0.8 } : { angle: 0, originX: 0, originY: off, flare: 1 };
+    return section.clientWidth / section.clientHeight < 0.85 ? { angle: -90, originX: off, originY: 0, flare: 0.25 } : { angle: 0, originX: 0, originY: off, flare: 0.25 };
   };
 
   // The light of a pulse, on the letters it is passing. Written only when it changes.
@@ -45,7 +45,7 @@ export function mountFrontStream(section) {
     name.style.setProperty('--pulse', next ? Math.min(1, power).toFixed(2) : '0');
   };
 
-  const stream = mountStream(section, { backgroundColor: '#020106', clear: true, burstEvery: 4.5, onLight, ...aim() });
+  const stream = mountStream(section, { backgroundColor: '#020106', clear: true, burstEvery: 9, glow: 0.7, intensity: 0.8, sheen: 0.5, grain: 0.12, onLight, ...aim() });
   if (!stream) { probe.remove(); section.classList.remove('has-stream'); return null; }
 
   const again = () => stream.set(aim());
