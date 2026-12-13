@@ -3,7 +3,7 @@
 .jv { position: relative; width: 100%; max-width: min(960px, max(560px, calc((100svh - 240px) * 16 / 9))); margin-inline: auto; text-align: left; }
 .jv [hidden] { display: none !important; }
 
-.jv-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid #ffffff1f; border-radius: var(--r, 14px); background: #020106; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.jv-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid #ffffff1f; border-radius: var(--r, 14px); background: #020106; -webkit-user-select: none; user-select: none; }
 .jv-sky { position: absolute; inset: 0; pointer-events: none; }
 .jv-world { position: absolute; left: 50%; top: 50%; width: 400px; height: 320px; transform: translate(-50%, -50%); pointer-events: none; }
 .jv-scene { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; visibility: hidden; }
@@ -62,21 +62,8 @@
 
 .jv-cursor { position: absolute; z-index: 3; left: -1.5px; top: -1.5px; width: 18px; height: 26px; transform-origin: 0 0; fill: #fff; stroke: #140a24; stroke-width: 1.5; stroke-linejoin: round; }
 
-/* Under the stage: the words, the bar and the buttons. */
+/* Under the stage: the words. */
 .jv-caption { min-height: 2.9em; margin: 14px 0 4px; font-size: 17px; line-height: 1.45; color: var(--ink, #fff); text-wrap: balance; overflow-wrap: anywhere; }
-.jv-track { position: relative; display: flex; align-items: center; height: 44px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
-.jv-seg { position: relative; flex-basis: 0; height: 6px; overflow: hidden; background: #ffffff26; }
-.jv-seg:first-child { border-radius: 2px 0 0 2px; }
-.jv-seg:nth-last-child(2) { border-radius: 0 2px 2px 0; }
-.jv-seg i { display: block; height: 100%; background: var(--orchid, #b24bff); transform: scaleX(0); transform-origin: left; }
-/* The chapter marks: a cut in the bar where each one starts. */
-.jv-seg + .jv-seg::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--void, #020106); }
-.jv-thumb { position: absolute; left: 0; top: 50%; width: 8px; height: 18px; margin: -9px 0 0 -4px; border-radius: 3px; background: var(--ink, #fff); }
-.jv-buttons { display: flex; align-items: center; gap: 10px; }
-.jv .jv-btn { flex: none; width: 48px; min-height: 48px; padding: 0; }
-.jv-btn svg { width: 22px; height: 22px; fill: currentColor; }
-.jv-chapter { min-width: 0; margin-left: 4px; overflow: hidden; font-size: 15px; font-weight: 600; color: var(--soft, #dcd5ea); white-space: nowrap; text-overflow: ellipsis; }
-.jv-time { flex: none; margin-left: auto; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--dim, #a59fb6); white-space: nowrap; }
 .jv-chapters { display: none; }
 
 /* A phone held upright: a taller picture, but short enough that the controls are on the same screen. */
@@ -89,7 +76,6 @@
 .jv.jv-fold { display: grid; grid-template-columns: calc(var(--fold-a, 50vw) - var(--fold-gap, 14px) - var(--jv-in, 0px)) minmax(0, 1fr); column-gap: calc(var(--fold-b, 50vw) - var(--fold-a, 50vw) + var(--fold-gap, 14px) * 2); align-items: start; max-width: none; }
 .jv-fold .jv-stage { aspect-ratio: auto; height: clamp(380px, calc(100svh - 260px), 500px); }
 .jv-fold .jv-caption { margin-top: 0; min-height: 4.35em; }
-.jv-fold .jv-chapter { display: none; }
 .jv-fold .jv-chapters { display: block; margin: 12px 0 0; padding: 0; list-style: none; }
 .jv-chapters button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-s, 9px); background: none; font: inherit; font-size: 15px; color: var(--dim, #a59fb6); text-align: left; cursor: pointer; }
 .jv-chapters button span:last-child { font-size: 14px; font-variant-numeric: tabular-nums; }

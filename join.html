@@ -28,12 +28,14 @@
 <script type="module" src="js/join.js" blocking="render"></script>
 <script type="module" src="js/join-video.js"></script>
 <script type="module" src="js/fx/neon-reveal.js"></script>
+<link rel="stylesheet" href="css/fx/light-droplets.css">
+<script type="module" src="js/fx/light-droplets.js"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"><canvas></canvas></div>
 <div class="grain" aria-hidden="true"></div>
 
-<main id="main" class="join-page">
+<main id="main" class="join-page" data-fx-drops>
   <!-- The short film of the simple way in (js/join-video.js), the page's one showpiece. -->
   <section class="join-film" aria-label="Watch how to join"><div data-join-video></div></section>
   <div class="join-grid" id="steps">

@@ -2,19 +2,19 @@
 //
 // THE TWO PICTURES, AND HOW TO CHANGE THEM
 //   Both live in img/discord/ and are named in discord.html, each on one <img data-pic> with a comment above it:
-//     the logo frame     img/discord/logo.jpg          (the square picture over the squares)
+//     the logo frame     img/discord/logo.jpg          (cut to a circle, inside the ring of words)
 //     the window frame   img/discord/space-still.png   the still picture, in src
 //                        img/discord/space.gif         the animation that plays over it, in data-moving
 //   To change one, save the new picture over the old file (same name), or put a new file in img/discord/ and write
 //   its name in that src (and data-moving). Nothing else needs touching:
-//     - the logo is always shown whole, in a rounded square, whatever its shape;
+//     - the logo is cut to a circle: keep what matters in the middle of it;
 //     - the window takes the picture's own shape, read off the file: a tall phone screenshot (about 9 by 19.5)
 //       stands upright, a wide desktop one lies flat, and neither is stretched;
-//     - a plain screenshot needs only src: take data-moving out and the Pause button goes with it;
+//     - a plain screenshot needs only src: take data-moving out;
 //     - change the alt text beside it to say what the new picture shows, and the caption under the window
 //       (<span data-caption>) if it no longer fits;
 //     - if a file is missing the frame does not break: it stays, empty, with a line saying a picture is on its way.
-//   The window shows the still and plays the animation only when asked (its button, or a tap).
+//   The window plays the animation all the time, round and round (the still stays only with reduced motion).
 //
 // WHAT IS A STAND-IN
 //   The list under "Inside" is drawn from data/discord.json. Every entry there marked "placeholder": true is a
@@ -39,7 +39,7 @@
 //   - the three steps tick off and are remembered on this device. "Get on the whitelist" and "Copy the address" are
 //     steps of the How to join page too, so a tick here is a tick there, and the other way round.
 //
-// window.zcDiscord = { counts(), refresh(), system(), motion() } is for the tests and for taking pictures.
+// window.zcDiscord = { counts(), refresh(), motion() } is for the tests and for taking pictures.
 import { ADDRESS, DISCORD } from './config.js';
 import { copyText, mountNav } from './nav.js';
 import { mountReveals, whenSeen } from './reveal.js';
@@ -48,7 +48,6 @@ import { mountSpace } from './space.js';
 const EVERY = 3 * 60 * 1000;   // how often the numbers are asked for again while the tab is showing
 const PATIENCE = 5000;         // how long Discord is given to answer
 const AGAIN = 20 * 1000;       // pressing the logo asks again, but not more often than this
-const ROOM = 160;              // the most squares there are under the logo
 const MINE = 'zerocraft.discord', HOME = 'zerocraft.join';   // localStorage: this page's ticks, and the How to join page's
 const SHARED = new Set(['whitelist', 'address']);            // the steps that are the How to join page's steps too
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -106,84 +105,27 @@ function mountFrame(frame) {
 }
 
 /**
- * The window. If it has an animation, it plays once the window has been seen (never by itself with reduced motion),
- * a button pauses and plays it, and a tap on the window does the same.
+ * The window. If it has an animation, it plays all the time, round and round, as soon as it has come: there is nothing
+ * to press. With reduced motion asked for, the still stays.
  */
 function mountWindow(frame) {
-  const { box, img, still, moving, state } = mountFrame(frame);
-  const button = $('[data-motion]', frame), say = $('[data-window-say]', frame);
-  let playing = false, arrived = null;
-  // Only a still and an animation together can be paused and played: with one of them missing the button goes.
-  const whole = () => state() === 'whole';
-  const settle = () => { if (!whole() && button) { button.hidden = true; playing = false; frame.dataset.playing = 'false'; } };
-  const paint = () => {
-    frame.dataset.playing = String(playing);
-    if (!button) return;
-    button.textContent = playing ? 'Pause' : 'Play';
-    button.setAttribute('aria-label', playing ? 'Pause the animation' : 'Play the animation');
-  };
-  /** Fetches the animation ahead of showing it, once: true if it came. */
-  const fetched = () => (arrived ??= new Promise((done) => { const ahead = new Image(); ahead.onload = () => done(true); ahead.onerror = () => done(false); ahead.src = moving; }));
-  async function play() {
-    if (!moving || playing || !whole()) return playing;
-    if (!(await fetched()) || !whole()) { if (button) button.hidden = true; return false; }
-    img.src = moving; playing = true; paint();
-    return true;
-  }
-  function pause() {
-    if (!playing || !whole()) return;
-    img.src = still; playing = false; paint();
-  }
-  if (moving && button && whole()) {
-    button.hidden = false;
-    paint();
-    img.addEventListener('error', settle);
-    button.addEventListener('click', async () => {
-      if (playing) pause(); else await play();
-      if (say) say.textContent = playing ? 'The animation is playing.' : 'The animation is paused.';
-    });
-    box.addEventListener('click', () => { if (whole()) { if (playing) pause(); else play(); } });
+  const { img, moving, state } = mountFrame(frame);
+  let playing = false;
+  frame.dataset.playing = 'false';
+  if (moving && state() === 'whole' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Fetched ahead, so the still is never swapped for a blank while the animation loads.
+    const ahead = new Image();
+    ahead.onload = () => { if (state() === 'whole') { img.src = moving; playing = true; frame.dataset.playing = 'true'; } };
+    ahead.src = moving;
   }
   return { state: () => ({ playing, src: img.getAttribute('src') }) };
 }
 
-// ---- the squares: one for every member ---------------------------------------------------------------------------
+// ---- the logo: pressing it asks again ------------------------------------------------------------------------------
 
-/**
- * The squares under the logo. setCounts({ members, online }) puts one there for every member, or one for every few
- * when there are more members than room, and lights the ones that are online. A press on the logo calls `onPress`.
- * Returns { setCounts, state }.
- */
-function mountRoster(system, { onPress }) {
-  const grid = $('[data-roster]', system), press = $('[data-ping]', system), legend = $('[data-legend]');
-  let per = 1, dots = 0, lit = 0;
-
-  /** The order the squares light in: the same every time, so one that was lit stays lit when the numbers change. */
-  function order(n) {
-    const list = Array.from({ length: n }, (_, i) => i);
-    let seed = 20261218;
-    for (let i = n - 1; i > 0; i--) {
-      seed = (seed * 1103515245 + 12345) % 2147483648;
-      const j = seed % (i + 1);
-      [list[i], list[j]] = [list[j], list[i]];
-    }
-    return list;
-  }
-  function setCounts({ members, online }) {
-    per = Math.max(1, Math.ceil(members / ROOM));
-    dots = Math.ceil(members / per);
-    lit = online > 0 ? clamp(Math.round(online / per), 1, dots) : 0;
-    if (grid.children.length !== dots) grid.replaceChildren(...Array.from({ length: dots }, (_, i) => el('i', { style: `--n: ${i}` })));
-    const on = new Set(order(dots).slice(0, lit));
-    [...grid.children].forEach((square, i) => square.classList.toggle('on', on.has(i)));
-    if (legend) {
-      legend.textContent = per === 1 ? 'Each square is a member. The lit ones are online now.' : `Each square is ${plain(per)} members. The lit ones are online now.`;
-      legend.dataset.on = '';
-    }
-  }
-
-  press.addEventListener('click', () => onPress?.());
-  return { setCounts, state: () => ({ dots, lit, per }) };
+/** A press on the logo calls `onPress`. */
+function mountLogo(system, { onPress }) {
+  $('[data-ping]', system).addEventListener('click', () => onPress?.());
 }
 
 // ---- the numbers: asked of Discord ---------------------------------------------------------------------------------
@@ -370,7 +312,7 @@ mountFacts();
 mountFrame($('[data-frame="logo"]'));
 const pane = mountWindow($('[data-frame="window"]'));
 let counts = null;
-const system = mountRoster($('[data-system]'), {
+mountLogo($('[data-system]'), {
   // Pressing the logo asks again who is there (not more often than AGAIN), and says the answer for a screen reader.
   onPress: async () => {
     const say = $('[data-system-say]');
@@ -378,10 +320,10 @@ const system = mountRoster($('[data-system]'), {
     if (say) { say.textContent = ''; say.textContent = got ? `${plain(got.members)} members, ${plain(got.online)} online now.` : 'Discord did not answer just now.'; }
   },
 });
-counts = mountCounts({ onCounts: (next) => system.setCounts(next) });
+counts = mountCounts({});
 mountSteps();
 mountReveals();
 mountInside();
 
-window.zcDiscord = { counts: () => counts.have(), refresh: () => counts.refresh(), system: () => system.state(), motion: () => pane.state() };
+window.zcDiscord = { counts: () => counts.have(), refresh: () => counts.refresh(), motion: () => pane.state() };
 document.documentElement.dataset.discord = 'ready';

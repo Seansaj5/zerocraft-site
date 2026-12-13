@@ -3,8 +3,8 @@
 // thing and the words underneath. Put <div data-join-video></div> on a page with css/base.css, css/join-video.css and
 // this script; it builds itself inside.
 //
-// Everything on screen is worked out from one number, the time, so playing, pausing and dragging the bar are the same
-// code. It starts when it is scrolled to, rests when it is off screen, and with reduced motion it is a still list.
+// Everything on screen is worked out from one number, the time. It has nothing to press: it starts when it is scrolled
+// to, goes round and round, rests when it is off screen, and with reduced motion it is a still list.
 import { ADDRESS, DISCORD, LAUNCH, VERSION } from './config.js';
 import { createEclipse } from './eclipse.js';
 
@@ -57,12 +57,6 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStar
 export const chapterAt = (t) => CHAPTERS.reduce((found, c, i) => (t >= c.at ? i : found), 0);
 export const captionAt = (t) => ASIDES.find((a) => t >= a.at && t < a.to)?.say ?? CHAPTERS[chapterAt(t)].say;
 
-const ICONS = {
-  play: '<path d="M8 5.5v13l11-6.5z"/>',
-  pause: '<path d="M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z"/>',
-  replay: '<path d="M12 5a7 7 0 1 1-6.700 9h2.100A5 5 0 1 0 12 7c-1.400 0-2.600.55-3.500 1.450L11 11H5V5l2.100 2.100A7 7 0 0 1 12 5z"/>',
-};
-const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
 // ---- the drawings --------------------------------------------------------------------------------------------------
 
@@ -170,27 +164,14 @@ function makePlayer(root) {
     </div>
     <div class="jv-side">
       <p class="jv-caption" data-caption></p>
-      <div class="jv-controls">
-        <div class="jv-track" role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0" aria-valuemax="${DURATION}" aria-valuenow="0">
-          ${CHAPTERS.map((c, i) => `<span class="jv-seg" title="${c.name}" style="flex-grow: ${((CHAPTERS[i + 1]?.at ?? DURATION) - c.at).toFixed(2)}"><i></i></span>`).join('')}
-          <b class="jv-thumb"></b>
-        </div>
-        <div class="jv-buttons">
-          <button class="btn quiet jv-btn" type="button" data-play aria-label="Play">${icon('play')}</button>
-          <button class="btn quiet jv-btn" type="button" data-replay aria-label="Play from the start">${icon('replay')}</button>
-          <span class="jv-chapter" data-chapter></span>
-          <span class="jv-time" data-time></span>
-        </div>
-      </div>
       <ol class="jv-chapters" aria-label="Chapters">${CHAPTERS.map((c) => `<li><button type="button" data-at="${c.at}"><span>${c.name}</span><span>${clock(c.at)}</span></button></li>`).join('')}</ol>
     </div>
     <div class="sr"></div>`;
   const $ = (sel) => root.querySelector(sel), $$ = (sel) => [...root.querySelectorAll(sel)];
   $('.sr').append(...steps(true));
 
-  const stage = $('.jv-stage'), sky = $('.jv-sky'), world = $('.jv-world'), cursor = $('.jv-cursor'), track = $('.jv-track'), thumb = $('.jv-thumb');
-  const caption = $('[data-caption]'), chapterName = $('[data-chapter]'), time = $('[data-time]'), playButton = $('[data-play]');
-  const fills = $$('.jv-seg i'), chapterButtons = $$('.jv-chapters button');
+  const stage = $('.jv-stage'), sky = $('.jv-sky'), world = $('.jv-world'), cursor = $('.jv-cursor');
+  const caption = $('[data-caption]'), chapterButtons = $$('.jv-chapters button');
   const layer = Object.fromEntries($$('[data-scene]').map((el) => [el.dataset.scene, el]));
   const target = Object.fromEntries($$('[data-t]').map((el) => [el.dataset.t, el]));
   const part = Object.fromEntries($$('[data-p]').map((el) => [el.dataset.p, el]));
@@ -281,35 +262,24 @@ function makePlayer(root) {
     // Under the stage.
     const chapter = chapterAt(t), words = captionAt(t);
     if (caption.textContent !== words) caption.textContent = words;
-    chapterName.textContent = CHAPTERS[chapter].name;
-    time.textContent = `${clock(t)} / ${clock(DURATION)}`;
-    CHAPTERS.forEach((c, i) => { const end = CHAPTERS[i + 1]?.at ?? DURATION; fills[i].style.transform = `scaleX(${clamp((t - c.at) / (end - c.at)).toFixed(4)})`; });
-    thumb.style.left = `${((t / DURATION) * 100).toFixed(3)}%`;
-    track.setAttribute('aria-valuenow', String(Math.round(t)));
-    track.setAttribute('aria-valuetext', `${clock(t)}, ${CHAPTERS[chapter].name}`);
     chapterButtons.forEach((b, i) => { if (i === chapter) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     root.dataset.part = CHAPTERS[chapter].id;
   };
 
-  const face = () => {
-    const what = playing ? 'pause' : 'play';
-    playButton.innerHTML = icon(what);
-    playButton.setAttribute('aria-label', playing ? 'Pause' : t >= DURATION ? 'Play again' : 'Play');
-    root.dataset.playing = String(playing);
-  };
+  const face = () => { root.dataset.playing = String(playing); };
 
   const tick = (now) => {
     frame = 0;
     if (!playing) return;
-    if (last) t = Math.min(DURATION, t + Math.min(0.25, Math.max(0, (now - last) / 1000)));
+    // At the end it goes round again, from the eclipse: there is nothing to press.
+    if (last) t += Math.min(0.25, Math.max(0, (now - last) / 1000));
+    if (t >= DURATION) t %= DURATION;
     last = now;
     paint();
-    if (t >= DURATION) { stop(); return; }
     frame = requestAnimationFrame(tick);
   };
   const run = () => {
     if (playing) return;
-    if (t >= DURATION) t = 0;
     playing = true; last = 0; face();
     frame = requestAnimationFrame(tick);
   };
@@ -319,45 +289,16 @@ function makePlayer(root) {
     frame = 0;
     face();
   };
-  // What the visitor asks for is remembered: a film they paused stays paused when they scroll back to it.
   const play = () => { held = false; run(); };
   const pause = () => { held = true; stop(); };
-  const toggle = () => (playing ? pause() : play());
   const seek = (to) => { t = clamp(to, 0, DURATION); last = 0; paint(); face(); };
-
-  playButton.addEventListener('click', toggle);
-  $('[data-replay]').addEventListener('click', () => { seek(0); play(); });
-  stage.addEventListener('click', toggle);
   chapterButtons.forEach((b) => b.addEventListener('click', () => { seek(Number(b.dataset.at) + 0.01); play(); }));
-
-  let drag = null;
-  const under = (event) => { const box = track.getBoundingClientRect(); return clamp((event.clientX - box.left) / box.width) * DURATION; };
-  track.addEventListener('pointerdown', (event) => {
-    if (event.button > 0) return;
-    drag = { id: event.pointerId, was: playing };
-    try { track.setPointerCapture(event.pointerId); } catch { /* a pointer that is already gone: the press still counts */ }
-    stop();
-    seek(under(event));
-  });
-  track.addEventListener('pointermove', (event) => { if (drag?.id === event.pointerId) seek(under(event)); });
-  const letGo = (event) => {
-    if (drag?.id !== event.pointerId) return;
-    const { was } = drag;
-    drag = null;
-    if (was && t < DURATION) run();
-  };
-  track.addEventListener('pointerup', letGo);
-  track.addEventListener('pointercancel', letGo);
-  track.addEventListener('keydown', (event) => {
-    const to = { ArrowLeft: t - 2, ArrowDown: t - 2, ArrowRight: t + 2, ArrowUp: t + 2, Home: 0, End: DURATION, PageDown: CHAPTERS[Math.max(0, chapterAt(t) - 1)].at, PageUp: CHAPTERS[chapterAt(t) + 1]?.at ?? DURATION }[event.key];
-    if (to !== undefined) { event.preventDefault(); seek(to); } else if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); toggle(); }
-  });
 
   // On screen: starts when half of it shows, rests when less than a quarter does.
   const watch = new IntersectionObserver(([entry]) => {
     // (A player taller than the window can never show half of itself, so a window half full of it counts too.)
     const share = Math.max(entry.intersectionRatio, entry.intersectionRect.height / (entry.rootBounds?.height || innerHeight));
-    if (share >= 0.5) { if (!seen) { seen = true; if (!held && t < DURATION) run(); } } else if (share < 0.25) { seen = false; if (playing) stop(); }
+    if (share >= 0.5) { if (!seen) { seen = true; if (!held) run(); } } else if (share < 0.25) { seen = false; if (playing) stop(); }
   }, { threshold: [0, 0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 1] });
   watch.observe(stage);
 

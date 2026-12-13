@@ -1,5 +1,19 @@
 [
   {
+    "id": "utility-crystals",
+    "kind": "Crystals",
+    "title": "Three new crystals for getting things done",
+    "text": "Each of the first three tiers has a fifth crystal now. The North Star, a common, leads you home on a trail of stars, or back to where you last died. The Elf Magnet, a rare, pulls loose items and experience to you, and drops what you mine straight into your pack. The Gingerbread Ward, an epic, keeps monsters away from your camp for a minute. All three are crafted at a table.",
+    "href": "codex.html#north-star",
+    "link": "Open the first of them in the Codex",
+    "art": [
+      "art/codex/north_star.png",
+      "art/codex/elf_magnet.png",
+      "art/codex/gingerbread_ward.png"
+    ],
+    "light": "#ffd166"
+  },
+  {
     "id": "boss-crystals",
     "kind": "Crystals",
     "title": "Every boss keeps a Santa crystal",

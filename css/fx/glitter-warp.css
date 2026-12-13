@@ -1,6 +1,0 @@
-/* The star warp behind the Field guide's heading (js/fx/glitter-warp.js): wider than the column, dim, and gone by its bottom edge. */
-[data-fx-warp] { position: relative; isolation: isolate; }
-[data-fx-warp] > .fx-warp { position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(-1 * var(--edge-l, 24px)); width: calc(100% + var(--edge-l, 24px) + var(--edge-r, 24px)); height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; -webkit-mask-image: radial-gradient(120% 90% at 50% 38%, #000 35%, #0000 78%); mask-image: radial-gradient(120% 90% at 50% 38%, #000 35%, #0000 78%); }
-[data-fx-warp] > .fx-warp.on { opacity: .9; }
-html.duo [data-fx-warp] > .fx-warp { left: 0; width: 100%; }
-@media (prefers-reduced-motion: reduce) { [data-fx-warp] > .fx-warp { transition: none; } }

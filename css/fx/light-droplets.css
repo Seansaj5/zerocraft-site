@@ -1,0 +1,6 @@
+/* The light droplets behind the How to join page (js/fx/light-droplets.js): fixed over the starfield, under the page,
+   dim enough that every word stays easy to read, and faded towards the middle where the words are. */
+.fx-drops { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; -webkit-mask-image: radial-gradient(70% 60% at 50% 50%, #0009, #000); mask-image: radial-gradient(70% 60% at 50% 50%, #0009, #000); }
+.fx-drops.on { opacity: .8; }
+.fx-drops canvas { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .fx-drops { transition: none; } }

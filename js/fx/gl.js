@@ -40,6 +40,7 @@ export function program(gl, vertex, fragment) {
     else if (u.type === gl.FLOAT_VEC2) gl.uniform2fv(u.at, value);
     else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.at, value);
     else if (u.type === gl.FLOAT_VEC4) gl.uniform4fv(u.at, value);
+    else if (u.type === gl.FLOAT_MAT4) gl.uniformMatrix4fv(u.at, false, value);
   };
   return { p, set };
 }

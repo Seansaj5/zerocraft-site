@@ -1,0 +1,7 @@
+/* The spectral drape behind the Field guide's heading (js/fx/spectral-drape.js): wider than the column, faded out at its
+   foot (before the commands start) and at its sides, at its edges so it sits in the dark rather than in a box. */
+[data-fx-drape] { position: relative; isolation: isolate; }
+[data-fx-drape] > .fx-drape { position: absolute; z-index: -1; top: 0; left: calc(-1 * var(--edge-l, 24px)); width: calc(100% + var(--edge-l, 24px) + var(--edge-r, 24px)); height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; -webkit-mask-image: linear-gradient(#000 38%, #0000 72%), linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000); -webkit-mask-composite: source-in; mask-image: linear-gradient(#000 38%, #0000 72%), linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000); mask-composite: intersect; }
+[data-fx-drape] > .fx-drape.on { opacity: .95; }
+html.duo [data-fx-drape] > .fx-drape { left: 0; width: 100%; }
+@media (prefers-reduced-motion: reduce) { [data-fx-drape] > .fx-drape { transition: none; } }

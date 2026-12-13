@@ -40,9 +40,9 @@ function orbit(frame) {
   }
   host.prepend(svg);
 
-  // Centred on the logo, a little wider than it, wherever the layout puts it.
+  // Centred on the logo, just outside its circle, wherever the layout puts it.
   const place = () => {
-    const size = frame.offsetWidth * 1.36;
+    const size = frame.offsetWidth * 1.22;
     Object.assign(svg.style, { width: `${size}px`, height: `${size}px`, left: `${frame.offsetLeft + frame.offsetWidth / 2 - size / 2}px`, top: `${frame.offsetTop + frame.offsetHeight / 2 - size / 2}px` });
   };
   place();

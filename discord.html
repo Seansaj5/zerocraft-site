@@ -23,7 +23,7 @@
 <div class="sky" aria-hidden="true"><canvas></canvas></div>
 <div class="grain" aria-hidden="true"></div>
 
-<main id="main" class="discord" data-fx-waves>
+<main id="main" class="discord" data-fx-waves data-opacity="0.55" data-size="3.4">
   <!-- The top: the words and the way in on one side, the logo and everyone who is in there on the other. -->
   <section class="dc-top" aria-labelledby="top-h">
     <div class="dc-words">
@@ -48,16 +48,13 @@
     <div class="dc-who">
       <div class="system" data-system>
         <!-- THE LOGO FRAME. To change the picture, replace img/discord/logo.jpg, or put another file in img/discord/
-             and name it in src here. It is shown whole, whatever its shape. No file, and the frame waits, empty. -->
+             and name it in src here. It is cut to a circle, inside the ring of words. No file, and the frame waits, empty. -->
         <figure class="frame logo" data-frame="logo">
           <img class="pic" src="img/discord/logo.jpg" alt="The ZeroCraft logo" decoding="async" data-pic>
           <span class="empty" data-empty hidden><b>The logo is on its way</b></span>
           <button class="ping" type="button" data-ping aria-label="See who is online now"></button>
         </figure>
-        <!-- A square for every member, the online ones lit (js/discord.js). -->
-        <div class="roster" data-roster aria-hidden="true"></div>
       </div>
-      <p class="legend" data-legend></p>
       <p class="sr" role="status" data-system-say></p>
     </div>
   </section>
@@ -68,7 +65,7 @@
       <h2 class="display" id="inside-h" data-reveal>A window into the server.</h2>
     </div>
     <!-- THE WINDOW FRAME. src is the still picture; data-moving, if it is there, is the animation that plays over it
-         (never with reduced motion, until it is asked for). To change it, replace the files in img/discord/, or name
+         (always, round and round; never with reduced motion). To change it, replace the files in img/discord/, or name
          others here. A plain screenshot needs only src: leave data-moving out. The frame takes the picture's own
          shape, a tall phone screenshot or a wide desktop one. No file, and the frame waits, empty. -->
     <figure class="frame window" data-frame="window" data-reveal>
@@ -78,9 +75,7 @@
       </div>
       <figcaption>
         <span data-caption>From the ZeroCraft Discord.</span>
-        <button type="button" data-motion hidden>Pause</button>
       </figcaption>
-      <p class="sr" role="status" data-window-say></p>
     </figure>
     <div class="inside-list">
       <p class="lede" data-reveal>Choose a place to see what it is for.</p>

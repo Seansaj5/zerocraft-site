@@ -36,6 +36,15 @@
     "passive": "Absorption III while it is in your hand."
   },
   {
+    "id": "north-star", "plugin": "north_star", "name": "North Star", "tier": "common", "status": "live",
+    "art": "art/codex/north_star.png",
+    "model": "north-star",
+    "tagline": "Every road home starts with looking up.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes). It is not sold in /shop." },
+    "effect": "Guiding Light: for 8 seconds a trail of little stars leads you home, to your bed or respawn point, or the world spawn if you have none. Crouch to be led back to where you last died instead. Only you see the stars.",
+    "passive": "Night Vision while it is in your hand."
+  },
+  {
     "id": "pocket-cane", "plugin": "pocket_cane", "name": "Pocket-Cane", "tier": "rare", "status": "live",
     "art": "art/codex/pocket_cane.png",
     "model": "pocket-cane",
@@ -72,6 +81,15 @@
     "passive": "Monsters leave you alone until you hit them first. Bosses do not."
   },
   {
+    "id": "elf-magnet", "plugin": "elf_magnet", "name": "Elf Magnet", "tier": "rare", "status": "live",
+    "art": "art/codex/elf_magnet.png",
+    "model": "elf-magnet",
+    "tagline": "Finders keepers. The elves insist.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes). It is not sold in /shop." },
+    "effect": "Gather Round: for 20 seconds, dropped items and experience within 8 blocks drift to you. Never what somebody else lost when they died, and nothing from ground that is not yours to take from.",
+    "passive": "Blocks you break drop straight into your pack while it is in your hand. What does not fit falls at your feet."
+  },
+  {
     "id": "elf-reconstructioners", "plugin": "elf_reconstructioners", "name": "Elf-Reconstructioners", "tier": "epic", "status": "live",
     "art": "art/codex/elf_reconstructioners.png",
     "model": "elf-reconstructioners",
@@ -106,6 +124,14 @@
     "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes), or bought in /shop." },
     "effect": "Northern Lights: hangs a curtain of aurora in front of you. It stops whatever enemies shoot, throw or beam through it. Your side gets Speed II and a heart; theirs is dazzled and slowed.",
     "passive": "You heal slowly under the night sky, or standing on snow or ice."
+  },
+  {
+    "id": "gingerbread-ward", "plugin": "gingerbread_ward", "name": "Gingerbread Ward", "tier": "epic", "status": "live",
+    "art": "art/codex/gingerbread_ward.png",
+    "model": "gingerbread-ward",
+    "tagline": "Nothing goes bump in the night. Not here.",
+    "obtain": { "kind": "recipe", "text": "Crafted at a crafting table (/recipes). It is not sold in /shop." },
+    "effect": "Ward the Hearth: sets a little gingerbread house down at your feet for a minute. Within 8 blocks no monster spawns, monsters are pushed back out, and creepers fizzle out instead of exploding. Players, arrows and relics pass as if it were not there. One ward at a time, and not at spawn, in the arena, the places or a boss fight."
   },
   {
     "id": "pocket-bakery", "plugin": "pocket_bakery", "name": "Mrs. Claus's Pocket-Bakery", "tier": "santa", "status": "live",

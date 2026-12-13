@@ -33,16 +33,10 @@
 @media (hover: hover) { .invite-copy:hover, .text-copy:hover, .frame figcaption button:hover { color: var(--ink); text-decoration-color: currentColor; } }
 .discord .copy-note { margin-top: 6px; color: var(--soft); }
 
-/* ---- the logo, and everyone in there ----
-   A square for every member, or for every few; the lit ones are online now (js/discord.js draws them from the
-   numbers). Pressing the logo asks again. */
+/* ---- the logo ----
+   A circle, with the ring of words (js/fx/text-orbit.js) running round it. Pressing the logo asks again who is there. */
 .dc-who { justify-self: center; width: min(100%, 460px); }
-.system { display: flex; flex-direction: column; align-items: center; gap: 26px; -webkit-tap-highlight-color: transparent; }
-.roster { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px; width: 100%; min-height: 58px; }
-.roster i { width: 10px; height: 10px; border-radius: 3px; background: #ffffff24; }
-.roster i.on { background: var(--accent); }
-.legend { min-height: 1.6em; margin-top: 14px; text-align: center; font-size: 14.5px; color: var(--dim); text-wrap: balance; opacity: 0; transition: opacity .5s ease .4s; }
-.legend[data-on] { opacity: 1; }
+.system { position: relative; display: flex; flex-direction: column; align-items: center; padding: 8% 0; -webkit-tap-highlight-color: transparent; }
 
 /* ---- a frame: a picture in a rounded square ----
    With no picture the frame is still a frame: a quiet surface and a line that says what is coming (.empty). */
@@ -54,9 +48,9 @@
 .frame .empty[hidden] { display: none; }
 .frame .empty b { font-size: 15px; font-weight: 600; color: var(--dim); text-wrap: balance; }
 
-/* The logo: shown whole, in a rounded square. */
-.frame.logo { width: min(64%, 270px); aspect-ratio: 1; border-radius: 24%; transition: transform .4s var(--spring); }
-.frame.logo .pic { object-fit: contain; }
+/* The logo: a circle, filling it, with a fine line round it that the ring of words sits just outside. */
+.frame.logo { width: min(64%, 270px); aspect-ratio: 1; border-radius: 50%; outline: 1px solid #c9b2ff40; transition: transform .4s var(--spring); }
+.frame.logo .pic { object-fit: cover; }
 .frame.logo .empty { padding: 10%; }
 /* Pressing the logo asks who is there. The whole frame is the button; it has no look of its own. */
 .ping { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -104,10 +98,16 @@
 /* The exchange: your line in the accent's glass, the answer on a quiet surface. */
 .talk { display: grid; gap: 8px; margin-top: 18px; max-width: 25em; }
 .talk .label { justify-self: start; margin-bottom: 2px; font-size: 14px; font-weight: 600; color: var(--dim); }
-.talk .said { max-width: 86%; min-height: 42px; padding: 10px 17px; border-radius: var(--r); font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; }
+/* Speech bubbles: solid, with a curled tail at the bottom corner on the speaker's side (the tail is the bubble's
+   own colour, cut to shape by a mask, and tucked under its corner). */
+.talk { gap: 10px; }
+.talk .said { position: relative; max-width: 86%; min-height: 42px; padding: 10px 17px; border-radius: 20px; font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; }
 .talk .said[hidden] { display: none; }
-.talk .you { justify-self: end; background: var(--glass); border: 1px solid var(--glass-line); color: #fff; }
-.talk .them { justify-self: start; background: #ffffff0f; border: 1px solid #ffffff1f; color: var(--ink); }
+.talk .said::after { content: ""; position: absolute; bottom: 0; width: 16px; height: 18px; background: var(--tail); -webkit-mask: var(--tail-shape) no-repeat 0 0 / 100% 100%; mask: var(--tail-shape) no-repeat 0 0 / 100% 100%; pointer-events: none; }
+.talk .you { --tail: #4d1ca3; --tail-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath d='M0 0h8c0 8 2.5 13.5 8 17.6-4.6.9-9.7-.6-13-3.4L0 18Z'/%3E%3C/svg%3E"); justify-self: end; margin-right: 8px; border-bottom-right-radius: 6px; background: linear-gradient(165deg, #7434d9, var(--tail) 78%); color: #fff; }
+.talk .them { --tail: #1d1928; --tail-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath d='M16 0H8c0 8-2.5 13.5-8 17.6 4.6.9 9.7-.6 13-3.4l3 3.8Z'/%3E%3C/svg%3E"); justify-self: start; margin-left: 8px; border-bottom-left-radius: 6px; background: var(--tail); color: var(--ink); }
+.talk .you::after { right: -8px; }
+.talk .them::after { left: -8px; }
 .inside-list > .fine { margin-top: 16px; }
 .inside-list > .fine[hidden] { display: none; }
 /* The list could not be had: its part of the page says nothing at all. */
@@ -159,17 +159,13 @@
 @media (max-width: 899px) {
   .dc-top { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 6px; min-height: 0; padding-top: calc(var(--nav-h) + 6px); padding-bottom: 40px; text-align: center; }
   .dc-who { order: -1; width: min(100%, 372px); }
-  .system { gap: 16px; }
   .frame.logo { width: min(52%, 200px, 22svh); }
-  .roster { gap: 4px; min-height: 40px; }
-  .roster i { width: 8px; height: 8px; border-radius: 2px; }
   .dc-top h1 { margin: 14px 0 18px; }
   .dc-top .lede { margin-inline: auto; }
   .counts { justify-content: center; margin-top: 16px; }
   .dc-actions { flex-direction: column; gap: 4px; margin-top: 14px; }
   .invite { justify-content: center; }
   .discord .dc-words .copy-note { margin-top: 0; }
-  .legend { margin: 8px 0 10px; font-size: 13.5px; }
   .dc-inside { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; max-width: 660px; }
   .dc-inside .frame.window, .inside-head, .inside-list { grid-column: 1; grid-row: auto; }
   .inside-head { text-align: center; }
@@ -181,12 +177,8 @@
 }
 /* A short screen in one column (the Duo closed): a smaller logo, so that the way in is still on the first screen. */
 @media (max-width: 899px) and (max-height: 720px) {
-  .system { gap: 10px; }
   .frame.logo { width: 120px; }
-  .roster { gap: 3px; min-height: 0; }
-  .roster i { width: 7px; height: 7px; }
   .dc-top h1 { margin: 10px 0 12px; }
-  .legend { margin-bottom: 8px; }
   .counts { margin-top: 10px; }
   .dc-actions { margin-top: 10px; }
 }
@@ -203,8 +195,6 @@
   .dc-top { justify-items: stretch; align-items: center; align-content: center; min-height: 100svh; padding-top: calc(var(--nav-h) + 16px); padding-bottom: 40px; text-align: left; }
   .dc-who { order: 0; grid-column: 1; grid-row: 1; width: 100%; }
   .frame.logo { width: min(68%, 220px); }
-  .roster i { width: 8px; height: 8px; }
-  .roster { gap: 4px; }
   .dc-words { grid-column: 2; grid-row: 1; }
   .dc-top h1 { font-size: 50px; margin: 14px 0 18px; }
   .dc-top .lede { margin-inline: 0; font-size: 16.5px; }
@@ -219,7 +209,6 @@
   .places { margin-top: 22px; }
   .place .soon { padding: 3px 8px; }
   .dc-inside h2, .dc-steps h2 { font-size: 34px; margin: 14px 0 14px; }
-  .legend { margin: 14px 0 0; }
   .frame.window figcaption { padding: 0 2px; font-size: 13.5px; }
   .place h3 button { font-size: 18.5px; gap: 12px; }
   .place .told { padding-left: 25px; }
@@ -244,5 +233,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frame.logo, .frame .pic, .counts, .legend, .place .fold, .place .fold > div, .place .turn, .dc-steps .track span { transition: none !important; }
+  .frame.logo, .frame .pic, .counts, .place .fold, .place .fold > div, .place .turn, .dc-steps .track span { transition: none !important; }
 }
