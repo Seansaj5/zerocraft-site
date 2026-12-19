@@ -1,4 +1,6 @@
 // The countdown to launch. One moment for every visitor, whatever their time zone, and "Live now" from then on.
+// The server can be joined before launch (there is no whitelist): what the countdown counts to is the game starting,
+// so the label reads "Starts ...", and js/join-note.js keeps a line that says you can come in already.
 // A countdown in a [data-opens] block also says so there: the block's data-state is "counting" or "open", its
 // [data-open] line reads "The server is open.", and data-opened="now" marks that it happened during this visit
 // (css/home.css brings the line in; arriving after the launch, it is simply there).
@@ -19,7 +21,7 @@ export function timeLeft(nowMs, launchIso) {
 
 /**
  * The launch moment in words: Eastern time, and the visitor's own time when that reads differently.
- * { day: "Friday 18 December", time: "3:30 PM EST", local: "8:30 PM your time" or "" }
+ * { day: "Saturday 19 December", time: "4:00 PM EST", local: "9:00 PM your time" or "" }
  */
 export function launchWords(launchIso) {
   const when = new Date(launchIso), zone = 'America/New_York';
@@ -93,7 +95,7 @@ export function mountCountdown(el) {
   }
   if (block) block.dataset.state = 'counting';
   if (label) {
-    label.textContent = `Opens ${words.day} · ${words.time}`;
+    label.textContent = `Starts ${words.day} · ${words.time}`;
     if (words.local) { const mine = document.createElement('span'); mine.className = 'local'; mine.textContent = ` · ${words.local}`; label.append(mine); }
   }
   tick();

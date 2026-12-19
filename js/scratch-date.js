@@ -1,4 +1,4 @@
-// The front page's opening date is under a scratch-off (js/scratch-card.js): the date and the countdown stay hidden
+// The front page's countdown is under a scratch-off (js/scratch-card.js): the date and the countdown stay hidden
 // until a player has scratched it open (what shows through the holes before that is only question marks). When it opens, the countdown's numbers speed up into place (js/speeding.js).
 import { mountScratch } from './scratch-card.js';
 import { countTo } from './speeding.js';
@@ -8,7 +8,7 @@ import { LAUNCH } from './config.js';
 const host = document.querySelector('.arrival [data-opens]');
 // (Once the server is open there is nothing left to hide: the page just says it is live.)
 if (host && !timeLeft(Date.now(), LAUNCH).live) {
-  mountScratch(host, { take: ':scope > p', label: 'Scratch for the opening date', describe: 'Scratch to reveal when the server opens. Press Enter to reveal.', foilColor: '#4a1f96' });
+  mountScratch(host, { take: ':scope > p', label: 'Scratch for the countdown', describe: 'Scratch to reveal how long is left until the game starts. Press Enter to reveal.', foilColor: '#4a1f96' });
   // Until it is fully open the scratched holes show only question marks: the date and the countdown stay a mystery.
   const mystery = Object.assign(document.createElement('div'), { className: 'scratch-mystery' });
   mystery.setAttribute('aria-hidden', 'true');

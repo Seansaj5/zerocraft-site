@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Discord · ZeroCraft</title>
-<meta name="description" content="The ZeroCraft Discord: where the players talk, and where you ask to be whitelisted. See who is online now, take the invite, and tick off what to do when you join.">
+<meta name="description" content="The ZeroCraft Discord: where the players talk. There is no whitelist, so you do not need it to get in. See who is online now, take the invite, and tick off what to do when you join.">
 <meta name="theme-color" content="#020106">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
@@ -28,7 +28,7 @@
   <section class="dc-top" aria-labelledby="top-h">
     <div class="dc-words">
       <h1 class="display" id="top-h">Talk to <i>everyone.</i></h1>
-      <p class="lede">The ZeroCraft Discord is where the players are. It is also the way in: the server is whitelisted, and this is where you ask.</p>
+      <p class="lede">The ZeroCraft Discord is where the players are. You do not need it to get in: the server has no whitelist, and anyone can join.</p>
       <!-- How many are in the Discord and how many are online, asked of Discord itself (js/discord.js). Not there until it answers. -->
       <p class="counts" data-counts>
         <i class="beat" aria-hidden="true"></i>
@@ -86,12 +86,12 @@
     </div>
   </section>
 
-  <!-- What to do when you join: three steps to tick off. Two of them are steps of the How to join page too, and are ticked there as well. -->
+  <!-- What to do when you join: two steps to tick off. Copying the address is a step of the How to join page too, and is ticked there as well. -->
   <section class="dc-steps" id="steps" aria-labelledby="steps-h">
     <div class="steps-head">
-      <h2 class="display" id="steps-h" data-reveal>Start with these <span data-count="steps">three</span>.</h2>
+      <h2 class="display" id="steps-h" data-reveal>Start with these <span data-count="steps">two</span>.</h2>
       <div class="progress" data-reveal>
-        <div class="track" data-progress role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span></span></div>
+        <div class="track" data-progress role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0"><span></span></div>
         <p class="tally" data-progress-note>Tick each step off as you go.</p>
       </div>
     </div>
@@ -110,26 +110,17 @@
           </div>
         </div>
       </li>
-      <li data-step="whitelist" data-reveal>
+      <li data-step="address" data-reveal>
         <span class="n" aria-hidden="true">2</span>
         <div class="what">
-          <div class="head"><h3>Get on the whitelist</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 2 done"></button></div>
-          <div class="body">
-            <p>ZeroCraft is whitelisted: only invited players can connect. Ask in the Discord to be whitelisted.</p>
-          </div>
-        </div>
-      </li>
-      <li data-step="address" data-reveal>
-        <span class="n" aria-hidden="true">3</span>
-        <div class="what">
-          <div class="head"><h3>Copy the address</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 3 done"></button></div>
+          <div class="head"><h3>Copy the address</h3><button class="tick" type="button" aria-pressed="false" aria-label="Step 2 done"></button></div>
           <div class="body">
             <div class="address">
               <code data-address>direct.seansaj.net</code>
               <button class="btn" type="button" data-copy-address>Copy</button>
             </div>
             <p class="copy-note" role="status" data-address-status></p>
-            <p>In Minecraft, open Multiplayer, choose Add Server, and paste it in.</p>
+            <p>In Minecraft, open Multiplayer, choose Add Server, and paste it in. There is no whitelist: you can join straight away.</p>
           </div>
         </div>
       </li>

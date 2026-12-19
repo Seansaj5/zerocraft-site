@@ -5,8 +5,8 @@
 //   "Without the modpack" and "With the modpack (Prism Launcher)". There is one list in the page: a step marked
 //   data-way="plain" or data-way="pack" belongs to that way only, and a step with no mark belongs to both, so nothing is
 //   written twice. The way shown is html[data-way]; join.html#modpack and #without ask for one, and the last one chosen
-//   is remembered (zerocraft.way). Ticks are kept under zerocraft.join, which the Discord page shares for "whitelist"
-//   and "address" (js/discord.js).
+//   is remembered (zerocraft.way). Ticks are kept under zerocraft.join, which the Discord page shares for "address"
+//   (js/discord.js). There is no whitelist step: anyone can join.
 //
 // WHAT IS A STAND-IN
 //   The real modpack has not arrived yet. Everything about the pack is in data/modpack.json ({ ready, name, file, link,
@@ -22,6 +22,7 @@
 // window.zcJoin = { way(), choose(way), steps(), pack() } is for the tests and for taking pictures.
 import { ADDRESS, DISCORD, VERSION } from './config.js';
 import { mountCountdown } from './countdown.js';
+import { mountJoinNote } from './join-note.js';
 import { copyText, mountCopy, mountNav } from './nav.js';
 import { mountSpace } from './space.js';
 import { swap } from './speeding.js';
@@ -54,6 +55,7 @@ for (const node of $$('[data-address]')) node.textContent = ADDRESS;
   if (copy) mountCopy({ button: copy, source: $('[data-address]', copy.parentElement), status: $('[data-address-status]'), text: ADDRESS, done: 'Copied. Paste it into Add Server.' });
 }
 for (const node of $$('[data-countdown]')) mountCountdown(node);
+for (const node of $$('[data-join-note]')) mountJoinNote(node);
 
 /** The commands in "your first five minutes" say what the Field guide says about them. */
 fetch('data/commands.json').then((r) => (r.ok ? r.json() : [])).then((commands) => {

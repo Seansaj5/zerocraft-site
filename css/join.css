@@ -66,6 +66,8 @@ html[data-way="plain"] .steps > li[data-way="pack"], html[data-way="pack"] .step
 
 /* The opening moment, and the time left (js/countdown.js fills it in). */
 .opens { margin-top: 18px; padding: 14px 16px; border-radius: var(--r-s); background: #ffffff0a; }
+/* First in it: you can come in already, there is no whitelist. */
+.opens .now { margin-bottom: 8px; font-size: 15px; font-weight: 600; color: var(--ink); text-wrap: balance; }
 .opens .when { font-size: 14px; color: var(--dim); text-wrap: balance; }
 .opens .left { display: flex; flex-wrap: wrap; gap: .3em .9em; min-height: 1.5em; margin-top: 4px; font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .opens .left b { font-weight: 700; display: inline-block; min-width: 1.15em; text-align: right; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How to join · ZeroCraft</title>
-<meta name="description" content="How to join ZeroCraft, a whitelisted Minecraft Java Edition server: the short steps to tick off, with the modpack in Prism Launcher or without it.">
+<meta name="description" content="How to join ZeroCraft, a Minecraft Java Edition server with no whitelist: the short steps to tick off, with the modpack in Prism Launcher or without it.">
 <meta name="theme-color" content="#020106">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
@@ -41,7 +41,7 @@
   <div class="join-grid" id="steps">
     <header class="join-side">
       <h1 class="display" id="top-h">How to join</h1>
-      <p class="lede">ZeroCraft is a private, whitelisted survival server on Java Edition <span data-version>1.21.11</span>. Choose your way in and tick off each step.</p>
+      <p class="lede">ZeroCraft is a survival server on Java Edition <span data-version>1.21.11</span>, open to everyone: there is no whitelist. Choose your way in and tick off each step.</p>
       <!-- The switch: the same list, with the steps of the way you are not taking left out. -->
       <div class="switch" role="group" aria-label="Which way in" data-switch>
         <button type="button" data-to="plain" aria-pressed="true">Without the modpack</button>
@@ -50,8 +50,8 @@
       <!-- Says the pack is not ready while data/modpack.json says "ready": false (js/join.js). -->
       <p class="about-pack" data-lede>The PvP modpack is a set of client mods tuned for fighting on ZeroCraft. It is not ready yet, so there is nothing to download today. You can set up Prism Launcher now.</p>
       <div class="progress">
-        <div class="track" data-progress role="progressbar" aria-label="Join steps done" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span></span></div>
-        <p class="tally" data-progress-note><b data-done>0</b> of <b data-total>6</b> steps done</p>
+        <div class="track" data-progress role="progressbar" aria-label="Join steps done" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span></span></div>
+        <p class="tally" data-progress-note><b data-done>0</b> of <b data-total>5</b> steps done</p>
         <p class="welcome" data-welcome role="status" hidden>You are ready. See you in the void.</p>
       </div>
     </header>
@@ -154,13 +154,6 @@
             <p>The server and its resource pack are built for <span data-version>1.21.11</span>. Other Java versions may connect, but the pack will not look right on them. Bedrock Edition cannot join.</p>
           </div>
         </li>
-        <li id="step-whitelist" data-step="whitelist">
-          <div class="head"><h2>Get on the whitelist</h2><button class="tick" type="button" aria-pressed="false"></button></div>
-          <div class="body">
-            <p>ZeroCraft is whitelisted: only invited players can connect. Join the Discord and ask to be whitelisted.</p>
-            <p class="links"><a class="btn" href="https://discord.gg/zerocraft" target="_blank" rel="noopener" data-discord><span>Join the Discord</span><span class="sr"> (opens in a new tab)</span></a><a class="more" href="guide.html#rules">Read the rules first</a></p>
-          </div>
-        </li>
         <li id="step-address" data-step="address">
           <div class="head"><h2>Add the server</h2><button class="tick" type="button" aria-pressed="false"></button></div>
           <div class="body">
@@ -171,7 +164,8 @@
             <p class="copy-note" role="status" data-address-status></p>
             <p>In Minecraft, open Multiplayer and choose Add Server. Paste the address, press Done, then Join.</p>
             <div class="opens">
-              <p class="when" data-launch-label>Opens Friday 18 December &middot; 3:30 PM EST</p>
+              <p class="now" data-join-note><span>You can join now, no whitelist needed.</span> <span>The game starts at 4:00 PM EST.</span></p>
+              <p class="when" data-launch-label>Starts Saturday 19 December &middot; 4:00 PM EST</p>
               <p class="left" data-countdown role="timer" aria-live="off">Soon</p>
             </div>
             <figure class="pic">
@@ -217,7 +211,7 @@
               <li data-cmd="/warp"><b class="cmd">/warp</b> <span></span></li>
               <li data-cmd="/relics"><b class="cmd">/relics</b> <span></span></li>
             </ul>
-            <p class="links"><a class="more" href="guide.html#commands">Every command in the Field guide</a></p>
+            <p class="links"><a class="more" href="guide.html#commands">Every command in the Field guide</a><a class="more" href="guide.html#rules">Read the rules</a><a class="more" href="https://discord.gg/zerocraft" target="_blank" rel="noopener" data-discord><span>Join the Discord</span><span class="sr"> (opens in a new tab)</span></a></p>
           </div>
         </li>
     </ol>
@@ -231,7 +225,7 @@
     </div>
     <div class="end">
       <p class="end-address"><span data-address>direct.seansaj.net</span></p>
-      <p class="end-info">Java Edition <span data-version>1.21.11</span>, whitelisted</p>
+      <p class="end-info">Java Edition <span data-version>1.21.11</span>, no whitelist</p>
     </div>
   </section>
 </main>

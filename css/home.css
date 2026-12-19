@@ -55,6 +55,9 @@
 .tagline { font-family: var(--sans); font-weight: 300; font-size: clamp(21px, 2.1vw, 30px); color: var(--soft); letter-spacing: -.01em; }
 .tagline em { font-style: normal; font-weight: 500; }
 .actions { margin-top: 34px; display: flex; gap: 26px; justify-content: center; align-items: center; }
+/* Under them: you can come in already, there is no whitelist (js/join-note.js keeps it, and changes it at launch). */
+.join-now { margin: 18px auto 0; max-width: 34em; font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--soft); text-wrap: balance; }
+.join-now span { display: inline-block; }
 /* The shooting stars you have caught (js/sky-fx.js): nothing until the first one. */
 .caught { position: absolute; right: var(--edge); top: max(84px, calc(env(safe-area-inset-top) + 72px)); z-index: 2; display: flex; align-items: baseline; gap: 6px; pointer-events: none; font-size: 14px; font-weight: 500; color: var(--dim); }
 .caught[hidden] { display: none; }
@@ -296,6 +299,7 @@ html[data-duo="outer"] .horizon { --rim: .77; }
 html[data-duo="outer"] .arrival .copy { margin-top: -17svh; }
 html[data-duo="outer"] .arrival h1 { font-size: 88px; margin: .12em 0 .06em; }
 html[data-duo="outer"] .actions { margin-top: 22px; }
+html[data-duo="outer"] .join-now { margin-top: 12px; font-size: 14px; }
 html[data-duo="outer"] .opens { bottom: max(34px, calc(env(safe-area-inset-bottom) + 20px)); gap: 4px; }
 html[data-duo="outer"] .zee { top: 75px; }
 html[data-duo="outer"] .band { padding-block: 66px; }
@@ -343,6 +347,9 @@ html[data-duo="inner"] .arrival h1 { font-size: 112px; }
 html[data-duo="inner"] .tagline { font-size: 27px; }
 html[data-duo="inner"] .actions .btn { justify-self: end; }
 html[data-duo="inner"] .actions .more { justify-self: start; }
+html[data-duo="inner"] .join-now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); max-width: none; font-size: 14px; }
+html[data-duo="inner"] .join-now > :first-child { text-align: right; }
+html[data-duo="inner"] .join-now > :last-child { text-align: left; }
 html[data-duo="inner"] .opens { align-items: center; justify-items: stretch; }
 html[data-duo="inner"] .opens > .when { text-align: right; }
 html[data-duo="inner"] .opens > .left { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; gap: 0 1em; font-size: 20px; }

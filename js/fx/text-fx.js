@@ -49,12 +49,12 @@ if (page) {
   const logo = document.querySelector('.discord .frame.logo');
   if (logo) { logo.setAttribute('data-fx-orbit', ''); import('./text-orbit.js'); }
 
-  const ledes = [['.discord .dc-words .lede', ['the way in', 'whitelisted']], ['.join-page .lede', ['whitelisted', 'Java Edition']], ['.guide [data-rules-lede]', ['your relics', 'banned']]];
+  const ledes = [['.discord .dc-words .lede', ['the players', 'no whitelist']], ['.join-page .lede', ['no whitelist', 'Java Edition']], ['.guide [data-rules-lede]', ['your relics', 'banned']]];
   const found = ledes.map(([sel, words]) => [document.querySelector(sel), words]).filter(([node]) => node);
   if (found.length) import('./blur-highlight.js').then(({ blurHighlight }) => found.forEach(([node, words]) => blurHighlight(node, words)));
 
   const joinHead = document.querySelector('.join-page h1');
-  if (joinHead) import('./ghost-type.js').then(({ ghostType }) => ghostType(joinHead, ['on Java 1.21.11.', 'at direct.seansaj.net.', 'through the Discord.']));
+  if (joinHead) import('./ghost-type.js').then(({ ghostType }) => ghostType(joinHead, ['on Java 1.21.11.', 'at direct.seansaj.net.', 'with no whitelist.']));
 
   if (document.querySelector('#places [data-places]')) {
     const list = document.querySelector('#places [data-places]');

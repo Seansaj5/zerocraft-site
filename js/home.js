@@ -16,6 +16,7 @@
 //   (how to join is a page of its own, join.html)
 //   a folding phone gets its own two layouts and an unfold (js/fold.js)
 import { mountCountdown } from './countdown.js';
+import { mountJoinNote } from './join-note.js';
 import { mountCrystalShelf } from './crystal-shelf.js';
 import { mountFold } from './fold.js';
 import { mountFrontStream } from './front-stream.js';
@@ -140,6 +141,7 @@ const sky = stand ? QUIET : mountSpace($('.sky canvas'));
 const fold = mountFold({ sky });
 if (!stand) {
   for (const timer of $$('[data-countdown]')) mountCountdown(timer);
+  for (const note of $$('[data-join-note]')) mountJoinNote(note);
   // In this order: a press goes to a shooting star first, then the planet.
   mountSkyFx({ sky, section: $('.arrival') });
   // The stream of letters behind the name; a device that cannot run it gets the planet, as before.

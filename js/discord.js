@@ -20,8 +20,8 @@
 //   The list under "Inside" is drawn from data/discord.json. Every entry there marked "placeholder": true is a
 //   stand-in until the real channels are known (their names, what each is for, and the made-up exchange typed out in
 //   each): replace them there and nowhere else. tools/check.mjs names the stand-ins every time it runs.
-//   The page states only what the site already says elsewhere: the invite, that you ask to be whitelisted in the
-//   Discord, that the players talk there, and the two numbers Discord itself gives. In-game chat is not linked to the
+//   The page states only what the site already says elsewhere: the invite, that there is no whitelist (anyone can
+//   join), that the players talk there, and the two numbers Discord itself gives. In-game chat is not linked to the
 //   Discord, so nothing here says it is.
 //
 // THE ONE REQUEST THAT LEAVES THE SITE
@@ -36,8 +36,8 @@
 //   - press the logo and it asks again who is there;
 //   - the window shows a still; its button, or a tap, plays the animation and stops it (never by itself);
 //   - a place in the list opens to say what it is for, with a short example exchange;
-//   - the three steps tick off and are remembered on this device. "Get on the whitelist" and "Copy the address" are
-//     steps of the How to join page too, so a tick here is a tick there, and the other way round.
+//   - the two steps tick off and are remembered on this device. "Copy the address" is a step of the How to join
+//     page too, so a tick here is a tick there, and the other way round.
 //
 // window.zcDiscord = { counts(), refresh(), motion() } is for the tests and for taking pictures.
 import { ADDRESS, DISCORD } from './config.js';
@@ -49,7 +49,7 @@ const EVERY = 3 * 60 * 1000;   // how often the numbers are asked for again whil
 const PATIENCE = 5000;         // how long Discord is given to answer
 const AGAIN = 20 * 1000;       // pressing the logo asks again, but not more often than this
 const MINE = 'zerocraft.discord', HOME = 'zerocraft.join';   // localStorage: this page's ticks, and the How to join page's
-const SHARED = new Set(['whitelist', 'address']);            // the steps that are the How to join page's steps too
+const SHARED = new Set(['address']);                         // the step that is the How to join page's step too
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');

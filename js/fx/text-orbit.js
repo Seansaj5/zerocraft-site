@@ -4,7 +4,7 @@
 // and with less motion asked for it stands still.
 
 const NS = 'http://www.w3.org/2000/svg';
-const WORDS = 'ZeroCraft · direct.seansaj.net · Java 1.21.11 · ask here for the whitelist · ';
+const WORDS = 'ZeroCraft · direct.seansaj.net · Java 1.21.11 · no whitelist, come on in · ';
 const SECONDS = 48;
 
 function orbit(frame) {

@@ -6,6 +6,7 @@
 // Everything on screen is worked out from one number, the time. It has nothing to press: it starts when it is scrolled
 // to, goes round and round, rests when it is off screen, and with reduced motion it is a still list.
 import { ADDRESS, DISCORD, LAUNCH, VERSION } from './config.js';
+import { launchWords } from './countdown.js';
 import { createEclipse } from './eclipse.js';
 
 export const DURATION = 30;
@@ -13,7 +14,7 @@ export const DURATION = 30;
 // Where each part begins, and what is said. The bar is cut at these.
 export const CHAPTERS = [
   { id: 'start', name: 'Start', at: 0, say: 'How to join ZeroCraft, on Java Edition.' },
-  { id: 'whitelist', name: 'Whitelist', at: 2.6, say: 'First, get whitelisted: ask in the Discord and give your Java username.' },
+  { id: 'discord', name: 'No whitelist', at: 2.6, say: 'There is no whitelist: anyone can join. Say hello in the Discord if you like.' },
   { id: 'open', name: 'Open the game', at: 8.8, say: `Open Minecraft Java Edition ${VERSION}.` },
   { id: 'multiplayer', name: 'Multiplayer', at: 12.3, say: 'Choose Multiplayer.' },
   { id: 'add', name: 'Add Server', at: 14.5, say: 'Choose Add Server.' },
@@ -42,7 +43,7 @@ export const CLICKS = [
 const TRAVEL = 0.6;          // seconds the cursor takes to get somewhere
 const PRESS = 0.22;          // how long a press shows
 const FADE = 0.3;            // one drawing giving way to the next
-const MESSAGE = 'Can I be whitelisted? My Java username is YourName.';
+const MESSAGE = 'Hello! Do I need to be whitelisted?';
 const HEIGHT = 320;          // the drawings are laid out this tall, then scaled to the screen
 const NARROWEST = 300;       // and between these two widths, as the screen is shaped
 const WIDEST = 440;
@@ -68,7 +69,7 @@ const drawings = () => ({
   discord: win('ZeroCraft Discord', `
     <div class="jv-talk">
       <p class="jv-say mine" data-p="mine"><b>You</b>${MESSAGE}</p>
-      <p class="jv-say" data-p="reply"><b>Staff</b>You are on the whitelist.</p>
+      <p class="jv-say" data-p="reply"><b>Staff</b>No whitelist. Come on in.</p>
     </div>
     <div class="jv-write"><span class="jv-field" data-t="message"><span data-p="draft"></span><i data-p="caret-message"></i><em data-p="hint">Message</em></span>${button('send', 'Send')}</div>`),
   launcher: win('Minecraft Launcher', `
@@ -97,7 +98,7 @@ const drawings = () => ({
     <p class="jv-ask">This server requires a resource pack.</p>
     <p class="jv-note">Saying yes downloads it.</p>
     <div class="jv-row">${button('', 'No')}${button('yes', 'Yes', 'go')}</div>`),
-  end: `<p class="jv-title"><span>You are in.</span></p><p class="jv-under">${ADDRESS}</p>${Date.now() < Date.parse(LAUNCH) ? '<p class="jv-opens">Opens Friday 18 December, 3:30 PM EST</p>' : ''}`,
+  end: `<p class="jv-title"><span>You are in.</span></p><p class="jv-under">${ADDRESS}</p>${Date.now() < Date.parse(LAUNCH) ? `<p class="jv-opens">The game starts ${launchWords(LAUNCH).day}, ${launchWords(LAUNCH).time}</p>` : ''}`,
 });
 
 // ---- the player ----------------------------------------------------------------------------------------------------

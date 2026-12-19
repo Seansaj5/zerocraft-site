@@ -14,7 +14,7 @@ export const PAGES = [
   { href: 'index.html', name: 'Home', about: 'What ZeroCraft is, and how to get in.' },
   { href: 'codex.html', name: 'Codex', about: 'Every relic and crystal, and what each one does.' },
   { href: 'guide.html', name: 'Field guide', about: 'Commands, resource packs, voice chat and the rules.' },
-  { href: 'discord.html', name: 'Discord', about: 'Ask to be whitelisted, and talk to everyone.' },
+  { href: 'discord.html', name: 'Discord', about: 'Talk to everyone, and see who is online.' },
   { href: 'join.html', name: 'How to join', about: 'The steps to get in, with the modpack or without it.' },
 ];
 /** An open foldable: two screens side by side with a hinge down the middle. The same query is in css/base.css. */
@@ -243,7 +243,7 @@ export function mountNav() {
       el('p', { class: 'eyebrow' }, 'Server address'),
       el('div', { class: 'menu-address' }, sheetCode, sheetCopy),
       sheetNote,
-      el('p', { class: 'fine' }, `Java Edition ${VERSION} · Whitelisted`)));
+      el('p', { class: 'fine' }, `Java Edition ${VERSION} · No whitelist`)));
   mountCopy({ button: sheetCopy, source: sheetCode, status: sheetNote, text: ADDRESS, done: 'Copied. Paste it into Add Server.' });
 
   document.body.prepend(el('a', { class: 'skip', href: '#main' }, 'Skip to the page'), bar, sheet);
@@ -259,7 +259,7 @@ export function mountNav() {
           el('li', {}, link('discord.html', 'Discord')),
           el('li', {}, link('join.html', 'How to join'))))),
     el('div', { class: 'foot-address' }, el('span', { class: 'eyebrow' }, 'Server address'), footCode, footCopy, footNote),
-    el('p', { class: 'fine' }, 'A private survival server. Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft.')));
+    el('p', { class: 'fine' }, 'A survival server, open to everyone. Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft.')));
   mountCopy({ button: footCopy, source: footCode, status: footNote, text: ADDRESS, done: 'Copied. Paste it into Add Server.' });
 
   mountMenu(bar, sheet, toggle);
