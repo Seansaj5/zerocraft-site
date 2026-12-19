@@ -21,7 +21,7 @@ export function timeLeft(nowMs, launchIso) {
 
 /**
  * The launch moment in words: Eastern time, and the visitor's own time when that reads differently.
- * { day: "Saturday 19 December", time: "6:00 PM EST", local: "11:00 PM your time" or "" }
+ * { day: "Saturday 19 December", time: "5:00 PM EST", local: "10:00 PM your time" or "" }
  */
 export function launchWords(launchIso) {
   const when = new Date(launchIso), zone = 'America/New_York';
