@@ -260,6 +260,10 @@
 /* ---- the server, in five figures ---- */
 .figures { max-width: 1240px; margin: clamp(40px, 5vw, 76px) auto 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 44px clamp(18px, 2.6vw, 40px); }
 .figures li { text-align: left; }
+/* The listing badge under the figures: a 468 by 60 picture from the listing site, never wider than the page. */
+.listed { margin: clamp(48px, 6vw, 84px) auto 0; display: grid; justify-items: center; gap: 14px; }
+.listed a { display: block; width: min(468px, 100%); border-radius: 6px; overflow: hidden; }
+.listed img { display: block; width: 100%; height: auto; aspect-ratio: 468 / 60; }
 /* One line tall whatever is in it, so nothing moves while a figure is on its way (js/home.js MOVES, js/speeding.js). */
 .figures .figure { display: block; height: 1em; font-family: var(--display); font-weight: 600; font-size: clamp(44px, 4.8vw, 72px); line-height: 1; letter-spacing: -.04em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; margin-bottom: 12px; }
 .figures .stage { display: block; width: max-content; min-height: 1em; transition: color .35s; }
